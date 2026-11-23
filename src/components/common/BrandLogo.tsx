@@ -47,17 +47,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </svg>
       </div>
       {showText && (
-        <div className="flex flex-col leading-none">
+        <div className="flex flex-col leading-none min-w-0">
           <span
             className={cn(
-              'font-bold tracking-tight text-slate-900 dark:text-white',
+              'font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap',
               textSizes[size]
             )}
           >
-            CORE MEMORY
+            Memo<span className="text-indigo-600 dark:text-indigo-400">+</span>
           </span>
           {size !== 'sm' && (
-            <span className="text-[10px] font-medium uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mt-0.5">
+            <span className="hidden sm:block text-[10px] font-medium uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mt-0.5 whitespace-nowrap">
               Zero-Knowledge Vault
             </span>
           )}

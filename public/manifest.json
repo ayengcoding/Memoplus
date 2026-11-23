@@ -1,6 +1,6 @@
 {
-  "name": "Core Memory — Encrypted Vault & Private Notepad",
-  "short_name": "Core Memory",
+  "name": "Memo+ — Encrypted Vault & Private Notepad",
+  "short_name": "Memo+",
   "description": "Zero-knowledge AES-256-GCM password manager, private digital notepad, and encrypted document vault.",
   "start_url": "/dashboard",
   "scope": "/",

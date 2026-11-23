@@ -101,7 +101,7 @@ export const SecurityPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `core-memory-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `memo-plus-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     await logActivity('vault_export', 'Exported AES-256-GCM encrypted vault backup');
@@ -261,11 +261,10 @@ export const SecurityPage: React.FC = () => {
           <h2 className="text-base font-bold">Change Master Password</h2>
           {masterMsg && (
             <div
-              className={`p-3 rounded-xl text-xs ${
-                masterMsg.type === 'ok'
+              className={`p-3 rounded-xl text-xs ${masterMsg.type === 'ok'
                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                   : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-              }`}
+                }`}
             >
               {masterMsg.text}
             </div>
@@ -308,7 +307,7 @@ export const SecurityPage: React.FC = () => {
             <h2 className="text-base font-bold">Encrypted Backup & Restore</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
               Export your vault as an AES-256-GCM encrypted JSON archive, or import credentials from
-              a previous Core Memory backup.
+              a previous Memo+ backup.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

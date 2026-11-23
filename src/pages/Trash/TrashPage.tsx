@@ -44,7 +44,7 @@ export const TrashPage: React.FC = () => {
           {trashedCreds.map((c) => (
             <div
               key={c.id}
-              className="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3"
+              className="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div>
                 <span className="text-[10px] uppercase font-semibold text-indigo-500">

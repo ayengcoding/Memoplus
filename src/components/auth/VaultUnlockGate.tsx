@@ -96,7 +96,7 @@ export const VaultUnlockGate: React.FC<{ children: React.ReactNode }> = ({ child
   const handleDownloadRecovery = () => {
     if (!generatedRecoveryKey) return;
     const content = [
-      'CORE MEMORY — EMERGENCY VAULT RECOVERY KEY',
+      'MEMO+ — EMERGENCY VAULT RECOVERY KEY',
       '==========================================',
       `Account: ${user?.email ?? 'Unknown'}`,
       `Created: ${new Date().toISOString()}`,
@@ -105,14 +105,14 @@ export const VaultUnlockGate: React.FC<{ children: React.ReactNode }> = ({ child
       generatedRecoveryKey,
       '',
       'IMPORTANT:',
-      'Keep this key offline in a safe place. Core Memory uses zero-knowledge',
+      'Keep this key offline in a safe place. Memo+ uses zero-knowledge',
       'client-side encryption. We never store your Master Password or encryption keys.',
     ].join('\n');
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'core-memory-recovery-key.txt';
+    a.download = 'memo-plus-recovery-key.txt';
     a.click();
     URL.revokeObjectURL(url);
     setRecoverySaved(true);

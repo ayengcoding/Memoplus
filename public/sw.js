@@ -1,4 +1,4 @@
-const CACHE_NAME = 'core-memory-shell-v2';
+const CACHE_NAME = 'memo-plus-shell-v3';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

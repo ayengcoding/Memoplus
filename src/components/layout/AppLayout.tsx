@@ -103,7 +103,7 @@ export const AppLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-slate-100 overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-navy-900 border-r border-slate-200 dark:border-slate-800/80 z-20">
         <div className="h-16 px-5 flex items-center border-b border-slate-200 dark:border-slate-800/80">
@@ -163,7 +163,7 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen pb-16 lg:pb-0">
+      <div className="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
         {/* Top Bar */}
         <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">

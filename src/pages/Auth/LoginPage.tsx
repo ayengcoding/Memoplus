@@ -54,7 +54,7 @@ export const LoginPage: React.FC = () => {
           Welcome back
         </h1>
         <p className="text-xs text-center text-slate-500 dark:text-slate-400 mt-1 mb-6">
-          Sign in to access your encrypted Core Memory vault
+          Sign in to access your encrypted Memo+ vault
         </p>
 
         {!isConfigured && (
