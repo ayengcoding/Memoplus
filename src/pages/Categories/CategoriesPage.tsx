@@ -44,13 +44,20 @@ export const CategoriesPage: React.FC = () => {
           placeholder="New custom category name..."
           className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
         />
-        <input
-          type="color"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          className="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent"
-          title="Category color"
-        />
+        <div className="flex items-center gap-2">
+          {['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'].map((swatch) => (
+            <button
+              key={swatch}
+              type="button"
+              onClick={() => setColor(swatch)}
+              aria-label={`Select color ${swatch}`}
+              className={`w-7 h-7 rounded-full transition-transform ${
+                color === swatch ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-900' : 'opacity-75 hover:opacity-100'
+              }`}
+              style={{ backgroundColor: swatch }}
+            />
+          ))}
+        </div>
         <button
           type="submit"
           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"

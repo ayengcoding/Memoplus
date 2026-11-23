@@ -14,6 +14,7 @@ import {
 import { useVault } from '@/contexts/VaultContext';
 import { DEFAULT_CATEGORIES, type CredentialData, type VaultCredential } from '@/types';
 import { CredentialModal } from '@/components/vault/CredentialModal';
+import { CustomSelect } from '@/components/common/CustomSelect';
 
 export const VaultPage: React.FC = () => {
   const {
@@ -107,25 +108,24 @@ export const VaultPage: React.FC = () => {
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-          className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm outline-none"
-        >
-          {allCategories.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as 'updated' | 'title')}
-          className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm outline-none"
-        >
-          <option value="updated">Sort: Recently Updated</option>
-          <option value="title">Sort: Title (A-Z)</option>
-        </select>
+        <div className="grid grid-cols-2 sm:flex gap-3">
+          <CustomSelect
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            options={allCategories.map((c) => ({ value: c, label: c }))}
+            className="w-full sm:w-44"
+          />
+          <CustomSelect
+            value={sortBy}
+            onChange={(v) => setSortBy(v as 'updated' | 'title')}
+            options={[
+              { value: 'updated', label: 'Sort: Recently Updated' },
+              { value: 'title', label: 'Sort: Title (A-Z)' },
+            ]}
+            className="w-full sm:w-52"
+            align="right"
+          />
+        </div>
       </div>
 
       {/* Credential List */}

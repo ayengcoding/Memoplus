@@ -13,6 +13,7 @@ import {
 import { useVault } from '@/contexts/VaultContext';
 import { downloadAndDecryptDocument } from '@/services/documentService';
 import { DEFAULT_CATEGORIES, type VaultDocument } from '@/types';
+import { CustomSelect } from '@/components/common/CustomSelect';
 
 export const DocumentsPage: React.FC = () => {
   const {
@@ -103,18 +104,14 @@ export const DocumentsPage: React.FC = () => {
             PDF, TXT, DOCX & Images encrypted locally before upload
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <select
+        <div className="flex flex-wrap items-center gap-2">
+          <CustomSelect
+            size="sm"
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-3 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-xs outline-none"
-          >
-            {allCategories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedCategory}
+            options={allCategories.map((c) => ({ value: c, label: c }))}
+            className="w-40"
+          />
           <input
             ref={fileInputRef}
             type="file"

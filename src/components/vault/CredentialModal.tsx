@@ -4,6 +4,7 @@ import { DEFAULT_CATEGORIES, type CredentialData, type VaultCredential } from '@
 import { useVault } from '@/contexts/VaultContext';
 import { generateSecurePassword } from '@/utils/passwordGenerator';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
+import { CustomSelect } from '@/components/common/CustomSelect';
 
 interface CredentialModalProps {
   initial?: VaultCredential | null;
@@ -111,17 +112,11 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                 Category
               </label>
-              <select
+              <CustomSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {allCategories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                onChange={setCategory}
+                options={allCategories.map((c) => ({ value: c, label: c }))}
+              />
             </div>
           </div>
 

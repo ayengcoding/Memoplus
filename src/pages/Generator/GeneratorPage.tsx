@@ -3,6 +3,7 @@ import { Check, Copy, RefreshCw, ShieldCheck } from 'lucide-react';
 import { generateSecurePassword, type PasswordGeneratorOptions } from '@/utils/passwordGenerator';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { useVault } from '@/contexts/VaultContext';
+import { CustomSwitch } from '@/components/common/CustomSwitch';
 
 export const GeneratorPage: React.FC = () => {
   const { copyToClipboard } = useVault();
@@ -94,7 +95,10 @@ export const GeneratorPage: React.FC = () => {
             max={64}
             value={options.length}
             onChange={(e) => setOptions((o) => ({ ...o, length: Number(e.target.value) }))}
-            className="w-full accent-indigo-600"
+            style={{
+              background: `linear-gradient(to right, #4f46e5 ${((options.length - 8) / (64 - 8)) * 100}%, rgba(148,163,184,0.25) ${((options.length - 8) / (64 - 8)) * 100}%)`,
+            }}
+            className="w-full cm-range"
           />
         </div>
 
@@ -107,20 +111,14 @@ export const GeneratorPage: React.FC = () => {
             { key: 'symbols', label: 'Special Symbols (!@#$...)' },
             { key: 'excludeAmbiguous', label: 'Exclude Ambiguous (0, O, l, 1)' },
           ].map((item) => (
-            <label
+            <CustomSwitch
               key={item.key}
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 cursor-pointer"
-            >
-              <span className="text-sm font-medium">{item.label}</span>
-              <input
-                type="checkbox"
-                checked={options[item.key as keyof PasswordGeneratorOptions] as boolean}
-                onChange={(e) =>
-                  setOptions((o) => ({ ...o, [item.key]: e.target.checked }))
-                }
-                className="w-4 h-4 accent-indigo-600"
-              />
-            </label>
+              label={item.label}
+              checked={options[item.key as keyof PasswordGeneratorOptions] as boolean}
+              onChange={(checked) =>
+                setOptions((o) => ({ ...o, [item.key]: checked }))
+              }
+            />
           ))}
         </div>
       </div>

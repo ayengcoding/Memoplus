@@ -5,6 +5,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { changeAccountPassword, updateUserDisplayName } from '@/firebase/auth';
 import { saveUserProfile } from '@/firebase/firestore';
 import { clearUserLocalCache } from '@/services/indexedDb';
+import { CustomSelect } from '@/components/common/CustomSelect';
 
 export const SettingsPage: React.FC = () => {
   const { user, profile, updateProfileState, updateSettings } = useAuth();
@@ -129,33 +130,33 @@ export const SettingsPage: React.FC = () => {
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               Auto-Lock Vault After Inactivity
             </label>
-            <select
+            <CustomSelect
               value={autoLockMinutes}
-              onChange={(e) => setAutoLockMinutes(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none"
-            >
-              <option value={1}>1 minute</option>
-              <option value={5}>5 minutes</option>
-              <option value={15}>15 minutes</option>
-              <option value={30}>30 minutes</option>
-              <option value={0}>Never (Manual lock only)</option>
-            </select>
+              onChange={(v) => setAutoLockMinutes(Number(v))}
+              options={[
+                { value: 1, label: '1 minute' },
+                { value: 5, label: '5 minutes' },
+                { value: 15, label: '15 minutes' },
+                { value: 30, label: '30 minutes' },
+                { value: 0, label: 'Never (Manual lock only)' },
+              ]}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
               Clipboard Auto-Clear
             </label>
-            <select
+            <CustomSelect
               value={clipboardSeconds}
-              onChange={(e) => setClipboardSeconds(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none"
-            >
-              <option value={15}>15 seconds</option>
-              <option value={30}>30 seconds</option>
-              <option value={60}>60 seconds</option>
-              <option value={0}>Disabled</option>
-            </select>
+              onChange={(v) => setClipboardSeconds(Number(v))}
+              options={[
+                { value: 15, label: '15 seconds' },
+                { value: 30, label: '30 seconds' },
+                { value: 60, label: '60 seconds' },
+                { value: 0, label: 'Disabled' },
+              ]}
+            />
           </div>
         </div>
 

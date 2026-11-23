@@ -20,6 +20,7 @@ import { useVault } from '@/contexts/VaultContext';
 import { DEFAULT_CATEGORIES, type VaultNote } from '@/types';
 import { sanitizeHtml, stripHtmlToText } from '@/utils/sanitize';
 import { cn } from '@/utils/cn';
+import { CustomSelect } from '@/components/common/CustomSelect';
 
 export const NotesPage: React.FC = () => {
   const { notes, categories, addNote, updateNote, trashNote } = useVault();
@@ -283,11 +284,11 @@ export const NotesPage: React.FC = () => {
                 className="text-xl font-bold bg-transparent outline-none py-3 text-slate-900 dark:text-white"
               />
 
-              <div className="flex flex-wrap gap-2 mb-3">
-                <select
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <CustomSelect
+                  size="sm"
                   value={category}
-                  onChange={(e) => {
-                    const next = e.target.value;
+                  onChange={(next) => {
                     setCategory(next);
                     triggerAutoSave(
                       activeNote,
@@ -297,14 +298,9 @@ export const NotesPage: React.FC = () => {
                       tagsInput
                     );
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 text-xs outline-none"
-                >
-                  {allCategories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  options={allCategories.map((c) => ({ value: c, label: c }))}
+                  className="w-40"
+                />
                 <input
                   type="text"
                   value={tagsInput}
