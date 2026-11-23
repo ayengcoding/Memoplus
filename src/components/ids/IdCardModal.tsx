@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, ImagePlus, X } from 'lucide-react';
+import { Eye, EyeOff, ImagePlus, Pipette, Shuffle, X } from 'lucide-react';
 import { ID_TYPES, isPaymentCardType, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
 
@@ -61,6 +61,23 @@ async function compressImageToBase64(file: File): Promise<string> {
  reader.onerror = () => reject(new Error('Failed to read file'));
  reader.readAsDataURL(file);
  });
+}
+
+function randomRichHex(): string {
+  const h = Math.floor(Math.random() * 360);
+  const s = 68 + Math.floor(Math.random() * 22);
+  const l = 38 + Math.floor(Math.random() * 16);
+  const sNorm = s / 100;
+  const lNorm = l / 100;
+  const a = sNorm * Math.min(lNorm, 1 - lNorm);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const color = lNorm - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * color)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
 }
 
 export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSave }) => {
@@ -317,10 +334,27 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
 
  {isCustomGradient && (
  <div className="p-3.5 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-3">
- <div className="flex items-center justify-between gap-2">
+ <div className="flex items-center justify-between gap-2 flex-wrap">
  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
  Custom Gradient
  </span>
+ <div className="flex items-center gap-2">
+ <button
+ type="button"
+ onClick={() => {
+ const next: [string, string, string] = [
+ randomRichHex(),
+ randomRichHex(),
+ randomRichHex(),
+ ];
+ setCustomStops(next);
+ setAccentColor(`linear-gradient(135deg, ${next.slice(0, stopCount).join(', ')})`);
+ }}
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 hover:bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold transition-colors"
+ title="Generate Random Gradient"
+ >
+ <Shuffle className="w-3 h-3" /> Random
+ </button>
  <div className="inline-flex rounded-lg bg-white dark:bg-navy-900 p-0.5">
  {([2, 3] as const).map((cnt) => (
  <button
@@ -341,6 +375,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  {cnt} Colors
  </button>
  ))}
+ </div>
  </div>
  </div>
 
@@ -377,6 +412,33 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  ))}
  </div>
 
+ <div className="flex items-center gap-1.5">
+ <label
+ className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 hover:bg-indigo-600/10 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
+ title="Pick any custom color"
+ >
+ <Pipette className="w-3 h-3 text-indigo-500" />
+ <span>Pick</span>
+ <input
+ type="color"
+ value={
+ /^#[0-9a-fA-F]{6}$/.test(customStops[activeStop])
+ ? customStops[activeStop]
+ : '#4f46e5'
+ }
+ onChange={(e) => {
+ const val = e.target.value;
+ const next: [string, string, string] = [...customStops] as [string, string, string];
+ next[activeStop] = val;
+ setCustomStops(next);
+ setAccentColor(
+ `linear-gradient(135deg, ${next.slice(0, stopCount).join(', ')})`
+ );
+ }}
+ className="sr-only"
+ />
+ </label>
+
  <input
  type="text"
  value={customStops[activeStop]}
@@ -394,6 +456,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  className="w-24 px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 font-mono text-[11px] outline-none focus:ring-2 focus:ring-indigo-500"
  placeholder="#4f46e5"
  />
+ </div>
  </div>
 
  {/* Single Color Palette */}
