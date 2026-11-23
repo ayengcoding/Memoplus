@@ -1,5 +1,5 @@
-const CACHE_NAME = 'memo-plus-shell-v5';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
+const CACHE_NAME = 'memo-plus-shell-v6';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

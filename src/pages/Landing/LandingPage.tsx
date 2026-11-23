@@ -58,7 +58,7 @@ export const LandingPage: React.FC = () => {
  <div className="min-h-screen bg-slate-100 dark:bg-navy-850 text-slate-900 dark:text-slate-100 overflow-x-hidden">
  {/* Header */}
  <header className="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-navy-950/80 ">
- <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+ <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-2">
  <BrandLogo size="md" />
  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
  <button
@@ -96,7 +96,7 @@ export const LandingPage: React.FC = () => {
  </header>
 
  {/* Hero */}
- <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-20 text-center">
+ <section className="w-full px-4 sm:px-8 lg:px-12 pt-10 sm:pt-16 pb-16 sm:pb-20 text-center">
  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[11px] sm:text-xs font-semibold mb-6 max-w-full">
  <Shield className="w-3.5 h-3.5 shrink-0" />
  <span className="truncate sm:whitespace-normal">
@@ -144,7 +144,7 @@ export const LandingPage: React.FC = () => {
  </section>
 
  {/* Features Grid */}
- <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+ <section className="w-full px-4 sm:px-8 lg:px-12 pb-20">
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
  {features.map((f) => (
  <div
