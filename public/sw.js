@@ -1,4 +1,4 @@
-const CACHE_NAME = 'core-memory-shell-v1';
+const CACHE_NAME = 'core-memory-shell-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation, cache-first for static assets (JS/CSS/icons)
+  // Network-first for HTML navigation
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -45,18 +45,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache-first for static assets, but NEVER cache an HTML fallback under a JS/CSS asset URL
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((res) => {
-          if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return res;
-        })
-    )
+    caches.match(request).then((cached) => {
+      if (cached) {
+        const cachedType = cached.headers.get('content-type') || '';
+        if (!url.pathname.startsWith('/assets/') || !cachedType.includes('text/html')) {
+          return cached;
+        }
+      }
+      return fetch(request).then((res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (
+          res.ok &&
+          !contentType.includes('text/html') &&
+          (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))
+        ) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return res;
+      });
+    })
   );
 });
-
