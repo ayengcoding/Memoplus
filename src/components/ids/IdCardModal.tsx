@@ -150,7 +150,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
 
  return (
  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
- <div className="w-full max-w-5xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
+ <div className="w-full max-w-5xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden animate-slide-up max-h-[95vh] flex flex-col">
  <div className="px-6 py-4 flex items-center justify-between">
  <h2 className="text-base font-bold">
  {initial ? 'Edit Digital ID' : 'Add Digital ID'}
@@ -555,6 +555,35 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  </div>
  </div>
  </div>
+
+ {(frontImageBase64 || backImageBase64) && (
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+ {frontImageBase64 && (
+ <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-2">
+ <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+ Front Photo Preview
+ </p>
+ <img
+ src={frontImageBase64}
+ alt="Front ID Preview"
+ className="w-full h-48 sm:h-56 object-contain rounded-lg"
+ />
+ </div>
+ )}
+ {backImageBase64 && (
+ <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-2">
+ <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+ Back Photo Preview
+ </p>
+ <img
+ src={backImageBase64}
+ alt="Back ID Preview"
+ className="w-full h-48 sm:h-56 object-contain rounded-lg"
+ />
+ </div>
+ )}
+ </div>
+ )}
 
  <div className="flex justify-end gap-3 pt-4 mt-4">
  <button
