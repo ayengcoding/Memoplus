@@ -1,9 +1,6 @@
 import type { VaultIdCard } from '@/types';
 
-export interface IdPrintOptions {
-  orientation: 'portrait' | 'landscape';
-  arrangement: 'inline' | 'stacked';
-}
+export type IdLayoutMode = 'vertical' | 'horizontal';
 
 async function getImageDimensions(
   dataUrl: string
@@ -18,11 +15,12 @@ async function getImageDimensions(
 
 export async function downloadIdAsPdf(
   card: VaultIdCard,
-  options: IdPrintOptions = { orientation: 'portrait', arrangement: 'stacked' }
+  mode: IdLayoutMode = 'horizontal'
 ): Promise<void> {
   const { jsPDF } = await import('jspdf');
+  const orientation = mode === 'horizontal' ? 'landscape' : 'portrait';
   const doc = new jsPDF({
-    orientation: options.orientation,
+    orientation,
     unit: 'mm',
     format: 'a4',
   });
@@ -41,7 +39,7 @@ export async function downloadIdAsPdf(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(11);
     doc.text(card.fullName, margin, 34);
-  } else if (options.arrangement === 'inline' && images.length === 2) {
+  } else if (mode === 'horizontal' && images.length === 2) {
     const maxW = (pageWidth - margin * 2 - gap) / 2;
     const maxH = pageHeight - margin * 2;
 
@@ -83,20 +81,21 @@ export async function downloadIdAsPdf(
 
 export function printIdCard(
   card: VaultIdCard,
-  options: IdPrintOptions = { orientation: 'portrait', arrangement: 'stacked' }
+  mode: IdLayoutMode = 'horizontal'
 ): void {
   const win = window.open('', '_blank', 'width=900,height=700');
   if (!win) return;
 
   const images = [card.frontImageBase64, card.backImageBase64].filter(Boolean) as string[];
-  const isInline = options.arrangement === 'inline' && images.length === 2;
+  const isHorizontal = mode === 'horizontal' && images.length === 2;
+  const orientation = mode === 'horizontal' ? 'landscape' : 'portrait';
 
   win.document.write(`<!doctype html>
 <html>
 <head>
   <title>${card.idType}</title>
   <style>
-    @page { size: A4 ${options.orientation}; margin: 12mm; }
+    @page { size: A4 ${orientation}; margin: 12mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #fff;
@@ -108,14 +107,14 @@ export function printIdCard(
     .container {
       width: 100%;
       display: flex;
-      flex-direction: ${isInline ? 'row' : 'column'};
+      flex-direction: ${isHorizontal ? 'row' : 'column'};
       gap: 8mm;
       align-items: center;
       justify-content: center;
     }
     .container img {
-      max-width: ${isInline ? '48%' : '100%'};
-      max-height: ${isInline ? '85vh' : images.length === 2 ? '44vh' : '85vh'};
+      max-width: ${isHorizontal ? '48%' : '100%'};
+      max-height: ${isHorizontal ? '85vh' : images.length === 2 ? '44vh' : '85vh'};
       width: auto;
       height: auto;
       object-fit: contain;
