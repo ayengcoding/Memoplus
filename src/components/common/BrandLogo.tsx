@@ -20,12 +20,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   return (
     <div className={cn('flex items-center select-none shrink-0', className)}>
       <img
-        src="/icons/memoplus-logo.jpg"
+        src="/icons/memoplus-logo.png"
         alt="MemoPlus"
-        className={cn(
-          'w-auto object-contain rounded-lg',
-          imgSizes[size]
-        )}
+        className={cn('w-auto object-contain', imgSizes[size])}
       />
     </div>
   );
