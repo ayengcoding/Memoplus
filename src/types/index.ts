@@ -177,6 +177,7 @@ export type SyncQueueItem = {
 };
 
 export const CARD_TYPES = [
+ 'MySSS Card (SSS + Visa)',
  'Visa Card',
  'Mastercard',
  'ATM / Debit Card',
