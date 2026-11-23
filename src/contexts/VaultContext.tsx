@@ -95,7 +95,12 @@ interface VaultContextValue {
   trashNote: (id: string) => Promise<void>;
   restoreNote: (id: string) => Promise<void>;
   deleteNoteForever: (id: string) => Promise<void>;
-  uploadDocument: (file: File, category: string, tags: string[]) => Promise<VaultDocument>;
+  uploadDocument: (
+    file: File,
+    category: string,
+    tags: string[],
+    title?: string
+  ) => Promise<VaultDocument>;
   updateDocument: (doc: VaultDocument) => Promise<void>;
   trashDocument: (id: string) => Promise<void>;
   restoreDocument: (id: string) => Promise<void>;
@@ -569,9 +574,14 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Documents CRUD
   const uploadDocument = useCallback(
-    async (file: File, category: string, tags: string[]): Promise<VaultDocument> => {
+    async (
+      file: File,
+      category: string,
+      tags: string[],
+      title?: string
+    ): Promise<VaultDocument> => {
       if (!user || !dek) throw new Error('Vault is locked');
-      const docItem = await encryptAndUploadDocument(user.uid, dek, file, category, tags);
+      const docItem = await encryptAndUploadDocument(user.uid, dek, file, category, tags, title);
       setDocuments((prev) => [docItem, ...prev]);
       await logActivity('document_upload', `Encrypted & uploaded: ${docItem.name}`);
       return docItem;

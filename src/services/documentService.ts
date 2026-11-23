@@ -94,7 +94,8 @@ export async function encryptAndUploadDocument(
   dek: CryptoKey,
   file: File,
   category: string,
-  tags: string[]
+  tags: string[],
+  title?: string
 ): Promise<VaultDocument> {
   const docType = detectDocType(file.type, file.name);
   if (!docType) {
@@ -132,6 +133,7 @@ export async function encryptAndUploadDocument(
 
   const now = Date.now();
   const docMeta: DocumentData = {
+    title: title?.trim() || file.name,
     name: file.name,
     mimeType: file.type || 'application/octet-stream',
     size: file.size,

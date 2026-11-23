@@ -76,6 +76,7 @@ export interface EncryptedNoteRecord extends EncryptedPayload {
 export type SupportedDocType = 'pdf' | 'txt' | 'docx' | 'image';
 
 export interface DocumentData {
+  title?: string;
   name: string;
   mimeType: string;
   size: number;

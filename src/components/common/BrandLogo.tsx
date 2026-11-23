@@ -22,7 +22,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <img
         src="/icons/memoplus-logo.png"
         alt="MemoPlus"
-        className={cn('w-auto object-contain', imgSizes[size])}
+        className={cn('w-auto max-w-full object-contain', imgSizes[size])}
       />
     </div>
   );

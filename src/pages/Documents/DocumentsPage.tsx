@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
+  Edit3,
   ExternalLink,
   Eye,
   File,
@@ -35,6 +36,17 @@ export const DocumentsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Pending upload modal state (allows setting a custom title before encrypting)
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [uploadTitle, setUploadTitle] = useState('');
+  const [uploadCategory, setUploadCategory] = useState('Other');
+
+  // Edit title/category modal state
+  const [editingDoc, setEditingDoc] = useState<VaultDocument | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('Other');
+
+  // Viewer modal state
   const [viewingDoc, setViewingDoc] = useState<VaultDocument | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewText, setPreviewText] = useState<string | null>(null);
@@ -58,25 +70,49 @@ export const DocumentsPage: React.FC = () => {
       .filter(
         (d) =>
           !q ||
+          (d.title ?? '').toLowerCase().includes(q) ||
           d.name.toLowerCase().includes(q) ||
           d.category.toLowerCase().includes(q) ||
           d.tags.some((t) => t.toLowerCase().includes(q))
       );
   }, [documents, search]);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
+    const defaultTitle = file.name.replace(/\.[^.]+$/, '');
+    setPendingFile(file);
+    setUploadTitle(defaultTitle);
+    setUploadCategory(selectedCategory);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleConfirmUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingFile) return;
     setUploading(true);
+    setError(null);
     try {
-      await uploadDocument(file, selectedCategory, []);
+      await uploadDocument(pendingFile, uploadCategory, [], uploadTitle.trim() || pendingFile.name);
+      setPendingFile(null);
+      setUploadTitle('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.');
     } finally {
       setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDoc) return;
+    await updateDocument({
+      ...editingDoc,
+      title: editTitle.trim() || editingDoc.name,
+      category: editCategory,
+    });
+    setEditingDoc(null);
   };
 
   const closeViewer = () => {
@@ -148,7 +184,7 @@ export const DocumentsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold">Secure Documents</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            PDF, TXT, DOCX & Images encrypted locally before upload
+            PDF, TXT, DOCX &amp; Images encrypted locally before upload
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -172,7 +208,7 @@ export const DocumentsPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold shadow-lg shadow-indigo-500/20"
           >
             <Upload className="w-4 h-4" />
-            {uploading ? 'Encrypting & Uploading...' : 'Upload File'}
+            Upload File
           </button>
         </div>
       </div>
@@ -189,7 +225,7 @@ export const DocumentsPage: React.FC = () => {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search encrypted documents..."
+          placeholder="Search encrypted documents by title or filename..."
           className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
         />
       </div>
@@ -209,6 +245,7 @@ export const DocumentsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {activeDocs.map((docItem) => {
             const Icon = getIcon(docItem.docType);
+            const displayTitle = docItem.title || docItem.name;
             return (
               <div
                 key={docItem.id}
@@ -220,22 +257,37 @@ export const DocumentsPage: React.FC = () => {
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold truncate">{docItem.name}</h3>
-                      <p className="text-[11px] text-slate-500">
+                      <h3 className="text-sm font-bold truncate">{displayTitle}</h3>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {docItem.title && docItem.title !== docItem.name ? `${docItem.name} • ` : ''}
                         {formatSize(docItem.size)} • {docItem.category}
                       </p>
                     </div>
                   </div>
-                  <button
-                    onClick={() => updateDocument({ ...docItem, favorite: !docItem.favorite })}
-                    className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
-                  >
-                    <Star
-                      className={`w-4 h-4 ${
-                        docItem.favorite ? 'fill-amber-400 text-amber-400' : 'text-slate-400'
-                      }`}
-                    />
-                  </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      onClick={() => updateDocument({ ...docItem, favorite: !docItem.favorite })}
+                      className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+                      title="Favorite"
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          docItem.favorite ? 'fill-amber-400 text-amber-400' : 'text-slate-400'
+                        }`}
+                      />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingDoc(docItem);
+                        setEditTitle(docItem.title || docItem.name);
+                        setEditCategory(docItem.category);
+                      }}
+                      className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                      title="Edit Title"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
@@ -267,6 +319,145 @@ export const DocumentsPage: React.FC = () => {
         </div>
       )}
 
+      {/* Upload Title & Category Modal */}
+      {pendingFile && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => !uploading && setPendingFile(null)}
+        >
+          <form
+            onSubmit={handleConfirmUpload}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 space-y-4 animate-slide-up"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold">Upload Secure Document</h2>
+              <button
+                type="button"
+                onClick={() => setPendingFile(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Document Title *
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={uploadTitle}
+                onChange={(e) => setUploadTitle(e.target.value)}
+                placeholder="e.g. SSS Screenshot"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <p className="text-[11px] text-slate-400 mt-1 truncate">
+                File: {pendingFile.name} ({formatSize(pendingFile.size)})
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Category
+              </label>
+              <CustomSelect
+                value={uploadCategory}
+                onChange={setUploadCategory}
+                options={allCategories.map((c) => ({ value: c, label: c }))}
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => setPendingFile(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={uploading}
+                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold"
+              >
+                {uploading ? 'Encrypting...' : 'Encrypt & Upload'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Document Title & Category Modal */}
+      {editingDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setEditingDoc(null)}
+        >
+          <form
+            onSubmit={handleSaveEdit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 space-y-4 animate-slide-up"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold">Edit Document Details</h2>
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Document Title *
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                placeholder="e.g. SSS Screenshot"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Category
+              </label>
+              <CustomSelect
+                value={editCategory}
+                onChange={setEditCategory}
+                options={allCategories.map((c) => ({ value: c, label: c }))}
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* In-App Decrypted Document Viewer */}
       {viewingDoc && (
         <div
@@ -279,7 +470,9 @@ export const DocumentsPage: React.FC = () => {
           >
             <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-base font-bold truncate">{viewingDoc.name}</h2>
+                <h2 className="text-base font-bold truncate">
+                  {viewingDoc.title || viewingDoc.name}
+                </h2>
                 <p className="text-xs text-slate-500">
                   {formatSize(viewingDoc.size)} • {viewingDoc.category} • Decrypted in memory
                 </p>
@@ -322,13 +515,13 @@ export const DocumentsPage: React.FC = () => {
               ) : viewingDoc.docType === 'pdf' && previewUrl ? (
                 <iframe
                   src={previewUrl}
-                  title={viewingDoc.name}
+                  title={viewingDoc.title || viewingDoc.name}
                   className="w-full h-full border-0 bg-white"
                 />
               ) : viewingDoc.docType === 'image' && previewUrl ? (
                 <img
                   src={previewUrl}
-                  alt={viewingDoc.name}
+                  alt={viewingDoc.title || viewingDoc.name}
                   className="max-h-full max-w-full mx-auto rounded-xl object-contain shadow-md"
                 />
               ) : viewingDoc.docType === 'txt' && previewText !== null ? (
@@ -355,4 +548,3 @@ export const DocumentsPage: React.FC = () => {
     </div>
   );
 };
-
