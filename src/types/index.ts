@@ -51,6 +51,7 @@ export interface NoteData {
  content: string; // Sanitized HTML
  category: string;
  tags: string[];
+ bgColor?: string;
 }
 
 export interface VaultNote extends NoteData {
