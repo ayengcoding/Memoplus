@@ -46,28 +46,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updatedAt: now,
     };
 
+    // Populate immediately from IndexedDB cache or fallback so UI never hangs
+    const cached = await getCachedUserProfile(firebaseUser.uid).catch(() => undefined);
+    setProfile(cached ?? fallbackProfile);
+
+    // Sync with Firestore in the background with a 5s timeout
     try {
-      let existing = await getUserProfile(firebaseUser.uid);
-      if (!existing) {
-        existing = fallbackProfile;
-        await saveUserProfile(existing);
-      } else if (existing.emailVerified !== firebaseUser.emailVerified) {
-        existing = {
-          ...existing,
+      const remote = await Promise.race([
+        getUserProfile(firebaseUser.uid),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Profile fetch timeout')), 5000)
+        ),
+      ]);
+      let synced = remote;
+      if (!synced) {
+        synced = cached ?? fallbackProfile;
+        await saveUserProfile(synced).catch(() => {});
+      } else if (synced.emailVerified !== firebaseUser.emailVerified) {
+        synced = {
+          ...synced,
           emailVerified: firebaseUser.emailVerified,
           updatedAt: Date.now(),
         };
-        await saveUserProfile(existing);
+        await saveUserProfile(synced).catch(() => {});
       }
-      await cacheUserProfile(existing);
-      setProfile(existing);
+      await cacheUserProfile(synced).catch(() => {});
+      setProfile(synced);
     } catch {
-      const cached = await getCachedUserProfile(firebaseUser.uid);
-      if (cached) {
-        setProfile(cached);
-      } else {
+      if (!cached) {
         await cacheUserProfile(fallbackProfile).catch(() => {});
-        setProfile(fallbackProfile);
       }
     }
   }, []);
@@ -78,10 +85,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    const safetyTimer = window.setTimeout(() => setLoading(false), 4000);
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      window.clearTimeout(safetyTimer);
       setUser(firebaseUser);
       if (firebaseUser) {
-        await loadOrCreateProfile(firebaseUser);
+        const cached = await getCachedUserProfile(firebaseUser.uid).catch(() => undefined);
+        if (cached) {
+          setProfile(cached);
+        }
+        setLoading(false);
+        loadOrCreateProfile(firebaseUser);
         if (navigator.onLine) {
           recordActivityLog(firebaseUser.uid, {
             id: crypto.randomUUID(),
@@ -93,11 +108,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       } else {
         setProfile(null);
+        setLoading(false);
       }
-      setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      window.clearTimeout(safetyTimer);
+      unsubscribe();
+    };
   }, [loadOrCreateProfile]);
 
   const refreshProfile = useCallback(async () => {
