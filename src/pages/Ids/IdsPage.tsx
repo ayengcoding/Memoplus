@@ -18,7 +18,11 @@ import { useVault } from '@/contexts/VaultContext';
 import { ID_TYPES, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import { IdCardModal } from '@/components/ids/IdCardModal';
-import { downloadIdAsPdf, printIdCard } from '@/utils/idPdfGenerator';
+import {
+  downloadIdAsPdf,
+  printIdCard,
+  type IdPrintOptions,
+} from '@/utils/idPdfGenerator';
 
 export const IdsPage: React.FC = () => {
   const {
@@ -36,6 +40,10 @@ export const IdsPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<VaultIdCard | null>(null);
   const [viewingCard, setViewingCard] = useState<VaultIdCard | null>(null);
+  const [printOptions, setPrintOptions] = useState<IdPrintOptions>({
+    orientation: 'portrait',
+    arrangement: 'stacked',
+  });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -256,13 +264,13 @@ export const IdsPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => downloadIdAsPdf(viewingCard)}
+                  onClick={() => downloadIdAsPdf(viewingCard, printOptions)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm"
                 >
                   <Download className="w-3.5 h-3.5" /> Save PDF
                 </button>
                 <button
-                  onClick={() => printIdCard(viewingCard)}
+                  onClick={() => printIdCard(viewingCard, printOptions)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800 text-xs font-semibold"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print
@@ -273,6 +281,77 @@ export const IdsPage: React.FC = () => {
                 >
                   <X className="w-4 h-4" />
                 </button>
+              </div>
+            </div>
+
+            {/* Print / PDF Layout Options */}
+            <div className="px-6 py-3 bg-slate-50 dark:bg-navy-950/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Page:
+                </span>
+                <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPrintOptions((o) => ({ ...o, orientation: 'portrait' }))
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                      printOptions.orientation === 'portrait'
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Vertical
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPrintOptions((o) => ({ ...o, orientation: 'landscape' }))
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                      printOptions.orientation === 'landscape'
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Horizontal
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  ID Photos:
+                </span>
+                <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPrintOptions((o) => ({ ...o, arrangement: 'stacked' }))
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                      printOptions.arrangement === 'stacked'
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Front &amp; Below
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPrintOptions((o) => ({ ...o, arrangement: 'inline' }))
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                      printOptions.arrangement === 'inline'
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Inline All
+                  </button>
+                </div>
               </div>
             </div>
 

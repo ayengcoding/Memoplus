@@ -1,5 +1,10 @@
 import type { VaultIdCard } from '@/types';
 
+export interface IdPrintOptions {
+  orientation: 'portrait' | 'landscape';
+  arrangement: 'inline' | 'stacked';
+}
+
 async function getImageDimensions(
   dataUrl: string
 ): Promise<{ width: number; height: number }> {
@@ -11,108 +16,62 @@ async function getImageDimensions(
   });
 }
 
-export async function downloadIdAsPdf(card: VaultIdCard): Promise<void> {
+export async function downloadIdAsPdf(
+  card: VaultIdCard,
+  options: IdPrintOptions = { orientation: 'portrait', arrangement: 'stacked' }
+): Promise<void> {
   const { jsPDF } = await import('jspdf');
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = new jsPDF({
+    orientation: options.orientation,
+    unit: 'mm',
+    format: 'a4',
+  });
 
   const pageWidth = doc.internal.pageSize.getWidth();
-  const margin = 16;
-  let y = 18;
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 15;
+  const gap = 8;
 
-  // Header Banner
-  doc.setFillColor(79, 70, 229); // Indigo-600
-  doc.roundedRect(margin, y, pageWidth - margin * 2, 22, 3, 3, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
-  doc.text(card.idType, margin + 6, y + 10);
+  const images = [card.frontImageBase64, card.backImageBase64].filter(Boolean) as string[];
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  doc.text(
-    `${card.issuingAgency || 'Digital ID'}  •  Generated via Memo+`,
-    margin + 6,
-    y + 17
-  );
-
-  y += 30;
-
-  // Details Card
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(margin, y, pageWidth - margin * 2, 38, 3, 3, 'FD');
-
-  doc.setTextColor(100, 116, 139);
-  doc.setFontSize(9);
-  doc.text('FULL NAME', margin + 6, y + 8);
-  doc.text('ID NUMBER', pageWidth / 2 + 4, y + 8);
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text(card.fullName || '-', margin + 6, y + 15);
-  doc.text(card.idNumber || '-', pageWidth / 2 + 4, y + 15);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 116, 139);
-  doc.setFontSize(9);
-  doc.text('ISSUE DATE', margin + 6, y + 25);
-  doc.text('EXPIRY DATE', pageWidth / 2 + 4, y + 25);
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(10.5);
-  doc.text(card.issueDate || 'N/A', margin + 6, y + 32);
-  doc.text(card.expiryDate || 'N/A', pageWidth / 2 + 4, y + 32);
-
-  y += 46;
-
-  // Front & Back Photos side by side
-  if (card.frontImageBase64 || card.backImageBase64) {
-    const colWidth = (pageWidth - margin * 2 - 8) / 2;
-    const maxImgHeight = 72;
-
-    if (card.frontImageBase64) {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(51, 65, 85);
-      doc.text('Front Side', margin, y);
-
-      const dims = await getImageDimensions(card.frontImageBase64);
-      const ratio = Math.min(colWidth / dims.width, maxImgHeight / dims.height);
-      const w = dims.width * ratio;
-      const h = dims.height * ratio;
-      const format = card.frontImageBase64.includes('image/png') ? 'PNG' : 'JPEG';
-      doc.addImage(card.frontImageBase64, format, margin, y + 4, w, h);
-    }
-
-    if (card.backImageBase64) {
-      const rightX = margin + colWidth + 8;
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(51, 65, 85);
-      doc.text('Back Side', rightX, y);
-
-      const dims = await getImageDimensions(card.backImageBase64);
-      const ratio = Math.min(colWidth / dims.width, maxImgHeight / dims.height);
-      const w = dims.width * ratio;
-      const h = dims.height * ratio;
-      const format = card.backImageBase64.includes('image/png') ? 'PNG' : 'JPEG';
-      doc.addImage(card.backImageBase64, format, rightX, y + 4, w, h);
-    }
-
-    y += maxImgHeight + 14;
-  }
-
-  if (card.notes) {
+  if (images.length === 0) {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(51, 65, 85);
-    doc.text('Notes', margin, y);
+    doc.setFontSize(14);
+    doc.text(`${card.idType} — ${card.idNumber}`, margin, 25);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.5);
-    doc.setTextColor(71, 85, 105);
-    const lines = doc.splitTextToSize(card.notes, pageWidth - margin * 2);
-    doc.text(lines, margin, y + 6);
+    doc.setFontSize(11);
+    doc.text(card.fullName, margin, 34);
+  } else if (options.arrangement === 'inline' && images.length === 2) {
+    const maxW = (pageWidth - margin * 2 - gap) / 2;
+    const maxH = pageHeight - margin * 2;
+
+    for (let i = 0; i < images.length; i++) {
+      const dims = await getImageDimensions(images[i]);
+      const ratio = Math.min(maxW / dims.width, maxH / dims.height);
+      const w = dims.width * ratio;
+      const h = dims.height * ratio;
+      const x = margin + i * (maxW + gap);
+      const format = images[i].includes('image/png') ? 'PNG' : 'JPEG';
+      doc.addImage(images[i], format, x, margin, w, h);
+    }
+  } else {
+    const maxW = pageWidth - margin * 2;
+    const maxH =
+      images.length === 2
+        ? (pageHeight - margin * 2 - gap) / 2
+        : pageHeight - margin * 2;
+
+    let y = margin;
+    for (let i = 0; i < images.length; i++) {
+      const dims = await getImageDimensions(images[i]);
+      const ratio = Math.min(maxW / dims.width, maxH / dims.height);
+      const w = dims.width * ratio;
+      const h = dims.height * ratio;
+      const x = (pageWidth - w) / 2;
+      const format = images[i].includes('image/png') ? 'PNG' : 'JPEG';
+      doc.addImage(images[i], format, x, y, w, h);
+      y += h + gap;
+    }
   }
 
   const safeName = `${card.idType}-${card.fullName}`
@@ -122,50 +81,54 @@ export async function downloadIdAsPdf(card: VaultIdCard): Promise<void> {
   doc.save(`${safeName || 'digital-id'}.pdf`);
 }
 
-export function printIdCard(card: VaultIdCard): void {
+export function printIdCard(
+  card: VaultIdCard,
+  options: IdPrintOptions = { orientation: 'portrait', arrangement: 'stacked' }
+): void {
   const win = window.open('', '_blank', 'width=900,height=700');
   if (!win) return;
 
-  const esc = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const images = [card.frontImageBase64, card.backImageBase64].filter(Boolean) as string[];
+  const isInline = options.arrangement === 'inline' && images.length === 2;
 
   win.document.write(`<!doctype html>
 <html>
 <head>
-  <title>${esc(card.idType)} - ${esc(card.fullName)}</title>
+  <title>${card.idType}</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #0f172a; }
-    .header { background: #4f46e5; color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; }
-    .header h1 { margin: 0; font-size: 20px; }
-    .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 24px; }
-    .label { font-size: 11px; color: #64748b; text-transform: uppercase; }
-    .val { font-size: 14px; font-weight: 600; margin-top: 2px; }
-    .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .photo-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
-    .photo-box img { width: 100%; max-height: 260px; object-fit: contain; display: block; }
-    .notes { margin-top: 20px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; white-space: pre-wrap; }
+    @page { size: A4 ${options.orientation}; margin: 12mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8mm;
+    }
+    .container {
+      width: 100%;
+      display: flex;
+      flex-direction: ${isInline ? 'row' : 'column'};
+      gap: 8mm;
+      align-items: center;
+      justify-content: center;
+    }
+    .container img {
+      max-width: ${isInline ? '48%' : '100%'};
+      max-height: ${isInline ? '85vh' : images.length === 2 ? '44vh' : '85vh'};
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>${esc(card.idType)}</h1>
-    <p>${esc(card.issuingAgency || 'Digital ID')} • Memo+</p>
+  <div class="container">
+    ${images.map((src) => `<img src="${src}" />`).join('')}
   </div>
-  <div class="grid">
-    <div><div class="label">Full Name</div><div class="val">${esc(card.fullName)}</div></div>
-    <div><div class="label">ID Number</div><div class="val">${esc(card.idNumber)}</div></div>
-    <div><div class="label">Issue Date</div><div class="val">${esc(card.issueDate || 'N/A')}</div></div>
-    <div><div class="label">Expiry Date</div><div class="val">${esc(card.expiryDate || 'N/A')}</div></div>
-  </div>
-  <div class="photos">
-    ${card.frontImageBase64 ? `<div class="photo-box"><div class="label" style="margin-bottom:8px;">Front Side</div><img src="${card.frontImageBase64}" /></div>` : ''}
-    ${card.backImageBase64 ? `<div class="photo-box"><div class="label" style="margin-bottom:8px;">Back Side</div><img src="${card.backImageBase64}" /></div>` : ''}
-  </div>
-  ${card.notes ? `<div class="notes">${esc(card.notes)}</div>` : ''}
   <script>window.onload = () => { window.print(); };</script>
 </body>
 </html>`);
   win.document.close();
 }
-
