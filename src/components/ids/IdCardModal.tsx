@@ -17,6 +17,28 @@ const CARD_COLORS = [
   { label: 'Amber', value: 'from-amber-600 via-orange-700 to-rose-800' },
 ];
 
+const COLOR_PALETTE = [
+  '#4f46e5',
+  '#7c3aed',
+  '#2563eb',
+  '#0891b2',
+  '#059669',
+  '#d97706',
+  '#e11d48',
+  '#db2777',
+  '#0f172a',
+  '#334155',
+];
+
+function parseCustomGradient(val?: string): string[] {
+  if (!val || !val.startsWith('linear-gradient(')) {
+    return ['#4f46e5', '#06b6d4', '#7c3aed'];
+  }
+  const matches = val.match(/#[0-9a-fA-F]{6}/g);
+  if (matches && matches.length >= 2) return matches.slice(0, 3);
+  return ['#4f46e5', '#06b6d4', '#7c3aed'];
+}
+
 async function compressImageToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -52,6 +74,16 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
   const [accentColor, setAccentColor] = useState(
     initial?.accentColor ?? CARD_COLORS[0].value
   );
+  const [isCustomGradient, setIsCustomGradient] = useState(
+    Boolean(initial?.accentColor?.startsWith('linear-gradient('))
+  );
+  const parsedStops = parseCustomGradient(initial?.accentColor);
+  const [stopCount, setStopCount] = useState<2 | 3>(parsedStops.length === 3 ? 3 : 2);
+  const [customStops, setCustomStops] = useState<[string, string, string]>([
+    parsedStops[0] ?? '#4f46e5',
+    parsedStops[1] ?? '#06b6d4',
+    parsedStops[2] ?? '#7c3aed',
+  ]);
   const [frontImageBase64, setFrontImageBase64] = useState(initial?.frontImageBase64 ?? '');
   const [backImageBase64, setBackImageBase64] = useState(initial?.backImageBase64 ?? '');
   const [saving, setSaving] = useState(false);
@@ -190,25 +222,149 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
           </div>
 
           {/* Card Gradient Theme */}
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">
+          <div className="space-y-3">
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
               Card Theme
             </label>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               {CARD_COLORS.map((c) => (
                 <button
                   key={c.value}
                   type="button"
-                  onClick={() => setAccentColor(c.value)}
+                  onClick={() => {
+                    setIsCustomGradient(false);
+                    setAccentColor(c.value);
+                  }}
                   className={`h-8 w-12 rounded-lg bg-gradient-to-br ${c.value} transition-transform ${
-                    accentColor === c.value
+                    !isCustomGradient && accentColor === c.value
                       ? 'scale-105 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-900'
                       : 'opacity-75 hover:opacity-100'
                   }`}
                   title={c.label}
                 />
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCustomGradient(true);
+                  const activeStops = customStops.slice(0, stopCount);
+                  setAccentColor(`linear-gradient(135deg, ${activeStops.join(', ')})`);
+                }}
+                style={{
+                  background: `linear-gradient(135deg, ${customStops
+                    .slice(0, stopCount)
+                    .join(', ')})`,
+                }}
+                className={`h-8 px-3 rounded-lg text-[11px] font-bold text-white shadow-sm transition-transform ${
+                  isCustomGradient
+                    ? 'scale-105 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-900'
+                    : 'opacity-80 hover:opacity-100'
+                }`}
+              >
+                Custom
+              </button>
             </div>
+
+            {isCustomGradient && (
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Custom Gradient
+                  </span>
+                  <div className="inline-flex rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-0.5">
+                    {([2, 3] as const).map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => {
+                          setStopCount(cnt);
+                          const nextStops = customStops.slice(0, cnt);
+                          setAccentColor(`linear-gradient(135deg, ${nextStops.join(', ')})`);
+                        }}
+                        className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
+                          stopCount === cnt
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                        }`}
+                      >
+                        {cnt} Colors
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live Gradient Preview */}
+                <div
+                  className="h-7 w-full rounded-lg shadow-inner"
+                  style={{
+                    background: `linear-gradient(135deg, ${customStops
+                      .slice(0, stopCount)
+                      .join(', ')})`,
+                  }}
+                />
+
+                {/* Color Stops */}
+                <div className="space-y-2.5">
+                  {Array.from({ length: stopCount }).map((_, idx) => (
+                    <div key={idx} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-slate-500">
+                          Color {idx + 1}
+                        </span>
+                        <input
+                          type="text"
+                          value={customStops[idx]}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const next: [string, string, string] = [...customStops] as [
+                              string,
+                              string,
+                              string,
+                            ];
+                            next[idx] = val;
+                            setCustomStops(next);
+                            if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                              setAccentColor(
+                                `linear-gradient(135deg, ${next.slice(0, stopCount).join(', ')})`
+                              );
+                            }
+                          }}
+                          className="w-24 px-2 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px] outline-none"
+                          placeholder="#4f46e5"
+                        />
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {COLOR_PALETTE.map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() => {
+                              const next: [string, string, string] = [...customStops] as [
+                                string,
+                                string,
+                                string,
+                              ];
+                              next[idx] = hex;
+                              setCustomStops(next);
+                              setAccentColor(
+                                `linear-gradient(135deg, ${next.slice(0, stopCount).join(', ')})`
+                              );
+                            }}
+                            style={{ backgroundColor: hex }}
+                            className={`w-6 h-6 rounded-full transition-transform ${
+                              customStops[idx].toLowerCase() === hex
+                                ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-950'
+                                : 'opacity-80 hover:opacity-100'
+                            }`}
+                            title={hex}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Front & Back ID Images */}

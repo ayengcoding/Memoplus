@@ -136,12 +136,16 @@ export const IdsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filtered.map((card) => {
             const isRevealed = revealedIds.has(card.id);
+            const isCustom = Boolean(card.accentColor?.startsWith('linear-gradient('));
             const gradient = card.accentColor || 'from-indigo-600 via-indigo-700 to-violet-800';
             return (
               <div
                 key={card.id}
                 onClick={() => setViewingCard(card)}
-                className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${gradient} text-white p-5 shadow-xl cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]`}
+                style={isCustom ? { background: card.accentColor } : undefined}
+                className={`relative overflow-hidden rounded-2xl ${
+                  isCustom ? '' : `bg-gradient-to-br ${gradient}`
+                } text-white p-5 shadow-xl cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]`}
               >
                 {/* Decorative Card Pattern */}
                 <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none" />

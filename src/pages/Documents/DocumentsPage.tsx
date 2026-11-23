@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
+  ExternalLink,
   Eye,
   File,
   FileImage,
@@ -269,14 +270,14 @@ export const DocumentsPage: React.FC = () => {
       {/* In-App Decrypted Document Viewer */}
       {viewingDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4"
           onClick={closeViewer}
         >
           <div
-            className="w-full max-w-4xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-slide-up"
+            className="w-full h-full bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold truncate">{viewingDoc.name}</h2>
                 <p className="text-xs text-slate-500">
@@ -284,6 +285,15 @@ export const DocumentsPage: React.FC = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                {viewingDoc.docType === 'pdf' && previewUrl && (
+                  <button
+                    onClick={() => window.open(previewUrl, '_blank', 'noopener')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800 text-xs font-semibold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Default PDF Reader</span>
+                  </button>
+                )}
                 <button
                   onClick={() => handleDownload(viewingDoc)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
@@ -299,9 +309,13 @@ export const DocumentsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50 dark:bg-navy-950/60">
+            <div
+              className={`flex-1 overflow-y-auto bg-slate-50 dark:bg-navy-950/60 ${
+                viewingDoc.docType === 'pdf' && previewUrl ? 'p-0' : 'p-4 sm:p-6'
+              }`}
+            >
               {previewLoading ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-3">
+                <div className="h-full py-20 flex flex-col items-center justify-center gap-3">
                   <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
                   <span className="text-xs text-slate-500">Decrypting document...</span>
                 </div>
@@ -309,16 +323,16 @@ export const DocumentsPage: React.FC = () => {
                 <iframe
                   src={previewUrl}
                   title={viewingDoc.name}
-                  className="w-full h-[72vh] rounded-xl border border-slate-200 dark:border-slate-800 bg-white"
+                  className="w-full h-full border-0 bg-white"
                 />
               ) : viewingDoc.docType === 'image' && previewUrl ? (
                 <img
                   src={previewUrl}
                   alt={viewingDoc.name}
-                  className="max-h-[72vh] mx-auto rounded-xl object-contain shadow-md"
+                  className="max-h-full max-w-full mx-auto rounded-xl object-contain shadow-md"
                 />
               ) : viewingDoc.docType === 'txt' && previewText !== null ? (
-                <pre className="p-4 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-mono text-xs whitespace-pre-wrap break-words max-h-[72vh] overflow-y-auto">
+                <pre className="p-4 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-mono text-xs whitespace-pre-wrap break-words h-full overflow-y-auto">
                   {previewText}
                 </pre>
               ) : (

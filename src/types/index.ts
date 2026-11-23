@@ -113,22 +113,22 @@ export interface CustomCategory {
 export interface ActivityLogEntry {
   id: string;
   action:
-    | 'login'
-    | 'logout'
-    | 'vault_unlock'
-    | 'vault_lock'
-    | 'credential_create'
-    | 'credential_update'
-    | 'credential_delete'
-    | 'note_create'
-    | 'note_update'
-    | 'note_delete'
-    | 'document_upload'
-    | 'document_download'
-    | 'document_delete'
-    | 'master_password_change'
-    | 'vault_export'
-    | 'vault_import';
+  | 'login'
+  | 'logout'
+  | 'vault_unlock'
+  | 'vault_lock'
+  | 'credential_create'
+  | 'credential_update'
+  | 'credential_delete'
+  | 'note_create'
+  | 'note_update'
+  | 'note_delete'
+  | 'document_upload'
+  | 'document_download'
+  | 'document_delete'
+  | 'master_password_change'
+  | 'vault_export'
+  | 'vault_import';
   details: string;
   userAgent: string;
   timestamp: number;
