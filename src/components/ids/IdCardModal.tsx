@@ -150,7 +150,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
 
  return (
  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
- <div className="w-full max-w-2xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
+ <div className="w-full max-w-5xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
  <div className="px-6 py-4 flex items-center justify-between">
  <h2 className="text-base font-bold">
  {initial ? 'Edit Digital ID' : 'Add Digital ID'}
@@ -164,7 +164,9 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  </button>
  </div>
 
- <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+ <form onSubmit={handleSubmit} className="px-6 pb-6 pt-2 overflow-y-auto">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+ <div className="space-y-4">
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
  <div>
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
@@ -289,6 +291,8 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  </div>
 
  {/* Card Gradient Theme */}
+ </div>
+ <div className="space-y-4">
  <div className="space-y-3">
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
  Card Theme
@@ -549,8 +553,10 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
  />
  </div>
+ </div>
+ </div>
 
- <div className="flex justify-end gap-3 pt-2">
+ <div className="flex justify-end gap-3 pt-4 mt-4">
  <button
  type="button"
  onClick={onClose}
