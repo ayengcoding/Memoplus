@@ -38,10 +38,15 @@ interface CoreMemoryDB extends DBSchema {
     value: SyncQueueItem & { uid: string };
     indexes: { 'by-uid': string };
   };
+  fileBlobs: {
+    key: string;
+    value: { id: string; uid: string; buffer: ArrayBuffer };
+    indexes: { 'by-uid': string };
+  };
 }
 
 const DB_NAME = 'core-memory-encrypted-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase<CoreMemoryDB>> | null = null;
 
@@ -70,6 +75,10 @@ function getDB(): Promise<IDBPDatabase<CoreMemoryDB>> {
         }
         if (!db.objectStoreNames.contains('syncQueue')) {
           const store = db.createObjectStore('syncQueue', { keyPath: 'id' });
+          store.createIndex('by-uid', 'uid');
+        }
+        if (!db.objectStoreNames.contains('fileBlobs')) {
+          const store = db.createObjectStore('fileBlobs', { keyPath: 'id' });
           store.createIndex('by-uid', 'uid');
         }
       },
@@ -147,6 +156,26 @@ export async function getSyncQueue(uid: string): Promise<(SyncQueueItem & { uid:
 export async function removeSyncItem(id: string): Promise<void> {
   const db = await getDB();
   await db.delete('syncQueue', id);
+}
+
+export async function putEncryptedFileBlob(
+  uid: string,
+  id: string,
+  buffer: ArrayBuffer
+): Promise<void> {
+  const db = await getDB();
+  await db.put('fileBlobs', { id, uid, buffer });
+}
+
+export async function getEncryptedFileBlob(id: string): Promise<ArrayBuffer | undefined> {
+  const db = await getDB();
+  const row = await db.get('fileBlobs', id);
+  return row?.buffer;
+}
+
+export async function deleteEncryptedFileBlob(id: string): Promise<void> {
+  const db = await getDB();
+  await db.delete('fileBlobs', id);
 }
 
 export async function clearUserLocalCache(uid: string): Promise<void> {

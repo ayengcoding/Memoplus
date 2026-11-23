@@ -84,6 +84,7 @@ export interface DocumentData {
   fileIv: string; // Base64 IV used to encrypt the file binary
   storagePath: string;
   docType: SupportedDocType;
+  inlineEncryptedBase64?: string;
 }
 
 export interface VaultDocument extends DocumentData {
