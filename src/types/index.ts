@@ -167,10 +167,54 @@ export interface UserProfile {
 
 export type SyncQueueItem = {
   id: string;
-  collection: 'vault' | 'notes' | 'documents' | 'categories' | 'activity';
+  collection: 'vault' | 'notes' | 'documents' | 'ids' | 'categories' | 'activity';
   docId: string;
   operation: 'set' | 'delete';
   data?: unknown;
   timestamp: number;
 };
+
+export const ID_TYPES = [
+  'National ID (PhilSys)',
+  'SSS',
+  'PhilHealth',
+  'PRC License',
+  'Pag-IBIG (HDMF)',
+  'TIN (BIR)',
+  "Driver's License (LTO)",
+  'Passport',
+  'UMID',
+  'Postal ID',
+  "Voter's ID",
+  'Other ID',
+] as const;
+
+export interface IdCardData {
+  idType: string;
+  idNumber: string;
+  fullName: string;
+  issueDate?: string;
+  expiryDate?: string;
+  issuingAgency?: string;
+  notes?: string;
+  frontImageBase64?: string;
+  backImageBase64?: string;
+  accentColor?: string;
+}
+
+export interface VaultIdCard extends IdCardData {
+  id: string;
+  favorite: boolean;
+  deletedAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface EncryptedIdRecord extends EncryptedPayload {
+  id: string;
+  favorite: boolean;
+  deletedAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+}
 

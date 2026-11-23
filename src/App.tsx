@@ -20,6 +20,7 @@ import { GeneratorPage } from '@/pages/Generator/GeneratorPage';
 import { SecurityPage } from '@/pages/Security/SecurityPage';
 import { TrashPage } from '@/pages/Trash/TrashPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
+import { IdsPage } from '@/pages/Ids/IdsPage';
 
 export const App: React.FC = () => {
   return (
@@ -43,6 +44,7 @@ export const App: React.FC = () => {
               >
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/vault" element={<VaultPage />} />
+                <Route path="/ids" element={<IdsPage />} />
                 <Route path="/notes" element={<NotesPage />} />
                 <Route path="/documents" element={<DocumentsPage />} />
                 <Route path="/favorites" element={<FavoritesPage />} />

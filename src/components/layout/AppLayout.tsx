@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  CreditCard,
   Download,
   FileKey2,
   FileText,
@@ -36,6 +37,7 @@ interface BeforeInstallPromptEvent extends Event {
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/vault', label: 'Password Vault', icon: KeyRound },
+  { to: '/ids', label: 'Digital IDs', icon: CreditCard },
   { to: '/notes', label: 'Private Notes', icon: FileText },
   { to: '/documents', label: 'Secure Documents', icon: FileKey2 },
   { to: '/favorites', label: 'Favorites', icon: Star },
@@ -270,8 +272,8 @@ export const AppLayout: React.FC = () => {
         {[
           { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
           { to: '/vault', label: 'Vault', icon: KeyRound },
+          { to: '/ids', label: 'IDs', icon: CreditCard },
           { to: '/notes', label: 'Notes', icon: FileText },
-          { to: '/generator', label: 'Generate', icon: Wand2 },
           { to: '/security', label: 'Security', icon: ShieldAlert },
         ].map((item) => (
           <NavLink

@@ -2,6 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type {
   CustomCategory,
   EncryptedDocumentRecord,
+  EncryptedIdRecord,
   EncryptedNoteRecord,
   EncryptedVaultRecord,
   SyncQueueItem,
@@ -22,6 +23,11 @@ interface CoreMemoryDB extends DBSchema {
   documents: {
     key: string;
     value: EncryptedDocumentRecord & { uid: string };
+    indexes: { 'by-uid': string };
+  };
+  ids: {
+    key: string;
+    value: EncryptedIdRecord & { uid: string };
     indexes: { 'by-uid': string };
   };
   categories: {
@@ -46,7 +52,7 @@ interface CoreMemoryDB extends DBSchema {
 }
 
 const DB_NAME = 'core-memory-encrypted-db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise: Promise<IDBPDatabase<CoreMemoryDB>> | null = null;
 
@@ -64,6 +70,10 @@ function getDB(): Promise<IDBPDatabase<CoreMemoryDB>> {
         }
         if (!db.objectStoreNames.contains('documents')) {
           const store = db.createObjectStore('documents', { keyPath: 'id' });
+          store.createIndex('by-uid', 'uid');
+        }
+        if (!db.objectStoreNames.contains('ids')) {
+          const store = db.createObjectStore('ids', { keyPath: 'id' });
           store.createIndex('by-uid', 'uid');
         }
         if (!db.objectStoreNames.contains('categories')) {
@@ -98,9 +108,14 @@ export async function getCachedUserProfile(uid: string): Promise<UserProfile | u
 }
 
 export async function cacheEncryptedRecords<
-  T extends EncryptedVaultRecord | EncryptedNoteRecord | EncryptedDocumentRecord | CustomCategory
+  T extends
+    | EncryptedVaultRecord
+    | EncryptedNoteRecord
+    | EncryptedDocumentRecord
+    | EncryptedIdRecord
+    | CustomCategory
 >(
-  storeName: 'vault' | 'notes' | 'documents' | 'categories',
+  storeName: 'vault' | 'notes' | 'documents' | 'ids' | 'categories',
   uid: string,
   records: T[]
 ): Promise<void> {
@@ -118,7 +133,7 @@ export async function cacheEncryptedRecords<
 }
 
 export async function getCachedEncryptedRecords<T>(
-  storeName: 'vault' | 'notes' | 'documents' | 'categories',
+  storeName: 'vault' | 'notes' | 'documents' | 'ids' | 'categories',
   uid: string
 ): Promise<T[]> {
   const db = await getDB();
@@ -127,7 +142,7 @@ export async function getCachedEncryptedRecords<T>(
 }
 
 export async function putCachedRecord<T extends { id: string }>(
-  storeName: 'vault' | 'notes' | 'documents' | 'categories',
+  storeName: 'vault' | 'notes' | 'documents' | 'ids' | 'categories',
   uid: string,
   record: T
 ): Promise<void> {
@@ -136,7 +151,7 @@ export async function putCachedRecord<T extends { id: string }>(
 }
 
 export async function deleteCachedRecord(
-  storeName: 'vault' | 'notes' | 'documents' | 'categories',
+  storeName: 'vault' | 'notes' | 'documents' | 'ids' | 'categories',
   id: string
 ): Promise<void> {
   const db = await getDB();

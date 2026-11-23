@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
+  CreditCard,
   FileKey2,
   FileText,
   KeyRound,
@@ -171,6 +172,12 @@ export const DashboardPage: React.FC = () => {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-xs font-semibold transition-all"
         >
           <FileText className="w-4 h-4 text-violet-500" /> New Private Note
+        </Link>
+        <Link
+          to="/ids"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-xs font-semibold transition-all"
+        >
+          <CreditCard className="w-4 h-4 text-emerald-500" /> Digital IDs
         </Link>
         <Link
           to="/generator"

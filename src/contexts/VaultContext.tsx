@@ -33,6 +33,12 @@ import {
   updateDocumentRecord,
 } from '@/services/documentService';
 import {
+  decryptIdRecords,
+  loadEncryptedIds,
+  permanentlyDeleteIdCard,
+  saveVaultIdCard,
+} from '@/services/idService';
+import {
   deleteCollectionRecord,
   fetchActivityLogs,
   fetchCollectionRecords,
@@ -50,10 +56,12 @@ import type {
   ActivityLogEntry,
   CredentialData,
   CustomCategory,
+  IdCardData,
   NoteData,
   UserProfile,
   VaultCredential,
   VaultDocument,
+  VaultIdCard,
   VaultNote,
 } from '@/types';
 
@@ -66,6 +74,7 @@ interface VaultContextValue {
   credentials: VaultCredential[];
   notes: VaultNote[];
   documents: VaultDocument[];
+  idCards: VaultIdCard[];
   categories: CustomCategory[];
   activityLogs: ActivityLogEntry[];
   clipboardStatus: string | null;
@@ -91,6 +100,12 @@ interface VaultContextValue {
   trashDocument: (id: string) => Promise<void>;
   restoreDocument: (id: string) => Promise<void>;
   deleteDocumentForever: (id: string) => Promise<void>;
+  addIdCard: (data: IdCardData) => Promise<VaultIdCard>;
+  updateIdCard: (card: VaultIdCard) => Promise<void>;
+  trashIdCard: (id: string) => Promise<void>;
+  restoreIdCard: (id: string) => Promise<void>;
+  deleteIdCardForever: (id: string) => Promise<void>;
+  toggleIdCardFavorite: (id: string) => Promise<void>;
   addCustomCategory: (name: string, color: string) => Promise<void>;
   deleteCustomCategory: (id: string) => Promise<void>;
   getActiveDek: () => CryptoKey | null;
@@ -112,6 +127,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [credentials, setCredentials] = useState<VaultCredential[]>([]);
   const [notes, setNotes] = useState<VaultNote[]>([]);
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
+  const [idCards, setIdCards] = useState<VaultIdCard[]>([]);
   const [categories, setCategories] = useState<CustomCategory[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>([]);
   const [clipboardStatus, setClipboardStatus] = useState<string | null>(null);
@@ -233,21 +249,24 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (!user) return;
       setIsDecrypting(true);
       try {
-        const [encVault, encNotes, encDocs] = await Promise.all([
+        const [encVault, encNotes, encDocs, encIds] = await Promise.all([
           loadEncryptedVault(user.uid),
           loadEncryptedNotes(user.uid),
           loadEncryptedDocuments(user.uid),
+          loadEncryptedIds(user.uid),
         ]);
 
-        const [decVault, decNotes, decDocs] = await Promise.all([
+        const [decVault, decNotes, decDocs, decIds] = await Promise.all([
           decryptVaultRecords(encVault, activeDek),
           decryptNoteRecords(encNotes, activeDek),
           decryptDocumentRecords(encDocs, activeDek),
+          decryptIdRecords(encIds, activeDek),
         ]);
 
         setCredentials(decVault);
         setNotes(decNotes);
         setDocuments(decDocs);
+        setIdCards(decIds);
 
         if (navigator.onLine) {
           try {
@@ -600,6 +619,72 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [user, documents, logActivity]
   );
 
+  // ID Cards CRUD
+  const addIdCard = useCallback(
+    async (data: IdCardData): Promise<VaultIdCard> => {
+      if (!user || !dek) throw new Error('Vault is locked');
+      const now = Date.now();
+      const card: VaultIdCard = {
+        id: crypto.randomUUID(),
+        ...data,
+        favorite: false,
+        deletedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      setIdCards((prev) => [card, ...prev]);
+      saveVaultIdCard(user.uid, dek, card).catch(() => {});
+      return card;
+    },
+    [user, dek]
+  );
+
+  const updateIdCard = useCallback(
+    async (card: VaultIdCard) => {
+      if (!user || !dek) throw new Error('Vault is locked');
+      const updated = { ...card, updatedAt: Date.now() };
+      setIdCards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      saveVaultIdCard(user.uid, dek, updated).catch(() => {});
+    },
+    [user, dek]
+  );
+
+  const trashIdCard = useCallback(
+    async (id: string) => {
+      const target = idCards.find((c) => c.id === id);
+      if (!target) return;
+      await updateIdCard({ ...target, deletedAt: Date.now() });
+    },
+    [idCards, updateIdCard]
+  );
+
+  const restoreIdCard = useCallback(
+    async (id: string) => {
+      const target = idCards.find((c) => c.id === id);
+      if (!target) return;
+      await updateIdCard({ ...target, deletedAt: null });
+    },
+    [idCards, updateIdCard]
+  );
+
+  const deleteIdCardForever = useCallback(
+    async (id: string) => {
+      if (!user) return;
+      setIdCards((prev) => prev.filter((c) => c.id !== id));
+      permanentlyDeleteIdCard(user.uid, id).catch(() => {});
+    },
+    [user]
+  );
+
+  const toggleIdCardFavorite = useCallback(
+    async (id: string) => {
+      const target = idCards.find((c) => c.id === id);
+      if (!target) return;
+      await updateIdCard({ ...target, favorite: !target.favorite });
+    },
+    [idCards, updateIdCard]
+  );
+
   // Categories
   const addCustomCategory = useCallback(
     async (name: string, color: string) => {
@@ -644,6 +729,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         credentials,
         notes,
         documents,
+        idCards,
         categories,
         activityLogs,
         clipboardStatus,
@@ -669,6 +755,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         trashDocument,
         restoreDocument,
         deleteDocumentForever,
+        addIdCard,
+        updateIdCard,
+        trashIdCard,
+        restoreIdCard,
+        deleteIdCardForever,
+        toggleIdCardFavorite,
         addCustomCategory,
         deleteCustomCategory,
         getActiveDek: () => dek,

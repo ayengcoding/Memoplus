@@ -52,6 +52,13 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
 
+      // Encrypted Digital IDs
+      match /ids/{idCardId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidEncryptedRecord();
+        allow delete: if isOwner(userId);
+      }
+
       // Custom Categories
       match /categories/{categoryId} {
         allow read, write: if isOwner(userId);

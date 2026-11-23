@@ -1,24 +1,25 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileKey2, FileText, KeyRound, Star } from 'lucide-react';
+import { CreditCard, FileKey2, FileText, KeyRound, Star } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
 import { stripHtmlToText } from '@/utils/sanitize';
 
 export const FavoritesPage: React.FC = () => {
-  const { credentials, notes, documents, copyToClipboard } = useVault();
+  const { credentials, notes, documents, idCards, copyToClipboard } = useVault();
 
   const favCreds = credentials.filter((c) => !c.deletedAt && c.favorite);
   const favNotes = notes.filter((n) => !n.deletedAt && n.favorite);
   const favDocs = documents.filter((d) => !d.deletedAt && d.favorite);
+  const favIds = idCards.filter((i) => !i.deletedAt && i.favorite);
 
-  const total = favCreds.length + favNotes.length + favDocs.length;
+  const total = favCreds.length + favNotes.length + favDocs.length + favIds.length;
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold">Favorites</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Quick access to your starred credentials, notes, and documents
+          Quick access to your starred credentials, digital IDs, notes, and documents
         </p>
       </div>
 
@@ -29,7 +30,8 @@ export const FavoritesPage: React.FC = () => {
           </div>
           <h3 className="text-base font-bold">No favorites yet</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Star any credential, private note, or document to pin it here for instant access.
+            Star any credential, digital ID, private note, or document to pin it here for instant
+            access.
           </p>
         </div>
       ) : (
@@ -54,6 +56,33 @@ export const FavoritesPage: React.FC = () => {
                       className="px-3 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold"
                     >
                       Copy Pass
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {favIds.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-sm font-bold flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-emerald-500" /> Starred Digital IDs
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {favIds.map((card) => (
+                  <div
+                    key={card.id}
+                    className="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold truncate">{card.idType}</p>
+                      <p className="text-xs text-slate-500 truncate">{card.fullName}</p>
+                    </div>
+                    <button
+                      onClick={() => copyToClipboard(card.idNumber, `${card.idType} number copied`)}
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold"
+                    >
+                      Copy ID
                     </button>
                   </div>
                 ))}
@@ -107,4 +136,3 @@ export const FavoritesPage: React.FC = () => {
     </div>
   );
 };
-

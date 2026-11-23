@@ -41,7 +41,7 @@ export async function saveUserProfile(profile: UserProfile): Promise<void> {
 
 export async function fetchCollectionRecords<T>(
   uid: string,
-  subcollection: 'vault' | 'notes' | 'documents' | 'categories'
+  subcollection: 'vault' | 'notes' | 'documents' | 'ids' | 'categories'
 ): Promise<T[]> {
   const firestore = requireDb();
   const colRef = collection(firestore, 'users', uid, subcollection);
@@ -51,7 +51,7 @@ export async function fetchCollectionRecords<T>(
 
 export async function upsertCollectionRecord<T extends { id: string }>(
   uid: string,
-  subcollection: 'vault' | 'notes' | 'documents' | 'categories',
+  subcollection: 'vault' | 'notes' | 'documents' | 'ids' | 'categories',
   record: T
 ): Promise<void> {
   const firestore = requireDb();
@@ -61,7 +61,7 @@ export async function upsertCollectionRecord<T extends { id: string }>(
 
 export async function deleteCollectionRecord(
   uid: string,
-  subcollection: 'vault' | 'notes' | 'documents' | 'categories',
+  subcollection: 'vault' | 'notes' | 'documents' | 'ids' | 'categories',
   recordId: string
 ): Promise<void> {
   const firestore = requireDb();
