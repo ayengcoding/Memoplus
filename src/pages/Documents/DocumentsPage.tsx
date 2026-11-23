@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
+  Eye,
   File,
   FileImage,
   FileKey2,
@@ -9,6 +10,7 @@ import {
   Star,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
 import { downloadAndDecryptDocument } from '@/services/documentService';
@@ -31,6 +33,17 @@ export const DocumentsPage: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [viewingDoc, setViewingDoc] = useState<VaultDocument | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewText, setPreviewText] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const allCategories = [
     ...DEFAULT_CATEGORIES,
@@ -62,6 +75,39 @@ export const DocumentsPage: React.FC = () => {
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const closeViewer = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setPreviewText(null);
+    setViewingDoc(null);
+  };
+
+  const handleView = async (docItem: VaultDocument) => {
+    const dek = getActiveDek();
+    if (!dek) return;
+    setError(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setPreviewText(null);
+    setViewingDoc(docItem);
+    setPreviewLoading(true);
+    try {
+      const blob = await downloadAndDecryptDocument(docItem, dek);
+      if (docItem.docType === 'txt') {
+        const text = await blob.text();
+        setPreviewText(text);
+      } else if (docItem.docType === 'pdf' || docItem.docType === 'image') {
+        const url = URL.createObjectURL(blob);
+        setPreviewUrl(url);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to decrypt document.');
+      setViewingDoc(null);
+    } finally {
+      setPreviewLoading(false);
     }
   };
 
@@ -191,13 +237,21 @@ export const DocumentsPage: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <button
-                    onClick={() => handleDownload(docItem)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Decrypt & Download
-                  </button>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => handleView(docItem)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> View
+                    </button>
+                    <button
+                      onClick={() => handleDownload(docItem)}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-500"
+                    >
+                      <Download className="w-3.5 h-3.5" /> Download
+                    </button>
+                  </div>
                   <button
                     onClick={() => trashDocument(docItem.id)}
                     className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"
@@ -209,6 +263,79 @@ export const DocumentsPage: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* In-App Decrypted Document Viewer */}
+      {viewingDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={closeViewer}
+        >
+          <div
+            className="w-full max-w-4xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-bold truncate">{viewingDoc.name}</h2>
+                <p className="text-xs text-slate-500">
+                  {formatSize(viewingDoc.size)} • {viewingDoc.category} • Decrypted in memory
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => handleDownload(viewingDoc)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download
+                </button>
+                <button
+                  onClick={closeViewer}
+                  className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50 dark:bg-navy-950/60">
+              {previewLoading ? (
+                <div className="py-20 flex flex-col items-center justify-center gap-3">
+                  <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                  <span className="text-xs text-slate-500">Decrypting document...</span>
+                </div>
+              ) : viewingDoc.docType === 'pdf' && previewUrl ? (
+                <iframe
+                  src={previewUrl}
+                  title={viewingDoc.name}
+                  className="w-full h-[72vh] rounded-xl border border-slate-200 dark:border-slate-800 bg-white"
+                />
+              ) : viewingDoc.docType === 'image' && previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt={viewingDoc.name}
+                  className="max-h-[72vh] mx-auto rounded-xl object-contain shadow-md"
+                />
+              ) : viewingDoc.docType === 'txt' && previewText !== null ? (
+                <pre className="p-4 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-mono text-xs whitespace-pre-wrap break-words max-h-[72vh] overflow-y-auto">
+                  {previewText}
+                </pre>
+              ) : (
+                <div className="py-16 text-center space-y-3">
+                  <p className="text-sm font-semibold">
+                    In-browser preview is not supported for .{viewingDoc.docType} files.
+                  </p>
+                  <button
+                    onClick={() => handleDownload(viewingDoc)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                  >
+                    <Download className="w-4 h-4" /> Download File to Open
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
