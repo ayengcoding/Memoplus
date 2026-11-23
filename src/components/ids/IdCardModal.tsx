@@ -418,30 +418,52 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
 
           {/* Front & Back ID Images */}
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 cursor-pointer text-center">
-              <ImagePlus className="w-4 h-4 text-indigo-500" />
-              <span className="text-[11px] font-medium">
-                {frontImageBase64 ? 'Front Photo Added ✓' : 'Attach Front Photo'}
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageUpload(e, 'front')}
-                className="hidden"
-              />
-            </label>
-            <label className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 cursor-pointer text-center">
-              <ImagePlus className="w-4 h-4 text-indigo-500" />
-              <span className="text-[11px] font-medium">
-                {backImageBase64 ? 'Back Photo Added ✓' : 'Attach Back Photo'}
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageUpload(e, 'back')}
-                className="hidden"
-              />
-            </label>
+            <div className="space-y-1">
+              <label className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 cursor-pointer text-center">
+                <ImagePlus className="w-4 h-4 text-indigo-500" />
+                <span className="text-[11px] font-medium">
+                  {frontImageBase64 ? 'Change Front Photo ✓' : 'Attach Front Photo'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload(e, 'front')}
+                  className="hidden"
+                />
+              </label>
+              {frontImageBase64 && (
+                <button
+                  type="button"
+                  onClick={() => setFrontImageBase64('')}
+                  className="w-full text-[11px] text-rose-500 hover:underline"
+                >
+                  Remove Front Photo
+                </button>
+              )}
+            </div>
+            <div className="space-y-1">
+              <label className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 cursor-pointer text-center">
+                <ImagePlus className="w-4 h-4 text-indigo-500" />
+                <span className="text-[11px] font-medium">
+                  {backImageBase64 ? 'Change Back Photo ✓' : 'Attach Back Photo'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload(e, 'back')}
+                  className="hidden"
+                />
+              </label>
+              {backImageBase64 && (
+                <button
+                  type="button"
+                  onClick={() => setBackImageBase64('')}
+                  className="w-full text-[11px] text-rose-500 hover:underline"
+                >
+                  Remove Back Photo
+                </button>
+              )}
+            </div>
           </div>
 
           <div>

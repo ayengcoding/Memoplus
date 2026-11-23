@@ -593,8 +593,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (docItem: VaultDocument) => {
       if (!user || !dek) throw new Error('Vault is locked');
       const updated = { ...docItem, updatedAt: Date.now() };
-      await updateDocumentRecord(user.uid, dek, updated);
       setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      updateDocumentRecord(user.uid, dek, updated).catch(() => {});
     },
     [user, dek]
   );

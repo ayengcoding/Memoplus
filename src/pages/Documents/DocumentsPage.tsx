@@ -41,10 +41,11 @@ export const DocumentsPage: React.FC = () => {
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCategory, setUploadCategory] = useState('Other');
 
-  // Edit title/category modal state
+  // Edit title/category/replace file modal state
   const [editingDoc, setEditingDoc] = useState<VaultDocument | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editCategory, setEditCategory] = useState('Other');
+  const [editReplacementFile, setEditReplacementFile] = useState<File | null>(null);
 
   // Viewer modal state
   const [viewingDoc, setViewingDoc] = useState<VaultDocument | null>(null);
@@ -107,12 +108,34 @@ export const DocumentsPage: React.FC = () => {
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingDoc) return;
-    await updateDocument({
-      ...editingDoc,
-      title: editTitle.trim() || editingDoc.name,
-      category: editCategory,
-    });
-    setEditingDoc(null);
+    setUploading(true);
+    setError(null);
+    try {
+      if (editReplacementFile) {
+        const newDoc = await uploadDocument(
+          editReplacementFile,
+          editCategory,
+          editingDoc.tags,
+          editTitle.trim() || editReplacementFile.name
+        );
+        if (editingDoc.favorite) {
+          await updateDocument({ ...newDoc, favorite: true });
+        }
+        await trashDocument(editingDoc.id);
+      } else {
+        await updateDocument({
+          ...editingDoc,
+          title: editTitle.trim() || editingDoc.name,
+          category: editCategory,
+        });
+      }
+      setEditReplacementFile(null);
+      setEditingDoc(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update document.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const closeViewer = () => {
@@ -281,6 +304,7 @@ export const DocumentsPage: React.FC = () => {
                         setEditingDoc(docItem);
                         setEditTitle(docItem.title || docItem.name);
                         setEditCategory(docItem.category);
+                        setEditReplacementFile(null);
                       }}
                       className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                       title="Edit Title"
@@ -439,19 +463,46 @@ export const DocumentsPage: React.FC = () => {
               />
             </div>
 
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Replace File / Screenshot (Optional)
+              </label>
+              <label className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 cursor-pointer text-xs">
+                <span className="truncate text-slate-600 dark:text-slate-300">
+                  {editReplacementFile
+                    ? `Selected: ${editReplacementFile.name}`
+                    : `Current: ${editingDoc.name}`}
+                </span>
+                <span className="text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">
+                  Choose File
+                </span>
+                <input
+                  type="file"
+                  accept=".pdf,.txt,.docx,image/*"
+                  onChange={(e) => setEditReplacementFile(e.target.files?.[0] ?? null)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setEditingDoc(null)}
+                disabled={uploading}
+                onClick={() => {
+                  setEditingDoc(null);
+                  setEditReplacementFile(null);
+                }}
                 className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold"
+                disabled={uploading}
+                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold"
               >
-                Save Changes
+                {uploading ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           </form>
