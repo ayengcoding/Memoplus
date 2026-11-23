@@ -423,9 +423,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         createdAt: now,
         updatedAt: now,
       };
-      await saveVaultCredential(user.uid, dek, cred);
       setCredentials((prev) => [cred, ...prev]);
-      await logActivity('credential_create', `Added credential: ${cred.title}`);
+      saveVaultCredential(user.uid, dek, cred).catch(() => {});
+      logActivity('credential_create', `Added credential: ${cred.title}`).catch(() => {});
       return cred;
     },
     [user, dek, logActivity]
@@ -435,9 +435,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (cred: VaultCredential) => {
       if (!user || !dek) throw new Error('Vault is locked');
       const updated = { ...cred, updatedAt: Date.now() };
-      await saveVaultCredential(user.uid, dek, updated);
       setCredentials((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-      await logActivity('credential_update', `Updated credential: ${updated.title}`);
+      saveVaultCredential(user.uid, dek, updated).catch(() => {});
+      logActivity('credential_update', `Updated credential: ${updated.title}`).catch(() => {});
     },
     [user, dek, logActivity]
   );
@@ -463,9 +463,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteCredentialForever = useCallback(
     async (id: string) => {
       if (!user) return;
-      await permanentlyDeleteCredential(user.uid, id);
       setCredentials((prev) => prev.filter((c) => c.id !== id));
-      await logActivity('credential_delete', 'Permanently deleted credential');
+      permanentlyDeleteCredential(user.uid, id).catch(() => {});
+      logActivity('credential_delete', 'Permanently deleted credential').catch(() => {});
     },
     [user, logActivity]
   );
@@ -494,9 +494,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         createdAt: now,
         updatedAt: now,
       };
-      await saveVaultNote(user.uid, dek, note);
       setNotes((prev) => [note, ...prev]);
-      await logActivity('note_create', `Created note: ${note.title || 'Untitled'}`);
+      saveVaultNote(user.uid, dek, note).catch(() => {});
+      logActivity('note_create', `Created note: ${note.title || 'Untitled'}`).catch(() => {});
       return note;
     },
     [user, dek, logActivity]
@@ -506,7 +506,6 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     async (note: VaultNote) => {
       if (!user || !dek) throw new Error('Vault is locked');
       const updated = { ...note, updatedAt: Date.now() };
-      await saveVaultNote(user.uid, dek, updated);
       setNotes((prev) =>
         prev
           .map((n) => (n.id === updated.id ? updated : n))
@@ -515,6 +514,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return b.updatedAt - a.updatedAt;
           })
       );
+      saveVaultNote(user.uid, dek, updated).catch(() => {});
     },
     [user, dek]
   );
@@ -524,7 +524,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const target = notes.find((n) => n.id === id);
       if (!target) return;
       await updateNote({ ...target, deletedAt: Date.now(), pinned: false });
-      await logActivity('note_delete', `Moved note to trash: ${target.title || 'Untitled'}`);
+      logActivity('note_delete', `Moved note to trash: ${target.title || 'Untitled'}`).catch(() => {});
     },
     [notes, updateNote, logActivity]
   );
@@ -541,9 +541,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteNoteForever = useCallback(
     async (id: string) => {
       if (!user) return;
-      await permanentlyDeleteNote(user.uid, id);
       setNotes((prev) => prev.filter((n) => n.id !== id));
-      await logActivity('note_delete', 'Permanently deleted note');
+      permanentlyDeleteNote(user.uid, id).catch(() => {});
+      logActivity('note_delete', 'Permanently deleted note').catch(() => {});
     },
     [user, logActivity]
   );
