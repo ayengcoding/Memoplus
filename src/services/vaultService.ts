@@ -69,7 +69,12 @@ export async function saveVaultCredential(
 
   if (navigator.onLine) {
     try {
-      await upsertCollectionRecord(uid, 'vault', encryptedRecord);
+      await Promise.race([
+        upsertCollectionRecord(uid, 'vault', encryptedRecord),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Firestore sync timeout')), 5000)
+        ),
+      ]);
     } catch {
       await enqueueSyncItem(uid, {
         id: `vault_${id}_${Date.now()}`,

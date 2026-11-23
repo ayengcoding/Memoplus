@@ -77,7 +77,12 @@ export async function saveVaultNote(
 
   if (navigator.onLine) {
     try {
-      await upsertCollectionRecord(uid, 'notes', encryptedRecord);
+      await Promise.race([
+        upsertCollectionRecord(uid, 'notes', encryptedRecord),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Firestore sync timeout')), 5000)
+        ),
+      ]);
     } catch {
       await enqueueSyncItem(uid, {
         id: `notes_${id}_${Date.now()}`,

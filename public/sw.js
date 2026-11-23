@@ -1,4 +1,4 @@
-const CACHE_NAME = 'memo-plus-shell-v4';
+const CACHE_NAME = 'memo-plus-shell-v5';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Security: NEVER cache Firebase APIs, Firestore, Auth, Storage, or non-GET requests
+  // Security: NEVER intercept Firebase APIs, external origins, or non-GET requests
   if (
     request.method !== 'GET' ||
     url.origin !== self.location.origin ||
@@ -31,21 +31,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation
-  if (request.mode === 'navigate') {
+  // Network-first for HTML navigation / SPA routes
+  const acceptsHtml = (request.headers.get('accept') || '').includes('text/html');
+  if (request.mode === 'navigate' || acceptsHtml) {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+          }
           return res;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(async () => (await caches.match('/index.html')) || Response.error())
     );
     return;
   }
 
-  // Cache-first for static assets, but NEVER cache an HTML fallback under a JS/CSS asset URL
+  // Cache-first for static assets, never caching HTML fallback under JS/CSS URLs
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) {
@@ -67,7 +70,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+        .catch(() => Response.error());
     })
   );
 });

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Copy,
   Edit3,
@@ -27,6 +28,7 @@ export const VaultPage: React.FC = () => {
     copyToClipboard,
   } = useVault();
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [sortBy, setSortBy] = useState<'updated' | 'title'>('updated');
@@ -34,6 +36,14 @@ export const VaultPage: React.FC = () => {
   const [editingCred, setEditingCred] = useState<VaultCredential | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [detailCred, setDetailCred] = useState<VaultCredential | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setEditingCred(null);
+      setIsAddOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const allCategories = [
     'All',
