@@ -135,14 +135,13 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
 
  <div>
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
- Username or Email *
+ Username or Email
  </label>
  <input
  type="text"
- required
  value={username}
  onChange={(e) => setUsername(e.target.value)}
- placeholder="alex@example.com"
+ placeholder="Optional (e.g. alex@example.com)"
  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
  />
  </div>

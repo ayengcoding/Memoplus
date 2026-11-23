@@ -220,12 +220,14 @@ export const VaultPage: React.FC = () => {
  >
  {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
  </button>
+ {cred.username && (
  <button
  onClick={() => copyToClipboard(cred.username, 'Username copied')}
  className="px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-navy-800 hover:bg-slate-300/70 text-[11px] font-medium"
  >
  User
  </button>
+ )}
  <button
  onClick={() => copyToClipboard(cred.password, 'Password copied')}
  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-[11px] font-semibold"
