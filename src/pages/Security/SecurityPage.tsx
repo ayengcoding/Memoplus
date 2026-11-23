@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  Activity,
-  AlertTriangle,
-  Download,
-  KeyRound,
-  Lock,
-  ShieldCheck,
-  Upload,
+ Activity,
+ AlertTriangle,
+ Download,
+ KeyRound,
+ Lock,
+ ShieldCheck,
+ Upload,
 } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -15,352 +15,352 @@ import { encryptJson, decryptJson } from '@/services/encryption';
 import type { CredentialData, EncryptedPayload } from '@/types';
 
 export const SecurityPage: React.FC = () => {
-  const { user, profile } = useAuth();
-  const {
-    credentials,
-    activityLogs,
-    lockVault,
-    changeMasterPassword,
-    addCredential,
-    getActiveDek,
-    logActivity,
-  } = useVault();
+ const { user, profile } = useAuth();
+ const {
+ credentials,
+ activityLogs,
+ lockVault,
+ changeMasterPassword,
+ addCredential,
+ getActiveDek,
+ logActivity,
+ } = useVault();
 
-  const [currentMaster, setCurrentMaster] = useState('');
-  const [newMaster, setNewMaster] = useState('');
-  const [confirmMaster, setConfirmMaster] = useState('');
-  const [masterMsg, setMasterMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const importInputRef = useRef<HTMLInputElement | null>(null);
+ const [currentMaster, setCurrentMaster] = useState('');
+ const [newMaster, setNewMaster] = useState('');
+ const [confirmMaster, setConfirmMaster] = useState('');
+ const [masterMsg, setMasterMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+ const [busy, setBusy] = useState(false);
+ const importInputRef = useRef<HTMLInputElement | null>(null);
 
-  const activeCreds = useMemo(() => credentials.filter((c) => !c.deletedAt), [credentials]);
+ const activeCreds = useMemo(() => credentials.filter((c) => !c.deletedAt), [credentials]);
 
-  const audit = useMemo(() => {
-    const weakList = activeCreds.filter((c) => evaluatePasswordStrength(c.password).score <= 1);
-    const map = new Map<string, typeof activeCreds>();
-    for (const c of activeCreds) {
-      if (!c.password) continue;
-      const list = map.get(c.password) ?? [];
-      list.push(c);
-      map.set(c.password, list);
-    }
-    const reusedGroups = Array.from(map.values()).filter((g) => g.length > 1);
-    const expiredList = activeCreds.filter((c) => c.expiresAt && c.expiresAt < Date.now());
-    return { weakList, reusedGroups, expiredList };
-  }, [activeCreds]);
+ const audit = useMemo(() => {
+ const weakList = activeCreds.filter((c) => evaluatePasswordStrength(c.password).score <= 1);
+ const map = new Map<string, typeof activeCreds>();
+ for (const c of activeCreds) {
+ if (!c.password) continue;
+ const list = map.get(c.password) ?? [];
+ list.push(c);
+ map.set(c.password, list);
+ }
+ const reusedGroups = Array.from(map.values()).filter((g) => g.length > 1);
+ const expiredList = activeCreds.filter((c) => c.expiresAt && c.expiresAt < Date.now());
+ return { weakList, reusedGroups, expiredList };
+ }, [activeCreds]);
 
-  const handleChangeMaster = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMasterMsg(null);
-    if (newMaster.length < 10) {
-      setMasterMsg({ type: 'err', text: 'New master password must be at least 10 characters.' });
-      return;
-    }
-    if (newMaster !== confirmMaster) {
-      setMasterMsg({ type: 'err', text: 'New master passwords do not match.' });
-      return;
-    }
-    setBusy(true);
-    try {
-      await changeMasterPassword(currentMaster, newMaster);
-      setCurrentMaster('');
-      setNewMaster('');
-      setConfirmMaster('');
-      setMasterMsg({
-        type: 'ok',
-        text: 'Master password updated! Your 256-bit DEK was re-wrapped locally.',
-      });
-    } catch (err) {
-      setMasterMsg({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Failed to update master password.',
-      });
-    } finally {
-      setBusy(false);
-    }
-  };
+ const handleChangeMaster = async (e: React.FormEvent) => {
+ e.preventDefault();
+ setMasterMsg(null);
+ if (newMaster.length < 10) {
+ setMasterMsg({ type: 'err', text: 'New master password must be at least 10 characters.' });
+ return;
+ }
+ if (newMaster !== confirmMaster) {
+ setMasterMsg({ type: 'err', text: 'New master passwords do not match.' });
+ return;
+ }
+ setBusy(true);
+ try {
+ await changeMasterPassword(currentMaster, newMaster);
+ setCurrentMaster('');
+ setNewMaster('');
+ setConfirmMaster('');
+ setMasterMsg({
+ type: 'ok',
+ text: 'Master password updated! Your 256-bit DEK was re-wrapped locally.',
+ });
+ } catch (err) {
+ setMasterMsg({
+ type: 'err',
+ text: err instanceof Error ? err.message : 'Failed to update master password.',
+ });
+ } finally {
+ setBusy(false);
+ }
+ };
 
-  const handleExportEncryptedBackup = async () => {
-    const dek = getActiveDek();
-    if (!dek) return;
-    const payload = await encryptJson(
-      {
-        exportedAt: Date.now(),
-        account: user?.email,
-        credentials: activeCreds,
-      },
-      dek
-    );
-    const backup = {
-      app: 'CORE_MEMORY',
-      version: 1,
-      vaultKeyConfig: profile?.vaultKeyConfig,
-      encryptedData: payload,
-    };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `memo-plus-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    await logActivity('vault_export', 'Exported AES-256-GCM encrypted vault backup');
-  };
+ const handleExportEncryptedBackup = async () => {
+ const dek = getActiveDek();
+ if (!dek) return;
+ const payload = await encryptJson(
+ {
+ exportedAt: Date.now(),
+ account: user?.email,
+ credentials: activeCreds,
+ },
+ dek
+ );
+ const backup = {
+ app: 'CORE_MEMORY',
+ version: 1,
+ vaultKeyConfig: profile?.vaultKeyConfig,
+ encryptedData: payload,
+ };
+ const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = `memo-plus-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
+ a.click();
+ URL.revokeObjectURL(url);
+ await logActivity('vault_export', 'Exported AES-256-GCM encrypted vault backup');
+ };
 
-  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    const dek = getActiveDek();
-    if (!file || !dek) return;
-    setMasterMsg(null);
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as {
-        app?: string;
-        encryptedData?: EncryptedPayload;
-        credentials?: CredentialData[];
-      };
-      let importedCount = 0;
-      if (parsed.encryptedData) {
-        const decrypted = await decryptJson<{ credentials: CredentialData[] }>(
-          parsed.encryptedData,
-          dek
-        );
-        for (const c of decrypted.credentials) {
-          await addCredential({
-            title: c.title,
-            url: c.url ?? '',
-            username: c.username,
-            password: c.password,
-            category: c.category ?? 'Other',
-            notes: c.notes ?? '',
-            tags: c.tags ?? [],
-            expiresAt: c.expiresAt ?? null,
-          });
-          importedCount++;
-        }
-      } else if (Array.isArray(parsed.credentials)) {
-        for (const c of parsed.credentials) {
-          await addCredential({
-            title: c.title,
-            url: c.url ?? '',
-            username: c.username,
-            password: c.password,
-            category: c.category ?? 'Other',
-            notes: c.notes ?? '',
-            tags: c.tags ?? [],
-            expiresAt: c.expiresAt ?? null,
-          });
-          importedCount++;
-        }
-      }
-      await logActivity('vault_import', `Imported ${importedCount} credential(s)`);
-      setMasterMsg({ type: 'ok', text: `Imported ${importedCount} credential(s) into vault.` });
-    } catch {
-      setMasterMsg({
-        type: 'err',
-        text: 'Failed to import backup. Ensure the file is valid and uses your current vault key.',
-      });
-    } finally {
-      if (importInputRef.current) importInputRef.current.value = '';
-    }
-  };
+ const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+ const file = e.target.files?.[0];
+ const dek = getActiveDek();
+ if (!file || !dek) return;
+ setMasterMsg(null);
+ try {
+ const text = await file.text();
+ const parsed = JSON.parse(text) as {
+ app?: string;
+ encryptedData?: EncryptedPayload;
+ credentials?: CredentialData[];
+ };
+ let importedCount = 0;
+ if (parsed.encryptedData) {
+ const decrypted = await decryptJson<{ credentials: CredentialData[] }>(
+ parsed.encryptedData,
+ dek
+ );
+ for (const c of decrypted.credentials) {
+ await addCredential({
+ title: c.title,
+ url: c.url ?? '',
+ username: c.username,
+ password: c.password,
+ category: c.category ?? 'Other',
+ notes: c.notes ?? '',
+ tags: c.tags ?? [],
+ expiresAt: c.expiresAt ?? null,
+ });
+ importedCount++;
+ }
+ } else if (Array.isArray(parsed.credentials)) {
+ for (const c of parsed.credentials) {
+ await addCredential({
+ title: c.title,
+ url: c.url ?? '',
+ username: c.username,
+ password: c.password,
+ category: c.category ?? 'Other',
+ notes: c.notes ?? '',
+ tags: c.tags ?? [],
+ expiresAt: c.expiresAt ?? null,
+ });
+ importedCount++;
+ }
+ }
+ await logActivity('vault_import', `Imported ${importedCount} credential(s)`);
+ setMasterMsg({ type: 'ok', text: `Imported ${importedCount} credential(s) into vault.` });
+ } catch {
+ setMasterMsg({
+ type: 'err',
+ text: 'Failed to import backup. Ensure the file is valid and uses your current vault key.',
+ });
+ } finally {
+ if (importInputRef.current) importInputRef.current.value = '';
+ }
+ };
 
-  return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Security Center</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Zero-knowledge cryptography status, password health audit, and encrypted backups
-          </p>
-        </div>
-        <button
-          onClick={lockVault}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-navy-800 text-white text-xs font-semibold"
-        >
-          <Lock className="w-4 h-4" /> Lock Vault Now
-        </button>
-      </div>
+ return (
+ <div className="space-y-6 animate-fade-in">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+ <div>
+ <h1 className="text-2xl font-bold">Security Center</h1>
+ <p className="text-sm text-slate-500 dark:text-slate-400">
+ Zero-knowledge cryptography status, password health audit, and encrypted backups
+ </p>
+ </div>
+ <button
+ onClick={lockVault}
+ className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-navy-800 text-white text-xs font-semibold"
+ >
+ <Lock className="w-4 h-4" /> Lock Vault Now
+ </button>
+ </div>
 
-      {/* Cryptographic Architecture Card */}
-      <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-bold">AES-256-GCM Encryption</p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Unique 96-bit random IV per record. Plaintext never leaves your device.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-3">
-          <KeyRound className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-bold">PBKDF2-SHA256 (600,000)</p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              High-iteration key derivation wraps your 256-bit DEK locally.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-bold">Zero-Knowledge Recovery</p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Losing both Master Password and Recovery Key permanently locks your data.
-            </p>
-          </div>
-        </div>
-      </div>
+ {/* Cryptographic Architecture Card */}
+ <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="flex items-start gap-3">
+ <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+ <div>
+ <p className="text-sm font-bold">AES-256-GCM Encryption</p>
+ <p className="text-xs text-slate-500 mt-0.5">
+ Unique 96-bit random IV per record. Plaintext never leaves your device.
+ </p>
+ </div>
+ </div>
+ <div className="flex items-start gap-3">
+ <KeyRound className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+ <div>
+ <p className="text-sm font-bold">PBKDF2-SHA256 (600,000)</p>
+ <p className="text-xs text-slate-500 mt-0.5">
+ High-iteration key derivation wraps your 256-bit DEK locally.
+ </p>
+ </div>
+ </div>
+ <div className="flex items-start gap-3">
+ <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+ <div>
+ <p className="text-sm font-bold">Zero-Knowledge Recovery</p>
+ <p className="text-xs text-slate-500 mt-0.5">
+ Losing both Master Password and Recovery Key permanently locks your data.
+ </p>
+ </div>
+ </div>
+ </div>
 
-      {/* Password Health Audit */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
-          <p className="text-xs font-medium text-slate-500">Weak Passwords</p>
-          <p className="text-2xl font-bold mt-1 text-rose-500">{audit.weakList.length}</p>
-          <div className="mt-3 space-y-1">
-            {audit.weakList.slice(0, 3).map((c) => (
-              <p key={c.id} className="text-xs text-slate-500 truncate">
-                • {c.title}
-              </p>
-            ))}
-          </div>
-        </div>
+ {/* Password Health Audit */}
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
+ <p className="text-xs font-medium text-slate-500">Weak Passwords</p>
+ <p className="text-2xl font-bold mt-1 text-rose-500">{audit.weakList.length}</p>
+ <div className="mt-3 space-y-1">
+ {audit.weakList.slice(0, 3).map((c) => (
+ <p key={c.id} className="text-xs text-slate-500 truncate">
+ • {c.title}
+ </p>
+ ))}
+ </div>
+ </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
-          <p className="text-xs font-medium text-slate-500">Reused Password Groups</p>
-          <p className="text-2xl font-bold mt-1 text-amber-500">{audit.reusedGroups.length}</p>
-          <div className="mt-3 space-y-1">
-            {audit.reusedGroups.slice(0, 3).map((g, idx) => (
-              <p key={idx} className="text-xs text-slate-500 truncate">
-                • Shared across {g.map((x) => x.title).join(', ')}
-              </p>
-            ))}
-          </div>
-        </div>
+ <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
+ <p className="text-xs font-medium text-slate-500">Reused Password Groups</p>
+ <p className="text-2xl font-bold mt-1 text-amber-500">{audit.reusedGroups.length}</p>
+ <div className="mt-3 space-y-1">
+ {audit.reusedGroups.slice(0, 3).map((g, idx) => (
+ <p key={idx} className="text-xs text-slate-500 truncate">
+ • Shared across {g.map((x) => x.title).join(', ')}
+ </p>
+ ))}
+ </div>
+ </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
-          <p className="text-xs font-medium text-slate-500">Expired Credentials</p>
-          <p className="text-2xl font-bold mt-1 text-indigo-500">{audit.expiredList.length}</p>
-          <div className="mt-3 space-y-1">
-            {audit.expiredList.slice(0, 3).map((c) => (
-              <p key={c.id} className="text-xs text-slate-500 truncate">
-                • {c.title}
-              </p>
-            ))}
-          </div>
-        </div>
-      </div>
+ <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
+ <p className="text-xs font-medium text-slate-500">Expired Credentials</p>
+ <p className="text-2xl font-bold mt-1 text-indigo-500">{audit.expiredList.length}</p>
+ <div className="mt-3 space-y-1">
+ {audit.expiredList.slice(0, 3).map((c) => (
+ <p key={c.id} className="text-xs text-slate-500 truncate">
+ • {c.title}
+ </p>
+ ))}
+ </div>
+ </div>
+ </div>
 
-      {/* Change Master Password + Encrypted Backup */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form
-          onSubmit={handleChangeMaster}
-          className="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-4"
-        >
-          <h2 className="text-base font-bold">Change Master Password</h2>
-          {masterMsg && (
-            <div
-              className={`p-3 rounded-xl text-xs ${masterMsg.type === 'ok'
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                }`}
-            >
-              {masterMsg.text}
-            </div>
-          )}
-          <input
-            type="password"
-            required
-            value={currentMaster}
-            onChange={(e) => setCurrentMaster(e.target.value)}
-            placeholder="Current Master Password"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none"
-          />
-          <input
-            type="password"
-            required
-            value={newMaster}
-            onChange={(e) => setNewMaster(e.target.value)}
-            placeholder="New Master Password (min 10 chars)"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none"
-          />
-          <input
-            type="password"
-            required
-            value={confirmMaster}
-            onChange={(e) => setConfirmMaster(e.target.value)}
-            placeholder="Confirm New Master Password"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
-          >
-            {busy ? 'Re-wrapping Key...' : 'Update Master Password'}
-          </button>
-        </form>
+ {/* Change Master Password + Encrypted Backup */}
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <form
+ onSubmit={handleChangeMaster}
+ className="p-6 rounded-2xl bg-white dark:bg-navy-900 space-y-4"
+ >
+ <h2 className="text-base font-bold">Change Master Password</h2>
+ {masterMsg && (
+ <div
+ className={`p-3 rounded-xl text-xs ${masterMsg.type === 'ok'
+ ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+ : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+ }`}
+ >
+ {masterMsg.text}
+ </div>
+ )}
+ <input
+ type="password"
+ required
+ value={currentMaster}
+ onChange={(e) => setCurrentMaster(e.target.value)}
+ placeholder="Current Master Password"
+ className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none"
+ />
+ <input
+ type="password"
+ required
+ value={newMaster}
+ onChange={(e) => setNewMaster(e.target.value)}
+ placeholder="New Master Password (min 10 chars)"
+ className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none"
+ />
+ <input
+ type="password"
+ required
+ value={confirmMaster}
+ onChange={(e) => setConfirmMaster(e.target.value)}
+ placeholder="Confirm New Master Password"
+ className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none"
+ />
+ <button
+ type="submit"
+ disabled={busy}
+ className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+ >
+ {busy ? 'Re-wrapping Key...' : 'Update Master Password'}
+ </button>
+ </form>
 
-        <div className="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
-          <div>
-            <h2 className="text-base font-bold">Encrypted Backup & Restore</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              Export your vault as an AES-256-GCM encrypted JSON archive, or import credentials from
-              a previous Memo+ backup.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={handleExportEncryptedBackup}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
-            >
-              <Download className="w-4 h-4" /> Export Encrypted Backup
-            </button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept="application/json"
-              onChange={handleImportBackup}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => importInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-navy-800 text-xs font-semibold"
-            >
-              <Upload className="w-4 h-4" /> Import Backup
-            </button>
-          </div>
-        </div>
-      </div>
+ <div className="p-6 rounded-2xl bg-white dark:bg-navy-900 space-y-4 flex flex-col justify-between">
+ <div>
+ <h2 className="text-base font-bold">Encrypted Backup & Restore</h2>
+ <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+ Export your vault as an AES-256-GCM encrypted JSON archive, or import credentials from
+ a previous Memo+ backup.
+ </p>
+ </div>
+ <div className="flex flex-wrap gap-3">
+ <button
+ type="button"
+ onClick={handleExportEncryptedBackup}
+ className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+ >
+ <Download className="w-4 h-4" /> Export Encrypted Backup
+ </button>
+ <input
+ ref={importInputRef}
+ type="file"
+ accept="application/json"
+ onChange={handleImportBackup}
+ className="hidden"
+ />
+ <button
+ type="button"
+ onClick={() => importInputRef.current?.click()}
+ className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-navy-800 text-xs font-semibold"
+ >
+ <Upload className="w-4 h-4" /> Import Backup
+ </button>
+ </div>
+ </div>
+ </div>
 
-      {/* Activity History */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2 mb-4">
-          <Activity className="w-4 h-4 text-indigo-500" />
-          <h2 className="text-base font-bold">Recent Security Activity</h2>
-        </div>
-        {activityLogs.length === 0 ? (
-          <p className="text-xs text-slate-500">No activity recorded yet.</p>
-        ) : (
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {activityLogs.map((log) => (
-              <div
-                key={log.id}
-                className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950/60"
-              >
-                <span className="font-medium">{log.details}</span>
-                <span className="text-slate-400 shrink-0 ml-3">
-                  {new Date(log.timestamp).toLocaleString()}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+ {/* Activity History */}
+ <div className="p-6 rounded-2xl bg-white dark:bg-navy-900 ">
+ <div className="flex items-center gap-2 mb-4">
+ <Activity className="w-4 h-4 text-indigo-500" />
+ <h2 className="text-base font-bold">Recent Security Activity</h2>
+ </div>
+ {activityLogs.length === 0 ? (
+ <p className="text-xs text-slate-500">No activity recorded yet.</p>
+ ) : (
+ <div className="space-y-2 max-h-64 overflow-y-auto">
+ {activityLogs.map((log) => (
+ <div
+ key={log.id}
+ className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-100 dark:bg-navy-850"
+ >
+ <span className="font-medium">{log.details}</span>
+ <span className="text-slate-400 shrink-0 ml-3">
+ {new Date(log.timestamp).toLocaleString()}
+ </span>
+ </div>
+ ))}
+ </div>
+ )}
+ </div>
+ </div>
+ );
 };
 

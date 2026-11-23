@@ -23,45 +23,45 @@ import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { IdsPage } from '@/pages/Ids/IdsPage';
 
 export const App: React.FC = () => {
-  return (
-    <ThemeProvider>
-      <AuthProvider>
-        <VaultProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
+ return (
+ <ThemeProvider>
+ <AuthProvider>
+ <VaultProvider>
+ <BrowserRouter>
+ <Routes>
+ <Route path="/" element={<LandingPage />} />
+ <Route path="/login" element={<LoginPage />} />
+ <Route path="/register" element={<RegisterPage />} />
+ <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+ <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <AppLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/vault" element={<VaultPage />} />
-                <Route path="/ids" element={<IdsPage />} />
-                <Route path="/notes" element={<NotesPage />} />
-                <Route path="/documents" element={<DocumentsPage />} />
-                <Route path="/favorites" element={<FavoritesPage />} />
-                <Route path="/categories" element={<CategoriesPage />} />
-                <Route path="/generator" element={<GeneratorPage />} />
-                <Route path="/security" element={<SecurityPage />} />
-                <Route path="/trash" element={<TrashPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-              </Route>
+ <Route
+ element={
+ <ProtectedRoute>
+ <AppLayout />
+ </ProtectedRoute>
+ }
+ >
+ <Route path="/dashboard" element={<DashboardPage />} />
+ <Route path="/vault" element={<VaultPage />} />
+ <Route path="/ids" element={<IdsPage />} />
+ <Route path="/notes" element={<NotesPage />} />
+ <Route path="/documents" element={<DocumentsPage />} />
+ <Route path="/favorites" element={<FavoritesPage />} />
+ <Route path="/categories" element={<CategoriesPage />} />
+ <Route path="/generator" element={<GeneratorPage />} />
+ <Route path="/security" element={<SecurityPage />} />
+ <Route path="/trash" element={<TrashPage />} />
+ <Route path="/settings" element={<SettingsPage />} />
+ </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </VaultProvider>
-      </AuthProvider>
-    </ThemeProvider>
-  );
+ <Route path="*" element={<Navigate to="/" replace />} />
+ </Routes>
+ </BrowserRouter>
+ </VaultProvider>
+ </AuthProvider>
+ </ThemeProvider>
+ );
 };
 
 export default App;
