@@ -84,6 +84,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  );
  const parsedStops = parseCustomGradient(initial?.accentColor);
  const [stopCount, setStopCount] = useState<2 | 3>(parsedStops.length === 3 ? 3 : 2);
+ const [activeStop, setActiveStop] = useState<0 | 1 | 2>(0);
  const [customStops, setCustomStops] = useState<[string, string, string]>([
  parsedStops[0] ?? '#4f46e5',
  parsedStops[1] ?? '#06b6d4',
@@ -327,6 +328,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  type="button"
  onClick={() => {
  setStopCount(cnt);
+ if (activeStop >= cnt) setActiveStop(0);
  const nextStops = customStops.slice(0, cnt);
  setAccentColor(`linear-gradient(135deg, ${nextStops.join(', ')})`);
  }}
@@ -352,25 +354,36 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  }}
  />
 
- {/* Color Stops */}
- <div className="space-y-2.5">
+ {/* Single Active Stop Selector */}
+ <div className="flex items-center justify-between gap-2 flex-wrap">
+ <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 p-1 gap-1">
  {Array.from({ length: stopCount }).map((_, idx) => (
- <div key={idx} className="space-y-1.5">
- <div className="flex items-center justify-between gap-2">
- <span className="text-[11px] font-medium text-slate-500">
+ <button
+ key={idx}
+ type="button"
+ onClick={() => setActiveStop(idx as 0 | 1 | 2)}
+ className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+ activeStop === idx
+ ? 'bg-indigo-600 text-white'
+ : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+ }`}
+ >
+ <span
+ className="w-3 h-3 rounded-full shrink-0"
+ style={{ backgroundColor: customStops[idx] }}
+ />
  Color {idx + 1}
- </span>
+ </button>
+ ))}
+ </div>
+
  <input
  type="text"
- value={customStops[idx]}
+ value={customStops[activeStop]}
  onChange={(e) => {
  const val = e.target.value;
- const next: [string, string, string] = [...customStops] as [
- string,
- string,
- string,
- ];
- next[idx] = val;
+ const next: [string, string, string] = [...customStops] as [string, string, string];
+ next[activeStop] = val;
  setCustomStops(next);
  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
  setAccentColor(
@@ -378,38 +391,33 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  );
  }
  }}
- className="w-24 px-2 py-1 rounded-lg bg-white dark:bg-navy-900 font-mono text-[11px] outline-none"
+ className="w-24 px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 font-mono text-[11px] outline-none focus:ring-2 focus:ring-indigo-500"
  placeholder="#4f46e5"
  />
  </div>
- <div className="flex flex-wrap gap-1.5">
+
+ {/* Single Color Palette */}
+ <div className="flex flex-wrap gap-2">
  {COLOR_PALETTE.map((hex) => (
  <button
  key={hex}
  type="button"
  onClick={() => {
- const next: [string, string, string] = [...customStops] as [
- string,
- string,
- string,
- ];
- next[idx] = hex;
+ const next: [string, string, string] = [...customStops] as [string, string, string];
+ next[activeStop] = hex;
  setCustomStops(next);
  setAccentColor(
  `linear-gradient(135deg, ${next.slice(0, stopCount).join(', ')})`
  );
  }}
  style={{ backgroundColor: hex }}
- className={`w-6 h-6 rounded-full transition-transform ${
- customStops[idx].toLowerCase() === hex
+ className={`w-7 h-7 rounded-full transition-transform ${
+ customStops[activeStop].toLowerCase() === hex
  ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-950'
  : 'opacity-80 hover:opacity-100'
  }`}
  title={hex}
  />
- ))}
- </div>
- </div>
  ))}
  </div>
  </div>
