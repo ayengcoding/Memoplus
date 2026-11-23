@@ -62,10 +62,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!synced) {
         synced = cached ?? fallbackProfile;
         await saveUserProfile(synced).catch(() => {});
-      } else if (synced.emailVerified !== firebaseUser.emailVerified) {
+      } else if (
+        synced.emailVerified !== firebaseUser.emailVerified ||
+        (firebaseUser.photoURL && synced.photoURL !== firebaseUser.photoURL)
+      ) {
         synced = {
           ...synced,
           emailVerified: firebaseUser.emailVerified,
+          photoURL: firebaseUser.photoURL ?? synced.photoURL,
           updatedAt: Date.now(),
         };
         await saveUserProfile(synced).catch(() => {});

@@ -53,7 +53,12 @@ export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  const avatarUrl = !avatarError ? user?.photoURL || profile?.photoURL : undefined;
+  const displayName = profile?.displayName ?? user?.displayName ?? 'User';
+  const initialLetter = (displayName || user?.email || 'U')[0].toUpperCase();
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -112,11 +117,21 @@ export const AppLayout: React.FC = () => {
         {renderNavLinks()}
         <div className="p-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2">
           <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-950/80 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
-              {(profile?.displayName ?? user?.email ?? 'U')[0].toUpperCase()}
-            </div>
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarError(true)}
+                className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                {initialLetter}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold truncate">{profile?.displayName ?? 'User'}</p>
+              <p className="text-xs font-semibold truncate">{displayName}</p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {user?.email}
               </p>
@@ -150,7 +165,28 @@ export const AppLayout: React.FC = () => {
               </button>
             </div>
             {renderNavLinks(() => setMobileOpen(false))}
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-950/80 flex items-center gap-2.5">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
+                    className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    {initialLetter}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold truncate">{displayName}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {user?.email}
+                  </p>
+                </div>
+              </div>
               <button
                 onClick={handleSignOut}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
