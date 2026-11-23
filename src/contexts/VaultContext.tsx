@@ -283,14 +283,40 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setupMasterPassword = useCallback(
     async (masterPassword: string): Promise<string> => {
-      if (!user || !profile) throw new Error('User not authenticated');
+      if (!user) throw new Error('User not authenticated');
+      const now = Date.now();
+      const baseProfile: UserProfile = profile ?? {
+        uid: user.uid,
+        email: user.email ?? '',
+        displayName: user.displayName ?? user.email?.split('@')[0] ?? 'User',
+        photoURL: user.photoURL ?? undefined,
+        emailVerified: user.emailVerified,
+        settings: {
+          autoLockMinutes: 5,
+          clipboardClearSeconds: 30,
+          theme: 'dark',
+          biometricEnabled: false,
+        },
+        createdAt: now,
+        updatedAt: now,
+      };
       const { config, dek: newDek, recoveryKey } = await createVaultKeySetup(masterPassword);
       const updatedProfile: UserProfile = {
-        ...profile,
+        ...baseProfile,
         vaultKeyConfig: config,
         updatedAt: Date.now(),
       };
-      await saveUserProfile(updatedProfile);
+      try {
+        await saveUserProfile(updatedProfile);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('firestore')) {
+          throw new Error(
+            'Firestore permission denied or database not created. Enable Cloud Firestore and publish firestore.rules in Firebase Console.'
+          );
+        }
+        throw err;
+      }
       updateProfileState(updatedProfile);
       setDek(newDek);
       await loadAndDecryptAll(newDek);

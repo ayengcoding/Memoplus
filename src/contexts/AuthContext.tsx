@@ -34,20 +34,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState<boolean>(true);
 
   const loadOrCreateProfile = useCallback(async (firebaseUser: User) => {
+    const now = Date.now();
+    const fallbackProfile: UserProfile = {
+      uid: firebaseUser.uid,
+      email: firebaseUser.email ?? '',
+      displayName: firebaseUser.displayName ?? firebaseUser.email?.split('@')[0] ?? 'User',
+      photoURL: firebaseUser.photoURL ?? undefined,
+      emailVerified: firebaseUser.emailVerified,
+      settings: DEFAULT_SETTINGS,
+      createdAt: now,
+      updatedAt: now,
+    };
+
     try {
       let existing = await getUserProfile(firebaseUser.uid);
       if (!existing) {
-        const now = Date.now();
-        existing = {
-          uid: firebaseUser.uid,
-          email: firebaseUser.email ?? '',
-          displayName: firebaseUser.displayName ?? firebaseUser.email?.split('@')[0] ?? 'User',
-          photoURL: firebaseUser.photoURL ?? undefined,
-          emailVerified: firebaseUser.emailVerified,
-          settings: DEFAULT_SETTINGS,
-          createdAt: now,
-          updatedAt: now,
-        };
+        existing = fallbackProfile;
         await saveUserProfile(existing);
       } else if (existing.emailVerified !== firebaseUser.emailVerified) {
         existing = {
@@ -63,6 +65,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cached = await getCachedUserProfile(firebaseUser.uid);
       if (cached) {
         setProfile(cached);
+      } else {
+        await cacheUserProfile(fallbackProfile).catch(() => {});
+        setProfile(fallbackProfile);
       }
     }
   }, []);
