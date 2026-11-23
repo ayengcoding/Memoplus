@@ -1,4 +1,4 @@
-const CACHE_NAME = 'memo-plus-shell-v3';
+const CACHE_NAME = 'memo-plus-shell-v4';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -54,18 +54,20 @@ self.addEventListener('fetch', (event) => {
           return cached;
         }
       }
-      return fetch(request).then((res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (
-          res.ok &&
-          !contentType.includes('text/html') &&
-          (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))
-        ) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return res;
-      });
+      return fetch(request)
+        .then((res) => {
+          const contentType = res.headers.get('content-type') || '';
+          if (
+            res.ok &&
+            !contentType.includes('text/html') &&
+            (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))
+          ) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });
