@@ -175,6 +175,16 @@ export type SyncQueueItem = {
   timestamp: number;
 };
 
+export const CARD_TYPES = [
+  'Visa Card',
+  'Mastercard',
+  'ATM / Debit Card',
+  'Credit Card',
+  'American Express',
+  'JCB Card',
+  'GCash / Maya Card',
+] as const;
+
 export const ID_TYPES = [
   'National ID (PhilSys)',
   'SSS',
@@ -188,7 +198,12 @@ export const ID_TYPES = [
   'Postal ID',
   "Voter's ID",
   'Other ID',
+  ...CARD_TYPES,
 ] as const;
+
+export function isPaymentCardType(idType: string): boolean {
+  return (CARD_TYPES as readonly string[]).includes(idType);
+}
 
 export interface IdCardData {
   idType: string;
@@ -197,6 +212,8 @@ export interface IdCardData {
   issueDate?: string;
   expiryDate?: string;
   issuingAgency?: string;
+  cvv?: string;
+  pin?: string;
   notes?: string;
   frontImageBase64?: string;
   backImageBase64?: string;

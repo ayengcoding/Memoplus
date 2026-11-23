@@ -158,9 +158,9 @@ export const NotesPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[600px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[420px] lg:h-[calc(100vh-12.5rem)]">
         {/* Notes Sidebar */}
-        <div className="lg:col-span-4 bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col">
+        <div className="lg:col-span-4 bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col min-h-0">
           <div className="relative mb-3">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -172,7 +172,7 @@ export const NotesPage: React.FC = () => {
             />
           </div>
 
-          <div className="flex-1 space-y-2 overflow-y-auto max-h-[540px]">
+          <div className="flex-1 space-y-2 overflow-y-auto min-h-0">
             {filteredNotes.length === 0 ? (
               <p className="text-xs text-slate-500 text-center py-10">
                 No {showArchived ? 'archived ' : ''}notes found.
@@ -212,7 +212,7 @@ export const NotesPage: React.FC = () => {
         </div>
 
         {/* Rich Text Note Editor */}
-        <div className="lg:col-span-8 bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col">
+        <div className="lg:col-span-8 bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col min-h-0">
           {activeNote ? (
             <>
               {/* Note Actions Bar */}
@@ -406,7 +406,7 @@ export const NotesPage: React.FC = () => {
                     );
                   }
                 }}
-                className="cm-editor-content flex-1 min-h-[320px] p-4 rounded-xl bg-slate-50 dark:bg-navy-950/60 border border-slate-200 dark:border-slate-800 text-sm overflow-y-auto"
+                className="cm-editor-content flex-1 min-h-[200px] p-4 rounded-xl bg-slate-50 dark:bg-navy-950/60 border border-slate-200 dark:border-slate-800 text-sm overflow-y-auto"
               />
             </>
           ) : (

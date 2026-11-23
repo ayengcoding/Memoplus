@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ImagePlus, X } from 'lucide-react';
-import { ID_TYPES, type IdCardData, type VaultIdCard } from '@/types';
+import { Eye, EyeOff, ImagePlus, X } from 'lucide-react';
+import { ID_TYPES, isPaymentCardType, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
 
 interface IdCardModalProps {
@@ -70,7 +70,12 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
   const [issuingAgency, setIssuingAgency] = useState(initial?.issuingAgency ?? '');
   const [issueDate, setIssueDate] = useState(initial?.issueDate ?? '');
   const [expiryDate, setExpiryDate] = useState(initial?.expiryDate ?? '');
+  const [cvv, setCvv] = useState(initial?.cvv ?? '');
+  const [pin, setPin] = useState(initial?.pin ?? '');
+  const [showSecrets, setShowSecrets] = useState(false);
   const [notes, setNotes] = useState(initial?.notes ?? '');
+
+  const isCard = isPaymentCardType(idType);
   const [accentColor, setAccentColor] = useState(
     initial?.accentColor ?? CARD_COLORS[0].value
   );
@@ -111,6 +116,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
           issuingAgency: issuingAgency.trim(),
           issueDate,
           expiryDate,
+          ...(isCard ? { cvv: cvv.trim(), pin: pin.trim() } : {}),
           notes,
           accentColor,
           frontImageBase64: frontImageBase64 || undefined,
@@ -155,14 +161,14 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
 
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                ID Number *
+                {isCard ? 'Card Number *' : 'ID Number *'}
               </label>
               <input
                 type="text"
                 required
                 value={idNumber}
                 onChange={(e) => setIdNumber(e.target.value)}
-                placeholder="e.g. 34-1234567-8"
+                placeholder={isCard ? 'e.g. 4532 1234 5678 9010' : 'e.g. 34-1234567-8'}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -171,7 +177,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                Full Name on ID *
+                {isCard ? 'Cardholder Name *' : 'Full Name on ID *'}
               </label>
               <input
                 type="text"
@@ -184,27 +190,69 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                Issuing Agency
+                {isCard ? 'Bank / Issuer' : 'Issuing Agency'}
               </label>
               <input
                 type="text"
                 value={issuingAgency}
                 onChange={(e) => setIssuingAgency(e.target.value)}
-                placeholder="e.g. PSA, SSS, PRC, LTO"
+                placeholder={isCard ? 'e.g. BDO, BPI, UnionBank' : 'e.g. PSA, SSS, PRC, LTO'}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
 
+          {isCard && (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    CVV / CVC
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowSecrets((s) => !s)}
+                    className="text-[11px] text-indigo-500 hover:underline inline-flex items-center gap-1"
+                  >
+                    {showSecrets ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                    {showSecrets ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <input
+                  type={showSecrets ? 'text' : 'password'}
+                  value={cvv}
+                  onChange={(e) => setCvv(e.target.value)}
+                  placeholder="123"
+                  maxLength={6}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  ATM PIN (Optional)
+                </label>
+                <input
+                  type={showSecrets ? 'text' : 'password'}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="••••••"
+                  maxLength={12}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                Issue Date
+                {isCard ? 'Valid From (Optional)' : 'Issue Date'}
               </label>
               <input
-                type="date"
+                type={isCard ? 'text' : 'date'}
                 value={issueDate}
                 onChange={(e) => setIssueDate(e.target.value)}
+                placeholder={isCard ? 'MM/YY' : undefined}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -213,9 +261,10 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
                 Expiry Date
               </label>
               <input
-                type="date"
+                type={isCard ? 'text' : 'date'}
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
+                placeholder={isCard ? 'MM/YY' : undefined}
                 className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>

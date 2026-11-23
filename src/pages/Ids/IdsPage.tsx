@@ -40,6 +40,7 @@ export const IdsPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<VaultIdCard | null>(null);
   const [viewingCard, setViewingCard] = useState<VaultIdCard | null>(null);
+  const [revealViewerSecrets, setRevealViewerSecrets] = useState(false);
   const [layoutMode, setLayoutMode] = useState<IdLayoutMode>('horizontal');
 
   const filtered = useMemo(() => {
@@ -83,9 +84,9 @@ export const IdsPage: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Digital ID Wallet</h1>
+          <h1 className="text-2xl font-bold">Digital ID &amp; Card Wallet</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Store encrypted government &amp; professional IDs (SSS, PhilHealth, PRC, National ID, etc.)
+            Store encrypted government IDs &amp; bank/ATM cards (SSS, PhilHealth, National ID, Visa, Mastercard, etc.)
           </p>
         </div>
         <button
@@ -355,6 +356,56 @@ export const IdsPage: React.FC = () => {
                     {viewingCard.expiryDate || 'N/A'}
                   </span>
                 </div>
+                {(viewingCard.cvv || viewingCard.pin) && (
+                  <>
+                    {viewingCard.cvv && (
+                      <div>
+                        <span className="text-slate-500 text-[11px] uppercase tracking-wider block">
+                          CVV / CVC
+                        </span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="font-mono font-bold">
+                            {revealViewerSecrets ? viewingCard.cvv : '•••'}
+                          </span>
+                          <button
+                            onClick={() => setRevealViewerSecrets((s) => !s)}
+                            className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-navy-800 text-slate-500"
+                          >
+                            {revealViewerSecrets ? (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => copyToClipboard(viewingCard.cvv!, 'CVV copied')}
+                            className="p-1 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {viewingCard.pin && (
+                      <div>
+                        <span className="text-slate-500 text-[11px] uppercase tracking-wider block">
+                          ATM PIN
+                        </span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="font-mono font-bold">
+                            {revealViewerSecrets ? viewingCard.pin : '••••'}
+                          </span>
+                          <button
+                            onClick={() => copyToClipboard(viewingCard.pin!, 'PIN copied')}
+                            className="p-1 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
 
               {(viewingCard.frontImageBase64 || viewingCard.backImageBase64) && (
