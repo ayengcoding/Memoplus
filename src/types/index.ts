@@ -214,7 +214,7 @@ export const ID_TYPES = [
 ] as const;
 
 const ID_TYPE_LABELS: Record<string, string> = {
-  SSS: 'SSS (Social Security System)',
+  SSS: 'Social Security System (SSS)',
   UMID: 'UMID (Unified Multi-Purpose ID)',
   PhilHealth: 'PhilHealth (Philippine Health Insurance)',
   'PRC License': 'PRC License (Professional Regulation Commission)',
