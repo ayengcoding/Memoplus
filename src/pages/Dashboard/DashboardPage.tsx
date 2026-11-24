@@ -118,48 +118,48 @@ export const DashboardPage: React.FC = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-pink-600 via-rose-600 to-fuchsia-700 text-white">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/60 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/20 dark:via-rose-500/15 dark:to-fuchsia-500/25">
           <CardWavePattern pattern="waves" />
           <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-white/85">Saved Passwords</span>
-            <span className="p-1.5 rounded-lg bg-white/15">
-              <KeyRound className="w-4 h-4 text-white" />
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Saved Passwords</span>
+            <span className="p-1.5 rounded-lg bg-pink-500/15 text-pink-600 dark:text-pink-400">
+              <KeyRound className="w-4 h-4" />
             </span>
           </div>
-          <p className="relative z-10 text-2xl font-bold">{activeCredentials.length}</p>
+          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeCredentials.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 text-white">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/60 backdrop-blur-md bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-indigo-500/20 dark:from-violet-500/20 dark:via-purple-500/15 dark:to-indigo-500/25">
           <CardWavePattern pattern="dots" />
           <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-white/85">Private Notes</span>
-            <span className="p-1.5 rounded-lg bg-white/15">
-              <FileText className="w-4 h-4 text-white" />
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Private Notes</span>
+            <span className="p-1.5 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400">
+              <FileText className="w-4 h-4" />
             </span>
           </div>
-          <p className="relative z-10 text-2xl font-bold">{activeNotes.length}</p>
+          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeNotes.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-cyan-800 text-white">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/60 backdrop-blur-md bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/20 dark:via-teal-500/15 dark:to-cyan-500/25">
           <CardWavePattern pattern="rings" />
           <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-white/85">Secure Documents</span>
-            <span className="p-1.5 rounded-lg bg-white/15">
-              <FileKey2 className="w-4 h-4 text-white" />
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Secure Documents</span>
+            <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <FileKey2 className="w-4 h-4" />
             </span>
           </div>
-          <p className="relative z-10 text-2xl font-bold">{activeDocs.length}</p>
+          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeDocs.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-rose-700 text-white">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/60 backdrop-blur-md bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-rose-500/20 dark:from-amber-500/20 dark:via-orange-500/15 dark:to-rose-500/25">
           <CardWavePattern pattern="bubbles" />
           <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-white/85">Favorites</span>
-            <span className="p-1.5 rounded-lg bg-white/15">
-              <Star className="w-4 h-4 text-white" />
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Favorites</span>
+            <span className="p-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <Star className="w-4 h-4" />
             </span>
           </div>
-          <p className="relative z-10 text-2xl font-bold">{favoritesCount}</p>
+          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{favoritesCount}</p>
         </div>
       </div>
 
