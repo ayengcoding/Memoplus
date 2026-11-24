@@ -203,54 +203,55 @@ export const DocumentsPage: React.FC = () => {
 
  return (
  <div className="space-y-6 animate-fade-in">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
- <div>
- <h1 className="text-2xl font-bold">Secure Documents</h1>
- <p className="text-sm text-slate-500 dark:text-slate-400">
- PDF, TXT, DOCX &amp; Images encrypted locally before upload
- </p>
- </div>
- <div className="flex flex-wrap items-center gap-2">
- <CustomSelect
- value={selectedCategory}
- onChange={setSelectedCategory}
- options={allCategories.map((c) => ({ value: c, label: c }))}
- className="w-40"
- />
- <input
- ref={fileInputRef}
- type="file"
- accept=".pdf,.txt,.docx,image/*"
- onChange={handleFileChange}
- className="hidden"
- />
- <button
- onClick={() => fileInputRef.current?.click()}
- disabled={uploading}
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold "
- >
- <Upload className="w-4 h-4" />
- Upload File
- </button>
- </div>
- </div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="shrink-0">
+          <h1 className="text-2xl font-bold">Secure Documents</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            PDF, TXT, DOCX &amp; Images encrypted locally before upload
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 xl:max-w-2xl xl:justify-end">
+          <div className="relative flex-1 min-w-[180px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search encrypted documents..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+            <CustomSelect
+              value={selectedCategory}
+              onChange={setSelectedCategory}
+              options={allCategories.map((c) => ({ value: c, label: c }))}
+              className="w-full sm:w-36"
+            />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt,.docx,image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold shrink-0"
+            >
+              <Upload className="w-4 h-4" />
+              Upload File
+            </button>
+          </div>
+        </div>
+      </div>
 
- {error && (
- <div className="p-3.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs">
- {error}
- </div>
- )}
-
- <div className="relative">
- <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
- <input
- type="text"
- value={search}
- onChange={(e) => setSearch(e.target.value)}
- placeholder="Search encrypted documents by title or filename..."
- className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
- />
- </div>
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs">
+          {error}
+        </div>
+      )}
 
  {activeDocs.length === 0 ? (
  <div className="p-12 rounded-2xl bg-white dark:bg-navy-900 text-center space-y-3">

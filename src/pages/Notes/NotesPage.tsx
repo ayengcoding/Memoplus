@@ -14,6 +14,8 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
+  Maximize2,
+  Minimize2,
   Palette,
   Pin,
   Plus,
@@ -92,6 +94,7 @@ export const NotesPage: React.FC = () => {
   const [showArchived, setShowArchived] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
+  const [isFullView, setIsFullView] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [showColorMenu, setShowColorMenu] = useState(false);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
@@ -336,9 +339,11 @@ export const NotesPage: React.FC = () => {
         <div
           className={cn(
             'lg:col-span-8 flex-col min-h-0 transition-colors duration-200',
-            mobileShowDetail
-              ? 'fixed inset-0 !mt-0 z-40 flex animate-slide-up rounded-none p-4 sm:p-5 overflow-y-auto lg:static lg:z-auto lg:rounded-2xl'
-              : 'hidden lg:flex rounded-2xl p-5',
+            isFullView
+              ? 'fixed inset-0 !mt-0 z-50 flex rounded-none p-4 sm:p-8 overflow-y-auto'
+              : mobileShowDetail
+                ? 'fixed inset-0 !mt-0 z-40 flex animate-slide-up rounded-none p-4 sm:p-5 overflow-y-auto lg:static lg:z-auto lg:rounded-2xl'
+                : 'hidden lg:flex rounded-2xl p-5',
             activeNote ? activeTheme.surface : 'bg-white dark:bg-navy-900'
           )}
         >
@@ -387,6 +392,16 @@ export const NotesPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-end gap-1.5 relative">
+
+                  {/* Full View Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setIsFullView((v) => !v)}
+                    className="hidden lg:inline-flex p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-500"
+                    title={isFullView ? 'Exit Full View' : 'Full View'}
+                  >
+                    {isFullView ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                  </button>
 
                   {/* Background Color Picker */}
                   <div className="relative">
