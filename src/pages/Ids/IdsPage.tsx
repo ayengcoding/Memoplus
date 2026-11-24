@@ -84,26 +84,15 @@ export const IdsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Digital ID &amp; Card Wallet</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Store encrypted government IDs &amp; bank/ATM cards (SSS, PhilHealth, National ID, Visa, Mastercard, etc.)
-          </p>
-        </div>
-        <button
-          onClick={() => {
-            setEditingCard(null);
-            setIsModalOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold "
-        >
-          <Plus className="w-4 h-4" /> Add Digital ID
-        </button>
+      <div>
+        <h1 className="text-2xl font-bold">Digital ID &amp; Card Wallet</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Store encrypted IDs and cards.
+        </p>
       </div>
 
-      {/* Search & Filter */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      {/* Search, Filter & Add */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -124,6 +113,15 @@ export const IdsPage: React.FC = () => {
           className="w-full sm:w-56"
           align="right"
         />
+        <button
+          onClick={() => {
+            setEditingCard(null);
+            setIsModalOpen(true);
+          }}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shrink-0"
+        >
+          <Plus className="w-4 h-4" /> Add Digital ID
+        </button>
       </div>
 
       {/* ID Cards Grid */}
