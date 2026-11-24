@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-    Cloud,
-    CloudOff,
     CreditCard,
     Download,
     FileKey2,
@@ -16,8 +14,8 @@ import {
     Moon,
     PanelLeftClose,
     PanelLeftOpen,
-    RefreshCw,
-    Settings,
+  Search,
+  Settings,
     ShieldAlert,
     Star,
     Sun,
@@ -31,6 +29,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useVault } from '@/contexts/VaultContext';
 import { logoutUser } from '@/firebase/auth';
 import { cn } from '@/utils/cn';
+import { stripHtmlToText } from '@/utils/sanitize';
 
 interface BeforeInstallPromptEvent extends Event {
     prompt: () => Promise<void>;
@@ -54,13 +53,39 @@ const NAV_ITEMS = [
 export const AppLayout: React.FC = () => {
     const { theme, toggleTheme } = useTheme();
     const { user, profile } = useAuth();
-    const { lockVault, isOnline, pendingSyncCount, clipboardStatus } = useVault();
+    const { lockVault, clipboardStatus, credentials, notes } = useVault();
     const navigate = useNavigate();
 
     const [mobileOpen, setMobileOpen] = useState(false);
     const [avatarError, setAvatarError] = useState(false);
     const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [headerSearch, setHeaderSearch] = useState('');
+
+    const headerSearchResults = useMemo(() => {
+        const q = headerSearch.trim().toLowerCase();
+        if (!q) return null;
+        return {
+            creds: credentials
+                .filter(
+                    (c) =>
+                        !c.deletedAt &&
+                        (c.title.toLowerCase().includes(q) ||
+                            c.username.toLowerCase().includes(q) ||
+                            c.url.toLowerCase().includes(q))
+                )
+                .slice(0, 5),
+            notes: notes
+                .filter(
+                    (n) =>
+                        !n.deletedAt &&
+                        !n.archived &&
+                        (n.title.toLowerCase().includes(q) ||
+                            stripHtmlToText(n.content).toLowerCase().includes(q))
+                )
+                .slice(0, 5),
+        };
+    }, [headerSearch, credentials, notes]);
 
     const avatarUrl = !avatarError ? user?.photoURL || profile?.photoURL : undefined;
     const displayName = profile?.displayName ?? user?.displayName ?? 'User';
@@ -266,30 +291,58 @@ export const AppLayout: React.FC = () => {
                             </div>
                         </div>
 
-                        <div
-                            className={cn(
-                                'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
-                                !isOnline
-                                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                                    : pendingSyncCount > 0
-                                        ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
-                                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        <div className="hidden lg:block relative w-80">
+                            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="text"
+                                value={headerSearch}
+                                onChange={(e) => setHeaderSearch(e.target.value)}
+                                placeholder="Search passwords & notes..."
+                                className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                            />
+                            {headerSearchResults && (
+                                <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-navy-900 rounded-xl p-2 z-30 max-h-80 overflow-y-auto">
+                                    {headerSearchResults.creds.length === 0 && headerSearchResults.notes.length === 0 ? (
+                                        <p className="text-xs text-slate-500 p-3 text-center">No matches found</p>
+                                    ) : (
+                                        <>
+                                            {headerSearchResults.creds.map((c) => (
+                                                <button
+                                                    key={c.id}
+                                                    onClick={() => {
+                                                        setHeaderSearch('');
+                                                        navigate('/vault');
+                                                    }}
+                                                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 flex items-center justify-between"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <p className="text-xs font-semibold truncate">{c.title}</p>
+                                                        <p className="text-[11px] text-slate-500 truncate">{c.username}</p>
+                                                    </div>
+                                                    <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500 shrink-0">
+                                                        Vault
+                                                    </span>
+                                                </button>
+                                            ))}
+                                            {headerSearchResults.notes.map((n) => (
+                                                <button
+                                                    key={n.id}
+                                                    onClick={() => {
+                                                        setHeaderSearch('');
+                                                        navigate('/notes');
+                                                    }}
+                                                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 flex items-center justify-between"
+                                                >
+                                                    <p className="text-xs font-semibold truncate">{n.title || 'Untitled Note'}</p>
+                                                    <span className="text-[10px] px-2 py-0.5 rounded bg-violet-500/10 text-violet-500 shrink-0">
+                                                        Note
+                                                    </span>
+                                                </button>
+                                            ))}
+                                        </>
+                                    )}
+                                </div>
                             )}
-                        >
-                            {!isOnline ? (
-                                <CloudOff className="w-3.5 h-3.5" />
-                            ) : pendingSyncCount > 0 ? (
-                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                                <Cloud className="w-3.5 h-3.5" />
-                            )}
-                            <span>
-                                {isOnline
-                                    ? pendingSyncCount > 0
-                                        ? `Syncing (${pendingSyncCount})`
-                                        : 'Cloud Synced'
-                                    : 'Offline Vault'}
-                            </span>
                         </div>
                     </div>
 

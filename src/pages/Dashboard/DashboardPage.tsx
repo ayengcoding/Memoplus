@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
  AlertTriangle,
@@ -8,7 +8,6 @@ import {
  FileText,
  KeyRound,
  Plus,
- Search,
  ShieldCheck,
  Star,
  Wand2,
@@ -22,7 +21,6 @@ export const DashboardPage: React.FC = () => {
  const { profile } = useAuth();
  const { credentials, notes, documents } = useVault();
  const navigate = useNavigate();
- const [search, setSearch] = useState('');
 
  const activeCredentials = useMemo(
  () => credentials.filter((c) => !c.deletedAt),
@@ -72,35 +70,12 @@ export const DashboardPage: React.FC = () => {
  };
  }, [activeCredentials]);
 
- const searchResults = useMemo(() => {
- const q = search.trim().toLowerCase();
- if (!q) return null;
- return {
- creds: activeCredentials
- .filter(
- (c) =>
- c.title.toLowerCase().includes(q) ||
- c.username.toLowerCase().includes(q) ||
- c.url.toLowerCase().includes(q)
- )
- .slice(0, 5),
- notes: activeNotes
- .filter(
- (n) =>
- n.title.toLowerCase().includes(q) ||
- stripHtmlToText(n.content).toLowerCase().includes(q)
- )
- .slice(0, 5),
- };
- }, [search, activeCredentials, activeNotes]);
-
  const recentCreds = activeCredentials.slice(0, 4);
  const recentNotes = activeNotes.slice(0, 4);
 
  return (
  <div className="space-y-6 animate-fade-in">
- {/* Welcome & Search */}
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Welcome */}
  <div>
  <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
  Hi there👋, {profile?.displayName ?? 'Vault Owner'}
@@ -108,55 +83,6 @@ export const DashboardPage: React.FC = () => {
  <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
  Everything is organized and right where you left it.
  </p>
- </div>
-
- <div className="relative w-full md:w-80">
- <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
- <input
- type="text"
- value={search}
- onChange={(e) => setSearch(e.target.value)}
- placeholder="Search passwords & notes..."
- className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
- />
- {searchResults && (
- <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-navy-900 rounded-xl p-2 z-30 max-h-80 overflow-y-auto">
- {searchResults.creds.length === 0 && searchResults.notes.length === 0 ? (
- <p className="text-xs text-slate-500 p-3 text-center">No matches found</p>
- ) : (
- <>
- {searchResults.creds.map((c) => (
- <button
- key={c.id}
- onClick={() => navigate('/vault')}
- className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 flex items-center justify-between"
- >
- <div>
- <p className="text-xs font-semibold">{c.title}</p>
- <p className="text-[11px] text-slate-500">{c.username}</p>
- </div>
- <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500">
- Vault
- </span>
- </button>
- ))}
- {searchResults.notes.map((n) => (
- <button
- key={n.id}
- onClick={() => navigate('/notes')}
- className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 flex items-center justify-between"
- >
- <p className="text-xs font-semibold truncate">{n.title || 'Untitled Note'}</p>
- <span className="text-[10px] px-2 py-0.5 rounded bg-violet-500/10 text-violet-500">
- Note
- </span>
- </button>
- ))}
- </>
- )}
- </div>
- )}
- </div>
  </div>
 
  {/* Quick Actions */}
