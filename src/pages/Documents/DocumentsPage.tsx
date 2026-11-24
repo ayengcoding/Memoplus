@@ -212,7 +212,6 @@ export const DocumentsPage: React.FC = () => {
  </div>
  <div className="flex flex-wrap items-center gap-2">
  <CustomSelect
- size="sm"
  value={selectedCategory}
  onChange={setSelectedCategory}
  options={allCategories.map((c) => ({ value: c, label: c }))}

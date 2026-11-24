@@ -74,3 +74,76 @@ export function generateSecurePassword(options: PasswordGeneratorOptions): strin
  return chars.join('');
 }
 
+
+const READABLE_WORDS = [
+  'Microwave',
+  'Generator',
+  'Starlight',
+  'Moonbeam',
+  'Pineapple',
+  'Adventure',
+  'Chocolate',
+  'Butterfly',
+  'Sunflower',
+  'Waterfall',
+  'Blueberry',
+  'Lightning',
+  'Dragonfly',
+  'Telescope',
+  'Sandstone',
+  'Avalanche',
+  'Evergreen',
+  'Fireworks',
+  'Honeycomb',
+  'Nightfall',
+  'ILoveYou',
+  'CoffeeTime',
+  'DreamBig',
+  'StayStrong',
+  'Skyline',
+  'Horizon',
+  'Cinnamon',
+  'Espresso',
+  'Midnight',
+  'Phoenix',
+];
+
+const LEET_MAP: Record<string, string> = {
+  a: '@',
+  A: '@',
+  e: '3',
+  E: '3',
+  i: '!',
+  I: '!',
+  o: '0',
+  O: '0',
+  s: '$',
+  S: '$',
+};
+
+/**
+ * Generates a readable, memorable leetspeak password (e.g. M!cr0w@v3, G3n3r@t3)
+ * using cryptographically secure random selection.
+ */
+export function generateReadablePassword(): string {
+  const w1 = READABLE_WORDS[secureRandomIndex(READABLE_WORDS.length)];
+  const useTwo = w1.length < 9 && secureRandomIndex(2) === 1;
+  const w2 = useTwo ? READABLE_WORDS[secureRandomIndex(READABLE_WORDS.length)] : '';
+  const base = w1 + w2;
+
+  let out = '';
+  for (let i = 0; i < base.length; i++) {
+    const ch = base[i];
+    if (LEET_MAP[ch] && (i === 0 || secureRandomIndex(10) < 7)) {
+      out += LEET_MAP[ch];
+    } else {
+      out += ch;
+    }
+  }
+
+  // Ensure at least one number, one symbol, and one uppercase
+  if (!/[0-9]/.test(out)) out += String(secureRandomIndex(90) + 10);
+  if (!/[^A-Za-z0-9]/.test(out)) out = '!' + out;
+  if (!/[A-Z]/.test(out)) out = out.charAt(0).toUpperCase() + out.slice(1);
+  return out;
+}

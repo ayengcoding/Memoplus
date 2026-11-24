@@ -41,7 +41,7 @@ export const FavoritesPage: React.FC = () => {
  <h2 className="text-sm font-bold flex items-center gap-2">
  <KeyRound className="w-4 h-4 text-indigo-500" /> Starred Credentials
  </h2>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
  {favCreds.map((c) => (
  <div
  key={c.id}
@@ -68,7 +68,7 @@ export const FavoritesPage: React.FC = () => {
  <h2 className="text-sm font-bold flex items-center gap-2">
  <CreditCard className="w-4 h-4 text-emerald-500" /> Starred Digital IDs
  </h2>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
  {favIds.map((card) => (
  <div
  key={card.id}
@@ -95,7 +95,7 @@ export const FavoritesPage: React.FC = () => {
  <h2 className="text-sm font-bold flex items-center gap-2">
  <FileText className="w-4 h-4 text-violet-500" /> Starred Notes
  </h2>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
  {favNotes.map((n) => (
  <Link
  key={n.id}
@@ -117,7 +117,7 @@ export const FavoritesPage: React.FC = () => {
  <h2 className="text-sm font-bold flex items-center gap-2">
  <FileKey2 className="w-4 h-4 text-cyan-500" /> Starred Documents
  </h2>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
  {favDocs.map((d) => (
  <Link
  key={d.id}

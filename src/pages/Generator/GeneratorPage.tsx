@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, History, RefreshCw, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
-import { generateSecurePassword, type PasswordGeneratorOptions } from '@/utils/passwordGenerator';
+import { generateReadablePassword, generateSecurePassword, type PasswordGeneratorOptions } from '@/utils/passwordGenerator';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { useVault } from '@/contexts/VaultContext';
 import { CustomSwitch } from '@/components/common/CustomSwitch';
@@ -38,44 +38,20 @@ export const GeneratorPage: React.FC = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const applyReadable = () => {
+    const next = generateReadablePassword();
+    setPassword(next);
+    setHistory((h) => [next, ...h].slice(0, 8));
+  };
+
   const applyPreset = (preset: 'pin' | 'standard' | 'strong' | 'max') => {
-    if (preset === 'pin') {
-      setOptions({
-        length: 6,
-        uppercase: false,
-        lowercase: false,
-        numbers: true,
-        symbols: false,
-        excludeAmbiguous: false,
-      });
-    } else if (preset === 'standard') {
-      setOptions({
-        length: 14,
-        uppercase: true,
-        lowercase: true,
-        numbers: true,
-        symbols: false,
-        excludeAmbiguous: true,
-      });
-    } else if (preset === 'strong') {
-      setOptions({
-        length: 20,
-        uppercase: true,
-        lowercase: true,
-        numbers: true,
-        symbols: true,
-        excludeAmbiguous: false,
-      });
-    } else {
-      setOptions({
-        length: 32,
-        uppercase: true,
-        lowercase: true,
-        numbers: true,
-        symbols: true,
-        excludeAmbiguous: false,
-      });
-    }
+    const nextOpts: Record<typeof preset, PasswordGeneratorOptions> = {
+      pin: { length: 6, uppercase: false, lowercase: false, numbers: true, symbols: false, excludeAmbiguous: false },
+      standard: { length: 14, uppercase: true, lowercase: true, numbers: true, symbols: false, excludeAmbiguous: true },
+      strong: { length: 20, uppercase: true, lowercase: true, numbers: true, symbols: true, excludeAmbiguous: false },
+      max: { length: 32, uppercase: true, lowercase: true, numbers: true, symbols: true, excludeAmbiguous: false },
+    };
+    setOptions(nextOpts[preset]);
   };
 
   const estimateCrackTime = (bits: number) => {
@@ -198,6 +174,14 @@ export const GeneratorPage: React.FC = () => {
                   <p className="text-[11px] text-slate-500 mt-0.5">{p.desc}</p>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={applyReadable}
+                className="col-span-2 lg:col-span-1 p-3 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 text-left transition-colors"
+              >
+                <p className="text-xs font-bold">Readable (M!cr0w@v3)</p>
+                <p className="text-[11px] opacity-80 mt-0.5">Memorable leetspeak</p>
+              </button>
             </div>
           </div>
 
