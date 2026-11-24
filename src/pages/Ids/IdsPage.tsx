@@ -297,15 +297,12 @@ export const IdsPage: React.FC = () => {
             className="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden h-full max-h-screen sm:h-auto sm:max-h-[90vh] flex flex-col animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <button type="button" onClick={() => setViewingCard(null)} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
                   <ArrowLeft className="w-3.5 h-3.5" /> Back
                 </button>
-                <div>
-                <h2 className="text-lg font-bold">{getIdTypeLabel(viewingCard.idType)}</h2>
-                <p className="text-xs text-slate-500">{viewingCard.issuingAgency || 'Digital ID'}</p>
-              </div>
+                <h2 className="text-base sm:text-lg font-bold truncate">{getIdTypeLabel(viewingCard.idType)}</h2>
               </div>
               <div className="flex items-center gap-2">
                 <button
