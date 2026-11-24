@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
+  ArrowLeft,
   Bold,
   Check,
   Copy,
@@ -90,6 +91,7 @@ export const NotesPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [showColorMenu, setShowColorMenu] = useState(false);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
@@ -175,12 +177,14 @@ export const NotesPage: React.FC = () => {
       bgColor: 'default',
     });
     setSelectedId(created.id);
+    setMobileShowDetail(true);
     setIsEditing(true);
     setShowColorMenu(false);
   };
 
   const handleSelectNote = (id: string) => {
     setSelectedId(id);
+    setMobileShowDetail(true);
     setIsEditing(false); // Open in clean View Mode first (like Google Keep)
     setShowColorMenu(false);
   };
@@ -231,7 +235,12 @@ export const NotesPage: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div
+        className={cn(
+          'flex-col sm:flex-row sm:items-center justify-between gap-3',
+          mobileShowDetail ? 'hidden lg:flex' : 'flex'
+        )}
+      >
         <div>
           <h1 className="text-2xl font-bold">Private Notepad</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -261,7 +270,12 @@ export const NotesPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[420px] lg:h-[calc(100vh-12.5rem)]">
         {/* Notes Sidebar */}
-        <div className="lg:col-span-4 bg-white dark:bg-navy-900 rounded-2xl p-4 flex flex-col min-h-0">
+        <div
+          className={cn(
+            'lg:col-span-4 bg-white dark:bg-navy-900 rounded-2xl p-4 flex-col min-h-0',
+            mobileShowDetail ? 'hidden lg:flex' : 'flex animate-fade-in'
+          )}
+        >
           <div className="relative mb-3">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -321,7 +335,8 @@ export const NotesPage: React.FC = () => {
         {/* Note Viewer / Editor */}
         <div
           className={cn(
-            'lg:col-span-8 rounded-2xl p-5 flex flex-col min-h-0 transition-colors duration-200',
+            'lg:col-span-8 rounded-2xl p-5 flex-col min-h-0 transition-colors duration-200',
+            mobileShowDetail ? 'flex animate-slide-up' : 'hidden lg:flex',
             activeNote ? activeTheme.surface : 'bg-white dark:bg-navy-900'
           )}
         >
@@ -330,6 +345,13 @@ export const NotesPage: React.FC = () => {
               {/* Top Actions Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowDetail(false)}
+                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200/70 dark:bg-navy-800 text-slate-700 dark:text-slate-200 text-xs font-semibold"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back
+                  </button>
                   <span
                     className={cn(
                       'px-2.5 py-1 rounded-lg text-[11px] font-semibold',
