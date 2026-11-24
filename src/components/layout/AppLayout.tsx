@@ -127,10 +127,14 @@ export const AppLayout: React.FC = () => {
                 <div
                     className={cn(
                         'h-16 flex items-center',
-                        sidebarCollapsed ? 'justify-center px-3' : 'justify-between px-4'
+                        sidebarCollapsed ? 'justify-center gap-1 px-2' : 'justify-between px-4'
                     )}
                 >
-                    {!sidebarCollapsed && <BrandLogo size="sm" />}
+                    {sidebarCollapsed ? (
+                        <BrandLogo iconOnly size="sm" />
+                    ) : (
+                        <BrandLogo size="sm" />
+                    )}
                     <button
                         type="button"
                         onClick={() => setSidebarCollapsed((c) => !c)}
