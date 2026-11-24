@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, ImagePlus, Pipette, Shuffle, Sparkles, X } from 'lucide-react';
-import { ID_TYPES, getIdTypeLabel, isPaymentCardType, type IdCardData, type VaultIdCard } from '@/types';
+import { ID_TYPES, getIdTypeLabel, isPaymentCardType, CARD_PATTERNS, type CardPatternStyle, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { CardWavePattern } from '@/components/common/CardWavePattern';
 import { runLocalIdOcr } from '@/utils/idOcrParser';
 
 interface IdCardModalProps {
@@ -121,6 +122,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  const [accentColor, setAccentColor] = useState(
  initial?.accentColor ?? CARD_COLORS[0].value
  );
+  const [cardPattern, setCardPattern] = useState<CardPatternStyle>(initial?.cardPattern ?? 'waves');
  const [isCustomGradient, setIsCustomGradient] = useState(
  Boolean(initial?.accentColor?.startsWith('linear-gradient('))
  );
@@ -210,6 +212,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  ...(isCard ? { cvv: cvv.trim(), pin: pin.trim() } : {}),
  notes,
  accentColor,
+          cardPattern,
  frontImageBase64: frontImageBase64 || undefined,
  backImageBase64: backImageBase64 || undefined,
  },
@@ -569,7 +572,32 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  )}
  </div>
 
- {(frontImageBase64 || backImageBase64) && (
+ 
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Card Pattern Style
+                </label>
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                  {CARD_PATTERNS.map((pat) => (
+                    <button
+                      key={pat.id}
+                      type="button"
+                      onClick={() => setCardPattern(pat.id)}
+                      className={`relative overflow-hidden rounded-lg px-2 py-1.5 text-[10px] font-semibold text-white transition-transform ${
+                        cardPattern === pat.id
+                          ? 'scale-105 ring-2 ring-offset-1 ring-indigo-500 dark:ring-offset-navy-900'
+                          : 'opacity-75 hover:opacity-100'
+                      } ${accentColor.startsWith('linear-gradient(') ? '' : `bg-gradient-to-br ${accentColor}`}`}
+                      style={accentColor.startsWith('linear-gradient(') ? { background: accentColor } : undefined}
+                    >
+                      <CardWavePattern pattern={pat.id} />
+                      <span className="relative z-10">{pat.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+{(frontImageBase64 || backImageBase64) && (
  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 text-xs">
  <span className="text-indigo-600 dark:text-indigo-300 font-medium">
  {ocrStatus ?? 'Extract text locally from attached ID photo (offline-safe)'}

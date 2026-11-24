@@ -170,7 +170,7 @@ export const VaultPage: React.FC = () => {
                     : 'bg-white dark:bg-navy-900'
                 }`}
               >
-                {hasGradient && <CardWavePattern />}
+                {hasGradient && <CardWavePattern pattern={cred.cardPattern} />}
                 <div className="flex items-start justify-between gap-3 relative z-10">
                   <div
                     className="min-w-0 cursor-pointer"

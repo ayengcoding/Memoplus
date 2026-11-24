@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Pipette, Shuffle } from 'lucide-react';
+import { CARD_PATTERNS, type CardPatternStyle } from '@/types';
+import { CardWavePattern } from './CardWavePattern';
 
 const PRESET_GRADIENTS = [
   { label: 'Pink Rose', value: 'from-pink-600 via-rose-600 to-fuchsia-700' },
@@ -52,12 +54,16 @@ function randomRichHex(): string {
 interface CardThemePickerProps {
   value: string;
   onChange: (value: string) => void;
+  pattern?: CardPatternStyle;
+  onPatternChange?: (pattern: CardPatternStyle) => void;
   allowDefault?: boolean;
 }
 
 export const CardThemePicker: React.FC<CardThemePickerProps> = ({
   value,
   onChange,
+  pattern = 'waves',
+  onPatternChange,
   allowDefault = false,
 }) => {
   const [isCustom, setIsCustom] = useState(() => value.startsWith('linear-gradient('));
@@ -246,6 +252,32 @@ export const CardThemePicker: React.FC<CardThemePickerProps> = ({
                   }`}
                 title={hex}
               />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {onPatternChange && value && (
+        <div className="space-y-2">
+          <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+            Card Pattern Style
+          </label>
+          <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+            {CARD_PATTERNS.map((pat) => (
+              <button
+                key={pat.id}
+                type="button"
+                onClick={() => onPatternChange(pat.id)}
+                className={`relative overflow-hidden rounded-lg px-2 py-1.5 text-[10px] font-semibold text-white transition-transform ${
+                  pattern === pat.id
+                    ? 'scale-105 ring-2 ring-offset-1 ring-indigo-500 dark:ring-offset-navy-900'
+                    : 'opacity-75 hover:opacity-100'
+                } ${value.startsWith('linear-gradient(') ? '' : `bg-gradient-to-br ${value}`}`}
+                style={value.startsWith('linear-gradient(') ? { background: value } : undefined}
+              >
+                <CardWavePattern pattern={pat.id} />
+                <span className="relative z-10">{pat.label}</span>
+              </button>
             ))}
           </div>
         </div>

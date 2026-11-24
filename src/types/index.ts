@@ -1,5 +1,32 @@
 export type ThemeMode = 'light' | 'dark';
 
+export type CardPatternStyle =
+  | 'waves'
+  | 'mesh'
+  | 'dots'
+  | 'diagonal'
+  | 'rings'
+  | 'bubbles'
+  | 'triangles'
+  | 'hexagon'
+  | 'topo'
+  | 'sparkles'
+  | 'none';
+
+export const CARD_PATTERNS: { id: CardPatternStyle; label: string }[] = [
+  { id: 'waves', label: 'Waves' },
+  { id: 'mesh', label: 'Mesh' },
+  { id: 'dots', label: 'Dots' },
+  { id: 'diagonal', label: 'Stripes' },
+  { id: 'rings', label: 'Rings' },
+  { id: 'bubbles', label: 'Bubbles' },
+  { id: 'triangles', label: 'Prism' },
+  { id: 'hexagon', label: 'Hex' },
+  { id: 'topo', label: 'Contour' },
+  { id: 'sparkles', label: 'Stars' },
+  { id: 'none', label: 'Plain' },
+];
+
 export interface EncryptedPayload {
  ciphertext: string; // Base64
  iv: string; // Base64 (96-bit / 12 bytes)
@@ -29,6 +56,7 @@ export interface CredentialData {
  tags: string[];
  expiresAt?: number | null;
   accentColor?: string;
+  cardPattern?: CardPatternStyle;
 }
 
 export interface VaultCredential extends CredentialData {
@@ -245,6 +273,7 @@ export interface IdCardData {
  frontImageBase64?: string;
  backImageBase64?: string;
  accentColor?: string;
+  cardPattern?: CardPatternStyle;
 }
 
 export interface VaultIdCard extends IdCardData {

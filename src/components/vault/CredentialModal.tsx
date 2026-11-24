@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Wand2, X } from 'lucide-react';
-import { DEFAULT_CATEGORIES, type CredentialData, type VaultCredential } from '@/types';
+import { DEFAULT_CATEGORIES, type CardPatternStyle, type CredentialData, type VaultCredential } from '@/types';
 import { useVault } from '@/contexts/VaultContext';
 import { generateSecurePassword } from '@/utils/passwordGenerator';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
@@ -36,6 +36,7 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  );
  const [showPassword, setShowPassword] = useState(false);
   const [accentColor, setAccentColor] = useState(initial?.accentColor ?? '');
+  const [cardPattern, setCardPattern] = useState<CardPatternStyle>(initial?.cardPattern ?? 'waves');
  const [saving, setSaving] = useState(false);
 
  const strength = evaluatePasswordStrength(password);
@@ -72,6 +73,7 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  tags,
  expiresAt: expiresAt ? new Date(expiresAt).getTime() : null,
           accentColor: accentColor || undefined,
+          cardPattern: accentColor ? cardPattern : undefined,
  },
  initial?.id
  );
@@ -222,7 +224,7 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  </div>
  </div>
 
-          <CardThemePicker value={accentColor} onChange={setAccentColor} allowDefault />
+          <CardThemePicker value={accentColor} onChange={setAccentColor} pattern={cardPattern} onPatternChange={setCardPattern} allowDefault />
 
  <div>
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">

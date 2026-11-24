@@ -156,7 +156,7 @@ export const IdsPage: React.FC = () => {
                   } text-white p-5 cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]`}
               >
                 {/* Decorative Card Pattern */}
-                <CardWavePattern />
+                <CardWavePattern pattern={card.cardPattern} />
 
                 <div className="flex items-start justify-between gap-2 relative z-10">
                   <div className="min-w-0">
