@@ -153,10 +153,16 @@ export const IdsPage: React.FC = () => {
               <div
                 key={card.id}
                 onClick={() => setViewingCard(card)}
-                style={isCustom ? { background: card.accentColor } : undefined}
-                className={`relative overflow-hidden rounded-2xl ${isCustom ? '' : `bg-gradient-to-br ${gradient}`
-                  } text-white p-5 cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]`}
+                className="relative overflow-hidden rounded-2xl bg-white dark:bg-navy-900 text-white p-5 cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]"
               >
+                {/* Translucent Gradient Layer (more transparent in dark mode) */}
+                <div
+                  aria-hidden="true"
+                  style={isCustom ? { background: card.accentColor } : undefined}
+                  className={`absolute inset-0 pointer-events-none dark:opacity-35 ${
+                    isCustom ? '' : `bg-gradient-to-br ${gradient}`
+                  }`}
+                />
                 {/* Decorative Card Pattern */}
                 <CardWavePattern pattern={card.cardPattern} />
 

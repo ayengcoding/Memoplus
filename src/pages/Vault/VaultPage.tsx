@@ -161,15 +161,19 @@ export const VaultPage: React.FC = () => {
             return (
               <div
                 key={cred.id}
-                style={isCustomGradient ? { background: cred.accentColor } : undefined}
                 className={`relative overflow-hidden px-5 pt-3.5 pb-4 rounded-2xl transition-all space-y-3 ${
-                  hasGradient
-                    ? isCustomGradient
-                      ? 'text-white'
-                      : `bg-gradient-to-br ${cred.accentColor} text-white`
-                    : 'bg-white dark:bg-navy-900'
+                  hasGradient ? 'bg-white dark:bg-navy-900 text-white' : 'bg-white dark:bg-navy-900'
                 }`}
               >
+                {hasGradient && (
+                  <div
+                    aria-hidden="true"
+                    style={isCustomGradient ? { background: cred.accentColor } : undefined}
+                    className={`absolute inset-0 pointer-events-none dark:opacity-35 ${
+                      isCustomGradient ? '' : `bg-gradient-to-br ${cred.accentColor}`
+                    }`}
+                  />
+                )}
                 {hasGradient && <CardWavePattern pattern={cred.cardPattern} />}
                 <div className="flex items-start justify-between gap-3 relative z-10">
                   <div

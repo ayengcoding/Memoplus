@@ -345,9 +345,9 @@ export const NotesPage: React.FC = () => {
           {activeNote ? (
             <>
               {/* Top Actions Bar */}
-              <div className="space-y-2 pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+              <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between pb-3">
+                <div className="flex items-center justify-between gap-2 lg:justify-start">
+                  <div className="flex items-center gap-2 lg:order-2">
                     <button
                       type="button"
                       onClick={() => setMobileShowDetail(false)}
@@ -362,13 +362,13 @@ export const NotesPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* View Mode / Edit Mode Toggle (far right, inline with Back) */}
+                  {/* View Mode / Edit Mode Toggle (far right on mobile, left side on desktop) */}
                   <button
                     type="button"
                     onClick={() => setIsEditing((e) => !e)}
                     title={isEditing ? 'Switch to View Mode' : 'Switch to Edit Mode'}
                     className={cn(
-                      'ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors',
+                      'ml-auto lg:ml-0 lg:order-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors',
                       isEditing
                         ? 'bg-indigo-600 text-white hover:bg-indigo-500'
                         : 'bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20'
