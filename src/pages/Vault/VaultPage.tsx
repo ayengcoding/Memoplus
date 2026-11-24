@@ -16,6 +16,7 @@ import { useVault } from '@/contexts/VaultContext';
 import { DEFAULT_CATEGORIES, type CredentialData, type VaultCredential } from '@/types';
 import { CredentialModal } from '@/components/vault/CredentialModal';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { CardWavePattern } from '@/components/common/CardWavePattern';
 
 export const VaultPage: React.FC = () => {
  const {
@@ -161,7 +162,7 @@ export const VaultPage: React.FC = () => {
               <div
                 key={cred.id}
                 style={isCustomGradient ? { background: cred.accentColor } : undefined}
-                className={`p-5 rounded-2xl transition-all space-y-4 ${
+                className={`relative overflow-hidden p-5 rounded-2xl transition-all space-y-4 ${
                   hasGradient
                     ? isCustomGradient
                       ? 'text-white'
@@ -169,7 +170,8 @@ export const VaultPage: React.FC = () => {
                     : 'bg-white dark:bg-navy-900'
                 }`}
               >
-                <div className="flex items-start justify-between gap-3">
+                {hasGradient && <CardWavePattern />}
+                <div className="flex items-start justify-between gap-3 relative z-10">
                   <div
                     className="min-w-0 cursor-pointer"
                     onClick={() => setDetailCred(cred)}
@@ -247,7 +249,7 @@ export const VaultPage: React.FC = () => {
 
                 {/* Password field */}
                 <div
-                  className={`flex items-center gap-2 p-2.5 rounded-xl ${
+                  className={`relative z-10 flex items-center gap-2 p-2.5 rounded-xl ${
                     hasGradient ? 'bg-black/20' : 'bg-slate-100 dark:bg-navy-850'
                   }`}
                 >
@@ -290,7 +292,7 @@ export const VaultPage: React.FC = () => {
                 </div>
 
                 <div
-                  className={`flex items-center justify-between text-[11px] ${
+                  className={`relative z-10 flex items-center justify-between text-[11px] ${
                     hasGradient ? 'text-white/80' : 'text-slate-500'
                   }`}
                 >

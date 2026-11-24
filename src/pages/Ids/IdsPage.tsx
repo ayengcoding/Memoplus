@@ -17,6 +17,7 @@ import {
 import { useVault } from '@/contexts/VaultContext';
 import { ID_TYPES, getIdTypeLabel, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { CardWavePattern } from '@/components/common/CardWavePattern';
 import { IdCardModal } from '@/components/ids/IdCardModal';
 import {
   downloadIdAsPdf,
@@ -155,7 +156,7 @@ export const IdsPage: React.FC = () => {
                   } text-white p-5 cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]`}
               >
                 {/* Decorative Card Pattern */}
-                <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none" />
+                <CardWavePattern />
 
                 <div className="flex items-start justify-between gap-2 relative z-10">
                   <div className="min-w-0">
