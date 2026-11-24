@@ -103,10 +103,10 @@ export const DashboardPage: React.FC = () => {
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
  <div>
  <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
- Welcome back, {profile?.displayName ?? 'Vault Owner'}
+ Hi there👋, {profile?.displayName ?? 'Vault Owner'}
  </h1>
  <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
- Your vault is decrypted locally in memory with AES-256-GCM.
+ Everything is organized and right where you left it.
  </p>
  </div>
 
