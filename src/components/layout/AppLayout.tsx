@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+    Cloud,
+    CloudOff,
     CreditCard,
     Download,
     FileKey2,
@@ -12,14 +14,13 @@ import {
     LogOut,
     Menu,
     Moon,
+    RefreshCw,
     Settings,
     ShieldAlert,
     Star,
     Sun,
     Trash2,
     Wand2,
-    Wifi,
-    WifiOff,
     X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
@@ -203,7 +204,7 @@ export const AppLayout: React.FC = () => {
             {/* Main Content */}
             <div className="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
                 {/* Top Bar */}
-                <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-900/90 border-b border-slate-200/70 dark:border-navy-800 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
+                <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-900/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setMobileOpen(true)}
@@ -216,18 +217,26 @@ export const AppLayout: React.FC = () => {
                         <div
                             className={cn(
                                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
-                                isOnline
-                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                    : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                !isOnline
+                                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                    : pendingSyncCount > 0
+                                        ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                             )}
                         >
-                            {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+                            {!isOnline ? (
+                                <CloudOff className="w-3.5 h-3.5" />
+                            ) : pendingSyncCount > 0 ? (
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                                <Cloud className="w-3.5 h-3.5" />
+                            )}
                             <span className="hidden sm:inline">
                                 {isOnline
                                     ? pendingSyncCount > 0
                                         ? `Syncing (${pendingSyncCount})`
-                                        : 'Encrypted & Synced'
-                                    : 'Offline Mode'}
+                                        : 'Cloud Synced'
+                                    : 'Offline Vault'}
                             </span>
                         </div>
                     </div>
