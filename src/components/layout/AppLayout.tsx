@@ -282,7 +282,7 @@ export const AppLayout: React.FC = () => {
                             )}
                             <div className="min-w-0">
                                 <p className="text-xs font-semibold truncate leading-tight">{displayName}</p>
-                                <p className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 truncate leading-tight">
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate leading-tight">
                                     {user?.email}
                                 </p>
                             </div>
