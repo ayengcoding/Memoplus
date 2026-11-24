@@ -126,8 +126,8 @@ export const AppLayout: React.FC = () => {
             >
                 <div
                     className={cn(
-                        'h-16 flex items-center',
-                        sidebarCollapsed ? 'justify-center gap-1 px-2' : 'justify-between px-4'
+                        'h-16 flex items-center relative',
+                        sidebarCollapsed ? 'justify-center px-3' : 'justify-between px-4'
                     )}
                 >
                     {sidebarCollapsed ? (
@@ -140,10 +140,15 @@ export const AppLayout: React.FC = () => {
                         onClick={() => setSidebarCollapsed((c) => !c)}
                         title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                         aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                        className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-navy-800 transition-colors"
+                        className={cn(
+                            'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors',
+                            sidebarCollapsed
+                                ? 'absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white dark:bg-navy-800 flex items-center justify-center z-30'
+                                : 'p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800'
+                        )}
                     >
                         {sidebarCollapsed ? (
-                            <PanelLeftOpen className="w-4 h-4" />
+                            <PanelLeftOpen className="w-3.5 h-3.5" />
                         ) : (
                             <PanelLeftClose className="w-4 h-4" />
                         )}
@@ -230,17 +235,35 @@ export const AppLayout: React.FC = () => {
             >
                 {/* Top Bar */}
                 <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-900/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
                         <button
                             onClick={() => setMobileOpen(true)}
-                            className="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-900"
+                            className="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-900 shrink-0"
                             aria-label="Open menu"
                         >
                             <Menu className="w-5 h-5" />
                         </button>
 
-                        <div className="lg:hidden">
-                            <BrandLogo size="sm" />
+                        <div className="lg:hidden flex items-center gap-2 min-w-0 max-w-[210px]">
+                            {avatarUrl ? (
+                                <img
+                                    src={avatarUrl}
+                                    alt={displayName}
+                                    referrerPolicy="no-referrer"
+                                    onError={() => setAvatarError(true)}
+                                    className="w-7 h-7 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
+                                />
+                            ) : (
+                                <div className="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                    {initialLetter}
+                                </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold truncate leading-tight">{displayName}</p>
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate leading-tight">
+                                    {user?.email}
+                                </p>
+                            </div>
                         </div>
 
                         <div
@@ -260,7 +283,7 @@ export const AppLayout: React.FC = () => {
                             ) : (
                                 <Cloud className="w-3.5 h-3.5" />
                             )}
-                            <span className="hidden sm:inline">
+                            <span>
                                 {isOnline
                                     ? pendingSyncCount > 0
                                         ? `Syncing (${pendingSyncCount})`
@@ -270,7 +293,7 @@ export const AppLayout: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                         {installPrompt && (
                             <button
                                 onClick={handleInstall}
@@ -281,7 +304,7 @@ export const AppLayout: React.FC = () => {
                             </button>
                         )}
 
-                        <div className="flex items-center gap-2 min-w-0 max-w-[140px] sm:max-w-[260px]">
+                        <div className="hidden lg:flex items-center gap-2 min-w-0 max-w-[260px]">
                             {avatarUrl ? (
                                 <img
                                     src={avatarUrl}
@@ -307,17 +330,17 @@ export const AppLayout: React.FC = () => {
                             onClick={toggleTheme}
                             aria-label="Toggle theme"
                             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                            className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
                         >
                             {theme === 'dark' ? (
                                 <>
                                     <Sun className="w-4 h-4" />
-                                    <span className="hidden sm:inline">Light</span>
+                                    <span>Light</span>
                                 </>
                             ) : (
                                 <>
                                     <Moon className="w-4 h-4" />
-                                    <span className="hidden sm:inline">Dark</span>
+                                    <span>Dark</span>
                                 </>
                             )}
                         </button>
