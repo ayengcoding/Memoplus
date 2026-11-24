@@ -500,46 +500,47 @@ export const NotesPage: React.FC = () => {
                     className="text-xl font-bold bg-transparent outline-none py-2.5 text-slate-900 dark:text-white"
                   />
 
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <CustomSelect
-                      size="sm"
-                      value={category}
-                      onChange={(next) => {
-                        setCategory(next);
-                        triggerAutoSave(
-                          activeNote,
-                          title,
-                          editorRef.current?.innerHTML ?? '',
-                          next,
-                          tagsInput,
-                          bgColor
-                        );
-                      }}
-                      options={allCategories.map((c) => ({ value: c, label: c }))}
-                      className="w-40"
-                    />
-                    <input
-                      type="text"
-                      value={tagsInput}
-                      onChange={(e) => {
-                        const next = e.target.value;
-                        setTagsInput(next);
-                        triggerAutoSave(
-                          activeNote,
-                          title,
-                          editorRef.current?.innerHTML ?? '',
-                          category,
-                          next,
-                          bgColor
-                        );
-                      }}
-                      placeholder="Tags (comma-separated)"
-                      className="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-xs outline-none"
-                    />
-                  </div>
+                  <div className="flex flex-col xl:flex-row xl:items-center gap-2 mb-3">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <CustomSelect
+                        size="sm"
+                        value={category}
+                        onChange={(next) => {
+                          setCategory(next);
+                          triggerAutoSave(
+                            activeNote,
+                            title,
+                            editorRef.current?.innerHTML ?? '',
+                            next,
+                            tagsInput,
+                            bgColor
+                          );
+                        }}
+                        options={allCategories.map((c) => ({ value: c, label: c }))}
+                        className="w-36 shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={tagsInput}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setTagsInput(next);
+                          triggerAutoSave(
+                            activeNote,
+                            title,
+                            editorRef.current?.innerHTML ?? '',
+                            category,
+                            next,
+                            bgColor
+                          );
+                        }}
+                        placeholder="Tags (comma-separated)"
+                        className="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-xs outline-none"
+                      />
+                    </div>
 
-                  {/* Formatting Toolbar */}
-                  <div className="flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-black/5 dark:bg-white/5 mb-3">
+                    {/* Formatting Toolbar */}
+                    <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-black/5 dark:bg-white/5 shrink-0">
                     <button
                       type="button"
                       onClick={() => execFormat('bold')}
@@ -614,6 +615,7 @@ export const NotesPage: React.FC = () => {
                     >
                       <LinkIcon className="w-4 h-4" />
                     </button>
+                    </div>
                   </div>
 
                   {/* Editable Area */}
