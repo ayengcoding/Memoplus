@@ -119,11 +119,11 @@ export const AppLayout: React.FC = () => {
                 </div>
                 {renderNavLinks()}
                 <div className="p-3 space-y-2">
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                         <button
                             onClick={toggleTheme}
                             aria-label="Toggle theme"
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors"
                             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                         >
                             {theme === 'dark' ? (
@@ -140,7 +140,7 @@ export const AppLayout: React.FC = () => {
                         </button>
                         <button
                             onClick={lockVault}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
                         >
                             <Lock className="w-3.5 h-3.5" />
                             <span>Lock</span>
@@ -148,7 +148,7 @@ export const AppLayout: React.FC = () => {
                     </div>
                     <button
                         onClick={handleSignOut}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                        className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
                     >
                         <LogOut className="w-4 h-4" />
                         Sign Out
@@ -175,11 +175,11 @@ export const AppLayout: React.FC = () => {
                         </div>
                         {renderNavLinks(() => setMobileOpen(false))}
                         <div className="p-4 space-y-2">
-                            <div className="flex items-center gap-2">
+                            <div className="grid grid-cols-2 gap-2">
                                 <button
                                     onClick={toggleTheme}
                                     aria-label="Toggle theme"
-                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors"
                                 >
                                     {theme === 'dark' ? (
                                         <>
@@ -198,7 +198,7 @@ export const AppLayout: React.FC = () => {
                                         setMobileOpen(false);
                                         lockVault();
                                     }}
-                                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
                                 >
                                     <Lock className="w-3.5 h-3.5" />
                                     <span>Lock</span>
@@ -206,7 +206,7 @@ export const AppLayout: React.FC = () => {
                             </div>
                             <button
                                 onClick={handleSignOut}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
+                                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
                             >
                                 <LogOut className="w-4 h-4" /> Sign Out
                             </button>

@@ -133,6 +133,7 @@ export const SettingsPage: React.FC = () => {
  <CustomSelect
  value={autoLockMinutes}
  onChange={(v) => setAutoLockMinutes(Number(v))}
+              buttonClassName="bg-slate-100 dark:bg-navy-850"
  options={[
  { value: 1, label: '1 minute' },
  { value: 5, label: '5 minutes' },
@@ -150,6 +151,7 @@ export const SettingsPage: React.FC = () => {
  <CustomSelect
  value={clipboardSeconds}
  onChange={(v) => setClipboardSeconds(Number(v))}
+              buttonClassName="bg-slate-100 dark:bg-navy-850"
  options={[
  { value: 15, label: '15 seconds' },
  { value: 30, label: '30 seconds' },

@@ -12,6 +12,7 @@ interface CustomSelectProps<T extends string | number = string> {
  onChange: (value: T) => void;
  options: SelectOption<T>[];
  className?: string;
+  buttonClassName?: string;
  size?: 'sm' | 'md';
  placeholder?: string;
  align?: 'left' | 'right';
@@ -22,6 +23,7 @@ export function CustomSelect<T extends string | number = string>({
  onChange,
  options,
  className,
+  buttonClassName,
  size = 'md',
  placeholder = 'Select...',
  align = 'left',
@@ -59,7 +61,8 @@ export function CustomSelect<T extends string | number = string>({
  'w-full flex items-center justify-between gap-2.5 rounded-xl bg-white dark:bg-navy-900 text-slate-800 dark:text-slate-100 font-medium transition-all outline-none',
  'focus:ring-2 focus:ring-indigo-500/40',
  open && ' ring-2 ring-indigo-500/30',
- size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2.5 text-sm'
+ size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2.5 text-sm',
+          buttonClassName
  )}
  >
  <span className="text-left leading-snug">{selected ? selected.label : placeholder}</span>
