@@ -1,7 +1,44 @@
 import React, { useState } from 'react';
-import { Check, FolderKanban, Plus, Trash2, X } from 'lucide-react';
+import {
+  Briefcase,
+  Check,
+  Code2,
+  Film,
+  FolderKanban,
+  Gamepad2,
+  GraduationCap,
+  HeartPulse,
+  Landmark,
+  Layers,
+  Mail,
+  Music,
+  Plane,
+  Plus,
+  Share2,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
 import { DEFAULT_CATEGORIES } from '@/types';
+
+const getCategoryIcon = (catName: string) => {
+  const key = catName.trim().toLowerCase();
+  if (key.includes('social')) return Share2;
+  if (key.includes('email') || key.includes('mail')) return Mail;
+  if (key.includes('bank') || key.includes('finance') || key.includes('crypto')) return Landmark;
+  if (key.includes('work') || key.includes('job') || key.includes('office')) return Briefcase;
+  if (key.includes('edu') || key.includes('school') || key.includes('study')) return GraduationCap;
+  if (key.includes('entertain') || key.includes('movie') || key.includes('video')) return Film;
+  if (key.includes('shop') || key.includes('store') || key.includes('buy')) return ShoppingBag;
+  if (key.includes('gam')) return Gamepad2;
+  if (key.includes('dev') || key.includes('code') || key.includes('tech')) return Code2;
+  if (key.includes('travel') || key.includes('flight') || key.includes('trip')) return Plane;
+  if (key.includes('health') || key.includes('med')) return HeartPulse;
+  if (key.includes('music') || key.includes('audio')) return Music;
+  if (key === 'other') return Layers;
+  return FolderKanban;
+};
 
 const CATEGORY_COLORS = [
   '#6366f1',
@@ -63,52 +100,58 @@ export const CategoriesPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {DEFAULT_CATEGORIES.map((cat) => (
-          <div
-            key={cat}
-            className="p-4 rounded-2xl bg-white dark:bg-navy-900 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
-                <FolderKanban className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">{cat}</p>
-                <p className="text-[11px] text-slate-500">{countItems(cat)} item(s)</p>
-              </div>
-            </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-navy-800 text-slate-500">
-              Default
-            </span>
-          </div>
-        ))}
-
-        {categories.map((cat) => (
-          <div
-            key={cat.id}
-            className="p-4 rounded-2xl bg-white dark:bg-navy-900 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
-                style={{ backgroundColor: cat.color }}
-              >
-                <FolderKanban className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">{cat.name}</p>
-                <p className="text-[11px] text-slate-500">{countItems(cat.name)} item(s)</p>
-              </div>
-            </div>
-            <button
-              onClick={() => deleteCustomCategory(cat.id)}
-              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"
-              title="Delete category"
+        {DEFAULT_CATEGORIES.map((cat) => {
+          const Icon = getCategoryIcon(cat);
+          return (
+            <div
+              key={cat}
+              className="p-4 rounded-2xl bg-white dark:bg-navy-900 flex items-center justify-between"
             >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">{cat}</p>
+                  <p className="text-[11px] text-slate-500">{countItems(cat)} item(s)</p>
+                </div>
+              </div>
+              <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-navy-800 text-slate-500">
+                Default
+              </span>
+            </div>
+          );
+        })}
+
+        {categories.map((cat) => {
+          const Icon = getCategoryIcon(cat.name);
+          return (
+            <div
+              key={cat.id}
+              className="p-4 rounded-2xl bg-white dark:bg-navy-900 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
+                  style={{ backgroundColor: cat.color }}
+                >
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">{cat.name}</p>
+                  <p className="text-[11px] text-slate-500">{countItems(cat.name)} item(s)</p>
+                </div>
+              </div>
+              <button
+                onClick={() => deleteCustomCategory(cat.id)}
+                className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"
+                title="Delete category"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       {showAddModal && (
@@ -144,7 +187,10 @@ export const CategoriesPage: React.FC = () => {
                   className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 transition-colors"
                   style={{ backgroundColor: color }}
                 >
-                  <FolderKanban className="w-4 h-4" />
+                  {(() => {
+                    const PreviewIcon = getCategoryIcon(name);
+                    return <PreviewIcon className="w-4 h-4" />;
+                  })()}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">
