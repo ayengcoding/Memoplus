@@ -335,46 +335,40 @@ export const NotesPage: React.FC = () => {
         {/* Note Viewer / Editor */}
         <div
           className={cn(
-            'lg:col-span-8 rounded-2xl p-5 flex-col min-h-0 transition-colors duration-200',
-            mobileShowDetail ? 'flex animate-slide-up' : 'hidden lg:flex',
+            'lg:col-span-8 flex-col min-h-0 transition-colors duration-200',
+            mobileShowDetail
+              ? 'flex animate-slide-up -mx-4 -mt-4 -mb-4 min-h-[calc(100vh-8rem)] rounded-none p-4 sm:p-5 lg:m-0 lg:min-h-0 lg:rounded-2xl'
+              : 'hidden lg:flex rounded-2xl p-5',
             activeNote ? activeTheme.surface : 'bg-white dark:bg-navy-900'
           )}
         >
           {activeNote ? (
             <>
               {/* Top Actions Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileShowDetail(false)}
-                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200/70 dark:bg-navy-800 text-slate-700 dark:text-slate-200 text-xs font-semibold"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" /> Back
-                  </button>
-                  <span
-                    className={cn(
-                      'px-2.5 py-1 rounded-lg text-[11px] font-semibold',
-                      isEditing
-                        ? 'bg-indigo-600/15 text-indigo-600 dark:text-indigo-400'
-                        : 'bg-slate-200/70 dark:bg-navy-800 text-slate-600 dark:text-slate-300'
+              <div className="space-y-2 pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMobileShowDetail(false)}
+                      className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200/70 dark:bg-navy-800 text-slate-700 dark:text-slate-200 text-xs font-semibold"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" /> Back
+                    </button>
+                    {isEditing && (
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {saveState === 'saving' ? 'Encrypting...' : 'Auto-saved'}
+                      </span>
                     )}
-                  >
-                    {isEditing
-                      ? saveState === 'saving'
-                        ? 'Encrypting...'
-                        : 'Editing • Auto-saved'
-                      : 'View Mode'}
-                  </span>
-                </div>
+                  </div>
 
-                <div className="flex items-center gap-1.5 relative">
-                  {/* View / Edit Mode Toggle */}
+                  {/* View Mode / Edit Mode Toggle (far right, inline with Back) */}
                   <button
                     type="button"
                     onClick={() => setIsEditing((e) => !e)}
+                    title={isEditing ? 'Switch to View Mode' : 'Switch to Edit Mode'}
                     className={cn(
-                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors',
+                      'ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors',
                       isEditing
                         ? 'bg-indigo-600 text-white hover:bg-indigo-500'
                         : 'bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20'
@@ -382,14 +376,17 @@ export const NotesPage: React.FC = () => {
                   >
                     {isEditing ? (
                       <>
-                        <Eye className="w-3.5 h-3.5" /> Done
+                        <Edit3 className="w-3.5 h-3.5" /> Edit Mode
                       </>
                     ) : (
                       <>
-                        <Edit3 className="w-3.5 h-3.5" /> Edit
+                        <Eye className="w-3.5 h-3.5" /> View Mode
                       </>
                     )}
                   </button>
+                </div>
+
+                <div className="flex items-center justify-end gap-1.5 relative">
 
                   {/* Background Color Picker */}
                   <div className="relative">
