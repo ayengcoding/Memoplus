@@ -3,7 +3,7 @@ import {
  Download,
  Edit3,
  ExternalLink,
- Eye,
+ ArrowLeft, Eye,
  File,
  FileImage,
  FileKey2,
@@ -346,20 +346,25 @@ export const DocumentsPage: React.FC = () => {
  {/* Upload Title & Category Modal */}
  {pendingFile && (
  <div
- className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
  onClick={() => !uploading && setPendingFile(null)}
  >
  <form
  onSubmit={handleConfirmUpload}
  onClick={(e) => e.stopPropagation()}
- className="w-full max-w-md bg-white dark:bg-navy-900 rounded-2xl p-6 space-y-4 animate-slide-up"
+ className="w-full max-w-md bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl p-6 space-y-4 animate-slide-up h-full max-h-screen sm:h-auto overflow-y-auto"
  >
  <div className="flex items-center justify-between">
- <h2 className="text-base font-bold">Upload Secure Document</h2>
+ <div className="flex items-center gap-2.5">
+                <button type="button" onClick={() => setPendingFile(null)} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                </button>
+                <h2 className="text-base font-bold">Upload Secure Document</h2>
+              </div>
  <button
  type="button"
  onClick={() => setPendingFile(null)}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+ className="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
  >
  <X className="w-4 h-4" />
  </button>
@@ -418,20 +423,25 @@ export const DocumentsPage: React.FC = () => {
  {/* Edit Document Title & Category Modal */}
  {editingDoc && (
  <div
- className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
  onClick={() => setEditingDoc(null)}
  >
  <form
  onSubmit={handleSaveEdit}
  onClick={(e) => e.stopPropagation()}
- className="w-full max-w-md bg-white dark:bg-navy-900 rounded-2xl p-6 space-y-4 animate-slide-up"
+ className="w-full max-w-md bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl p-6 space-y-4 animate-slide-up h-full max-h-screen sm:h-auto overflow-y-auto"
  >
  <div className="flex items-center justify-between">
- <h2 className="text-base font-bold">Edit Document Details</h2>
+ <div className="flex items-center gap-2.5">
+                <button type="button" onClick={() => setEditingDoc(null)} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                </button>
+                <h2 className="text-base font-bold">Edit Document Details</h2>
+              </div>
  <button
  type="button"
  onClick={() => setEditingDoc(null)}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+ className="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
  >
  <X className="w-4 h-4" />
  </button>
@@ -512,15 +522,19 @@ export const DocumentsPage: React.FC = () => {
  {/* In-App Decrypted Document Viewer */}
  {viewingDoc && (
  <div
- className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
  onClick={closeViewer}
  >
  <div
- className="w-full h-full bg-white dark:bg-navy-900 rounded-2xl overflow-hidden flex flex-col animate-slide-up"
+ className="w-full h-full bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden flex flex-col animate-slide-up"
  onClick={(e) => e.stopPropagation()}
  >
  <div className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
- <div className="min-w-0">
+ <div className="flex items-center gap-2.5 min-w-0">
+                <button type="button" onClick={closeViewer} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                </button>
+                <div className="min-w-0">
  <h2 className="text-base font-bold truncate">
  {viewingDoc.title || viewingDoc.name}
  </h2>
@@ -528,7 +542,8 @@ export const DocumentsPage: React.FC = () => {
  {formatSize(viewingDoc.size)} • {viewingDoc.category} • Decrypted in memory
  </p>
  </div>
- <div className="flex items-center gap-2 shrink-0">
+ </div>
+              <div className="flex items-center gap-2 shrink-0">
  {viewingDoc.docType === 'pdf' && previewUrl && (
  <button
  onClick={() => window.open(previewUrl, '_blank', 'noopener')}
@@ -546,7 +561,7 @@ export const DocumentsPage: React.FC = () => {
  </button>
  <button
  onClick={closeViewer}
- className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"
+ className="hidden sm:inline-flex p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"
  >
  <X className="w-4 h-4" />
  </button>

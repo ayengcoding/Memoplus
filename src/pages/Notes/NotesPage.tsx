@@ -337,7 +337,7 @@ export const NotesPage: React.FC = () => {
           className={cn(
             'lg:col-span-8 flex-col min-h-0 transition-colors duration-200',
             mobileShowDetail
-              ? 'flex animate-slide-up -mx-4 -mt-4 -mb-4 min-h-[calc(100vh-8rem)] rounded-none p-4 sm:p-5 lg:m-0 lg:min-h-0 lg:rounded-2xl'
+              ? 'fixed inset-0 !mt-0 z-40 flex animate-slide-up rounded-none p-4 sm:p-5 overflow-y-auto lg:static lg:z-auto lg:rounded-2xl'
               : 'hidden lg:flex rounded-2xl p-5',
             activeNote ? activeTheme.surface : 'bg-white dark:bg-navy-900'
           )}

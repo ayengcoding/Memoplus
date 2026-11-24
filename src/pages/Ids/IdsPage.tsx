@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Copy,
+  ArrowLeft, Copy,
   CreditCard,
   Download,
   Edit3,
@@ -287,17 +287,22 @@ export const IdsPage: React.FC = () => {
       {/* Detailed eGov-style Card Viewer */}
       {viewingCard && (
         <div
-          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
           onClick={() => setViewingCard(null)}
         >
           <div
-            className="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden max-h-[90vh] flex flex-col animate-slide-up"
+            className="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden h-full max-h-screen sm:h-auto sm:max-h-[90vh] flex flex-col animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
+              <div className="flex items-center gap-2.5">
+                <button type="button" onClick={() => setViewingCard(null)} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                </button>
+                <div>
                 <h2 className="text-lg font-bold">{getIdTypeLabel(viewingCard.idType)}</h2>
                 <p className="text-xs text-slate-500">{viewingCard.issuingAgency || 'Digital ID'}</p>
+              </div>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -314,7 +319,7 @@ export const IdsPage: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setViewingCard(null)}
-                  className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"
+                  className="hidden sm:inline-flex p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"
                 >
                   <X className="w-4 h-4" />
                 </button>

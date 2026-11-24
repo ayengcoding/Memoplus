@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Wand2, X } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Wand2, X } from 'lucide-react';
 import { DEFAULT_CATEGORIES, type CredentialData, type VaultCredential } from '@/types';
 import { useVault } from '@/contexts/VaultContext';
 import { generateSecurePassword } from '@/utils/passwordGenerator';
@@ -79,15 +79,20 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  };
 
  return (
- <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
- <div className="w-full max-w-2xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
+ <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+ <div className="w-full max-w-2xl bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden animate-slide-up h-full max-h-screen sm:h-auto sm:max-h-[90vh] flex flex-col">
  <div className="px-6 py-4 flex items-center justify-between">
- <h2 className="text-base font-bold">
+ <div className="flex items-center gap-2.5">
+            <button type="button" onClick={onClose} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
+              <ArrowLeft className="w-3.5 h-3.5" /> Back
+            </button>
+            <h2 className="text-base font-bold">
  {initial ? 'Edit Credential' : 'Add New Credential'}
  </h2>
- <button
+ </div>
+          <button
  onClick={onClose}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+ className="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
  >
  <X className="w-4 h-4" />
  </button>

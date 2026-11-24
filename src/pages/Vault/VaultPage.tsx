@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
- Copy,
+ ArrowLeft, Copy,
  Edit3,
  ExternalLink,
  Eye,
@@ -278,15 +278,20 @@ export const VaultPage: React.FC = () => {
 
  {detailCred && (
  <div
- className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
  onClick={() => setDetailCred(null)}
  >
  <div
- className="w-full max-w-md bg-white dark:bg-navy-900 rounded-2xl p-6 space-y-4 "
+ className="w-full max-w-md bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl p-6 space-y-4 h-full max-h-screen sm:h-auto overflow-y-auto"
  onClick={(e) => e.stopPropagation()}
  >
  <div className="flex items-center justify-between">
- <h2 className="text-lg font-bold">{detailCred.title}</h2>
+ <div className="flex items-center gap-2.5">
+                <button type="button" onClick={() => setDetailCred(null)} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                </button>
+                <h2 className="text-lg font-bold">{detailCred.title}</h2>
+              </div>
  <span className="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-500">
  {detailCred.category}
  </span>
