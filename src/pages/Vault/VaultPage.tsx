@@ -162,7 +162,7 @@ export const VaultPage: React.FC = () => {
               <div
                 key={cred.id}
                 style={isCustomGradient ? { background: cred.accentColor } : undefined}
-                className={`relative overflow-hidden p-5 rounded-2xl transition-all space-y-4 ${
+                className={`relative overflow-hidden px-5 pt-3.5 pb-4 rounded-2xl transition-all space-y-3 ${
                   hasGradient
                     ? isCustomGradient
                       ? 'text-white'
