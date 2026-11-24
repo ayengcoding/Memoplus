@@ -13,6 +13,19 @@ function cleanLine(s: string): string {
   return s.replace(/[|_~`]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const NON_NAME_KEYWORDS =
+  /\b(REPUBLIC|PHILIPPINES|SOCIAL|SECURITY|SYSTEM|PHILHEALTH|PHILSYS|UNIFIED|MULTI|PURPOSE|COMMISSION|REGULATION|TRANSPORTATION|AUTHORITY|INTERNAL|REVENUE|PASSPORT|CARD|VISA|MASTERCARD|UNIONBANK|BANCNET|BDO|BPI|METROBANK|DATE|BIRTH|SEX|MALE|FEMALE|ADDRESS|SIGNATURE|MEMBER|EMPLOYED|MEMBERSHIP|TYPE|VALID|THRU|EXPIRY|NUMBER|CRN|TIN|SSS|UMID|PRC|LTO|PSA|HDMF|SPECIMEN|SAMPLE|DUMMY|BANK|AUTHORIZED)\b/i;
+
+function looksLikePersonName(candidate: string): boolean {
+  const cleaned = cleanLine(candidate.replace(/^[^A-Za-z]+|[^A-Za-z.]+$/g, ''));
+  if (!cleaned || cleaned.length < 4 || cleaned.length > 48) return false;
+  if (/\d/.test(cleaned)) return false;
+  if (NON_NAME_KEYWORDS.test(cleaned)) return false;
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 5) return false;
+  return words.every((w) => /^[A-Za-z][A-Za-z.'-]*$/.test(w));
+}
+
 export function parseIdText(rawText: string): ExtractedIdFields {
   const upper = rawText.toUpperCase();
   const lines = rawText
@@ -41,7 +54,11 @@ export function parseIdText(rawText: string): ExtractedIdFields {
   } else if (upper.includes('PHILSYS') || upper.includes('PHILIPPINE IDENTIFICATION')) {
     result.idType = 'National ID (PhilSys)';
     result.issuingAgency = 'PSA';
-  } else if (upper.includes('LAND TRANSPORTATION') || /\bLTO\b/.test(upper) || upper.includes('DRIVER')) {
+  } else if (
+    upper.includes('LAND TRANSPORTATION') ||
+    /\bLTO\b/.test(upper) ||
+    upper.includes('DRIVER')
+  ) {
     result.idType = "Driver's License (LTO)";
     result.issuingAgency = 'LTO';
   } else if (upper.includes('PASSPORT')) {
@@ -83,12 +100,17 @@ export function parseIdText(rawText: string): ExtractedIdFields {
     for (let i = 0; i < lines.length; i++) {
       const m = lines[i].match(labelRegex);
       if (m) {
-        const inline = cleanLine(lines[i].slice((m.index ?? 0) + m[0].length).replace(/^[:\s-]+/, ''));
-        if (inline && inline.length >= 2 && !/^(NAME|NUMBER|DATE)$/i.test(inline)) {
+        const inline = cleanLine(
+          lines[i].slice((m.index ?? 0) + m[0].length).replace(/^[:\s-]+/, '')
+        );
+        if (inline && inline.length >= 2 && !NON_NAME_KEYWORDS.test(inline)) {
           return inline;
         }
-        if (lines[i + 1] && lines[i + 1].length >= 2) {
-          return lines[i + 1];
+        for (let offset = 1; offset <= 2 && i + offset < lines.length; offset++) {
+          const candidate = lines[i + offset];
+          if (candidate.length >= 2 && !NON_NAME_KEYWORDS.test(candidate) && !/^\d[\d-\s]+$/.test(candidate)) {
+            return candidate;
+          }
         }
       }
     }
@@ -102,17 +124,27 @@ export function parseIdText(rawText: string): ExtractedIdFields {
   if (given || surname) {
     result.fullName = [given, middle, surname].filter(Boolean).join(' ');
   } else {
-    const full = extractAfterLabel(/\b(?:FULL\s*NAME|CARDHOLDER|NAME)\b/i);
-    if (full) result.fullName = full;
+    const labeledName = extractAfterLabel(/\b(?:FULL\s*NAME|CARDHOLDER|NAME)\b/i);
+    if (labeledName && !/\d/.test(labeledName)) {
+      result.fullName = labeledName;
+    } else {
+      // Fallback: find a clean person-name line anywhere on the card (e.g. JUAN DELA CRUZ)
+      const fallback = lines.find((l) => looksLikePersonName(l));
+      if (fallback) {
+        result.fullName = cleanLine(fallback.replace(/^[^A-Za-z]+|[^A-Za-z.]+$/g, ''));
+      }
+    }
   }
 
   // 4. Extract Expiry / Issue Dates & CVV
-  const validThru = rawText.match(/(?:VALID\s*THRU|EXPIRY|EXPIRES?)[:\s]*(\d{2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+  const validThru = rawText.match(
+    /(?:VALID\s*THRU|EXPIRY|EXPIRES?)[:\s]*(\d{2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i
+  );
   if (validThru) {
     result.expiryDate = validThru[1];
   }
 
-  const cvvMatch = rawText.match(/\b(?:CVV|CVC)[:\s]*(\d{3,4})\b/i);
+  const cvvMatch = rawText.match(/\b(?:CVV|CVC|CVV2)[:\s]*(\d{3,4})\b/i);
   if (cvvMatch) {
     result.cvv = cvvMatch[1];
   }
@@ -132,4 +164,3 @@ export async function runLocalIdOcr(imageDataUrl: string): Promise<ExtractedIdFi
     await worker.terminate();
   }
 }
-
