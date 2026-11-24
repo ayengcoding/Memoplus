@@ -228,9 +228,13 @@ export const AppLayout: React.FC = () => {
                             <Menu className="w-5 h-5" />
                         </button>
 
+                        <div className="lg:hidden">
+                            <BrandLogo size="sm" />
+                        </div>
+
                         <div
                             className={cn(
-                                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
+                                'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
                                 !isOnline
                                     ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                                     : pendingSyncCount > 0
