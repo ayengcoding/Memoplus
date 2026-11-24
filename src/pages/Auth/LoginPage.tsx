@@ -142,7 +142,7 @@ export const LoginPage: React.FC = () => {
  type="button"
  onClick={handleGoogle}
  disabled={loading || !isConfigured}
- className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl hover:bg-slate-50 dark:hover:bg-navy-800 text-sm font-medium transition-colors disabled:opacity-50"
+ className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-slate-100/75 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-sm font-medium transition-colors disabled:opacity-50"
  >
  <svg className="w-4 h-4" viewBox="0 0 24 24">
  <path
