@@ -244,7 +244,7 @@ export const NotesPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold">Private Notepad</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            End-to-end encrypted rich-text notes with view/edit mode &amp; color themes
+            A quiet, personal space for your thoughts, notes, and lists.
           </p>
         </div>
         <div className="flex items-center gap-2">
