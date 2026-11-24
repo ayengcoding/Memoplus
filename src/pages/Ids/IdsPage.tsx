@@ -86,44 +86,46 @@ export const IdsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold">Digital ID &amp; Card Wallet</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Store encrypted IDs and cards.
-        </p>
-      </div>
-
-      {/* Search, Filter & Add */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by ID type, name, or number..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+      {/* Header + Search, Filter & Add Inlined */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="shrink-0">
+          <h1 className="text-2xl font-bold">Digital ID &amp; Card Wallet</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Store encrypted IDs and cards.
+          </p>
         </div>
-        <CustomSelect
-          value={filterType}
-          onChange={setFilterType}
-          options={['All', ...ID_TYPES].map((t) => ({
-            value: t,
-            label: t === 'All' ? 'All' : getIdTypeLabel(t),
-          }))}
-          className="w-full sm:w-56"
-          align="right"
-        />
-        <button
-          onClick={() => {
-            setEditingCard(null);
-            setIsModalOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shrink-0"
-        >
-          <Plus className="w-4 h-4" /> Add Digital ID
-        </button>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 lg:max-w-2xl lg:justify-end">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by ID type, name, or number..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <CustomSelect
+            value={filterType}
+            onChange={setFilterType}
+            options={['All', ...ID_TYPES].map((t) => ({
+              value: t,
+              label: t === 'All' ? 'All' : getIdTypeLabel(t),
+            }))}
+            className="w-full sm:w-48"
+            align="right"
+          />
+          <button
+            onClick={() => {
+              setEditingCard(null);
+              setIsModalOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shrink-0"
+          >
+            <Plus className="w-4 h-4" /> Add Digital ID
+          </button>
+        </div>
       </div>
 
       {/* ID Cards Grid */}
