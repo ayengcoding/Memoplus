@@ -345,7 +345,7 @@ export const AppLayout: React.FC = () => {
             </div>
 
             {/* Mobile Bottom Nav */}
-            <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md flex items-center justify-around px-2 z-20">
+            <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md flex items-center justify-around px-2 z-20 overflow-x-hidden max-w-full">
                 {[
                     { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
                     { to: '/vault', label: 'Vault', icon: KeyRound },
