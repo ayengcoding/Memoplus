@@ -62,7 +62,7 @@ export function CustomSelect<T extends string | number = string>({
  size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2.5 text-sm'
  )}
  >
- <span className="truncate">{selected ? selected.label : placeholder}</span>
+ <span className="text-left leading-snug">{selected ? selected.label : placeholder}</span>
  <ChevronDown
  className={cn(
  'w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200',

@@ -54,6 +54,7 @@ export const IdsPage: React.FC = () => {
         (c) =>
           !q ||
           c.idType.toLowerCase().includes(q) ||
+          getIdTypeLabel(c.idType).toLowerCase().includes(q) ||
           c.fullName.toLowerCase().includes(q) ||
           c.idNumber.toLowerCase().includes(q) ||
           (c.issuingAgency ?? '').toLowerCase().includes(q)
@@ -159,7 +160,7 @@ export const IdsPage: React.FC = () => {
                       <ShieldCheck className="w-3 h-3" />
                       {card.issuingAgency || 'Verified ID'}
                     </span>
-                    <h3 className="text-base font-bold mt-1.5 truncate">{card.idType}</h3>
+                    <h3 className="text-base font-bold mt-1.5 leading-snug">{getIdTypeLabel(card.idType)}</h3>
                   </div>
 
                   <div
@@ -263,7 +264,7 @@ export const IdsPage: React.FC = () => {
           >
             <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold">{viewingCard.idType}</h2>
+                <h2 className="text-lg font-bold">{getIdTypeLabel(viewingCard.idType)}</h2>
                 <p className="text-xs text-slate-500">{viewingCard.issuingAgency || 'Digital ID'}</p>
               </div>
               <div className="flex items-center gap-2">

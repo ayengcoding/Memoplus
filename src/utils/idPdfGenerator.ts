@@ -1,4 +1,4 @@
-import type { VaultIdCard } from '@/types';
+import { getIdTypeLabel, type VaultIdCard } from '@/types';
 
 export type IdLayoutMode = 'vertical' | 'horizontal';
 export type IdPrintSize = 'actual' | 'enlarged' | 'full';
@@ -52,7 +52,7 @@ export async function downloadIdAsPdf(
   if (images.length === 0) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
-    doc.text(`${card.idType} — ${card.idNumber}`, margin, 25);
+    doc.text(`${getIdTypeLabel(card.idType)} — ${card.idNumber}`, margin, 25);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(11);
     doc.text(card.fullName, margin, 34);
@@ -120,7 +120,7 @@ export function printIdCard(
   win.document.write(`<!doctype html>
 <html>
 <head>
-  <title>${card.idType}</title>
+  <title>${getIdTypeLabel(card.idType)}</title>
   <style>
     @page { size: A4 ${orientation}; margin: 12mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
