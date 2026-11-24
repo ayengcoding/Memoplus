@@ -41,33 +41,51 @@ function parseCustomGradient(val?: string): string[] {
 }
 
 async function compressImageToBase64(file: File): Promise<string> {
- return new Promise((resolve, reject) => {
- const reader = new FileReader();
- reader.onload = () => {
- const img = new Image();
- img.onload = () => {
- const keepAlpha =
- file.type === 'image/png' ||
- file.type === 'image/webp' ||
- file.type === 'image/svg+xml' ||
- /\.png$/i.test(file.name);
- const maxWidth = keepAlpha ? 760 : 900;
- const scale = Math.min(1, maxWidth / img.width);
- const canvas = document.createElement('canvas');
- canvas.width = Math.round(img.width * scale);
- canvas.height = Math.round(img.height * scale);
- const ctx = canvas.getContext('2d');
- if (!ctx) return reject(new Error('Canvas unsupported'));
- ctx.clearRect(0, 0, canvas.width, canvas.height);
- ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
- resolve(keepAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.72));
- };
- img.onerror = () => reject(new Error('Invalid image'));
- img.src = reader.result as string;
- };
- reader.onerror = () => reject(new Error('Failed to read file'));
- reader.readAsDataURL(file);
- });
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const keepAlpha =
+          file.type === 'image/png' ||
+          file.type === 'image/webp' ||
+          file.type === 'image/svg+xml' ||
+          /\.png$/i.test(file.name);
+        const encode = (maxWidth: number, quality: number): string => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas unsupported');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          if (keepAlpha) {
+            const webp = canvas.toDataURL('image/webp', quality);
+            if (webp.startsWith('data:image/webp')) return webp;
+            return canvas.toDataURL('image/png');
+          }
+          return canvas.toDataURL('image/jpeg', quality);
+        };
+        try {
+          let dataUrl = encode(keepAlpha ? 760 : 900, 0.76);
+          if (dataUrl.length > 350_000) {
+            dataUrl = encode(640, 0.62);
+          }
+          if (dataUrl.length > 350_000) {
+            dataUrl = encode(480, 0.5);
+          }
+          resolve(dataUrl);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
 }
 
 function randomRichHex(): string {

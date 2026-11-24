@@ -14,21 +14,31 @@ import {
 import type { EncryptedIdRecord, IdCardData, VaultIdCard } from '@/types';
 
 export async function loadEncryptedIds(uid: string): Promise<EncryptedIdRecord[]> {
- if (navigator.onLine) {
- try {
- const remote = await Promise.race([
- fetchCollectionRecords<EncryptedIdRecord>(uid, 'ids'),
- new Promise<never>((_, reject) =>
- setTimeout(() => reject(new Error('IDs fetch timeout')), 5000)
- ),
- ]);
- await cacheEncryptedRecords('ids', uid, remote);
- return remote;
- } catch {
- // Fallback to IndexedDB
- }
- }
- return getCachedEncryptedRecords<EncryptedIdRecord>('ids', uid);
+  const local = await getCachedEncryptedRecords<EncryptedIdRecord>('ids', uid);
+  if (navigator.onLine) {
+    try {
+      const remote = await Promise.race([
+        fetchCollectionRecords<EncryptedIdRecord>(uid, 'ids'),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('IDs fetch timeout')), 5000)
+        ),
+      ]);
+      const mergedMap = new Map<string, EncryptedIdRecord>();
+      for (const rec of remote) mergedMap.set(rec.id, rec);
+      for (const rec of local) {
+        const existing = mergedMap.get(rec.id);
+        if (!existing || rec.updatedAt > existing.updatedAt) {
+          mergedMap.set(rec.id, rec);
+        }
+      }
+      const merged = Array.from(mergedMap.values());
+      await cacheEncryptedRecords('ids', uid, merged);
+      return merged;
+    } catch {
+      // Fallback to IndexedDB
+    }
+  }
+  return local;
 }
 
 export async function decryptIdRecords(
