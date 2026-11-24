@@ -357,7 +357,7 @@ export const AppLayout: React.FC = () => {
                             </button>
                         )}
 
-                        <div className="hidden lg:flex items-center gap-2 min-w-0 max-w-[260px]">
+                        <div className="hidden lg:flex lg:order-2 items-center gap-2 min-w-0 max-w-[260px]">
                             {avatarUrl ? (
                                 <img
                                     src={avatarUrl}
@@ -383,7 +383,7 @@ export const AppLayout: React.FC = () => {
                             onClick={toggleTheme}
                             aria-label="Toggle theme"
                             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
+                            className="lg:order-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
                         >
                             {theme === 'dark' ? (
                                 <>
