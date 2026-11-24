@@ -5,6 +5,7 @@ import { useVault } from '@/contexts/VaultContext';
 import { generateSecurePassword } from '@/utils/passwordGenerator';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { CardThemePicker } from '@/components/common/CardThemePicker';
 
 interface CredentialModalProps {
  initial?: VaultCredential | null;
@@ -34,6 +35,7 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  initial?.expiresAt ? new Date(initial.expiresAt).toISOString().split('T')[0] : ''
  );
  const [showPassword, setShowPassword] = useState(false);
+  const [accentColor, setAccentColor] = useState(initial?.accentColor ?? '');
  const [saving, setSaving] = useState(false);
 
  const strength = evaluatePasswordStrength(password);
@@ -69,6 +71,7 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  notes,
  tags,
  expiresAt: expiresAt ? new Date(expiresAt).getTime() : null,
+          accentColor: accentColor || undefined,
  },
  initial?.id
  );
@@ -218,6 +221,8 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  />
  </div>
  </div>
+
+          <CardThemePicker value={accentColor} onChange={setAccentColor} allowDefault />
 
  <div>
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">

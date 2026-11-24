@@ -120,9 +120,9 @@ export const VaultPage: React.FC = () => {
               onChange={(v) => setSortBy(v as 'updated' | 'title')}
               options={[
                 { value: 'updated', label: 'Recently' },
-                { value: 'title', label: 'Title' },
+                { value: 'title', label: 'Alphabetical' },
               ]}
-              className="w-full sm:w-32"
+              className="w-full sm:w-36"
               align="right"
             />
             <button
@@ -152,120 +152,187 @@ export const VaultPage: React.FC = () => {
  </div>
  ) : (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
- {filtered.map((cred) => {
- const isRevealed = revealedIds.has(cred.id);
- const isExpired = Boolean(cred.expiresAt && cred.expiresAt < Date.now());
- return (
- <div
- key={cred.id}
- className="p-5 rounded-2xl bg-white dark:bg-navy-900 transition-all space-y-4"
- >
- <div className="flex items-start justify-between gap-3">
- <div
- className="min-w-0 cursor-pointer"
- onClick={() => setDetailCred(cred)}
- >
- <div className="flex items-center gap-2">
- <h3 className="text-base font-bold truncate">{cred.title}</h3>
- {isExpired && (
- <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 font-semibold">
- Expired
- </span>
- )}
- </div>
- <p className="text-xs text-slate-500 truncate">{cred.username}</p>
- </div>
+          {filtered.map((cred) => {
+            const isRevealed = revealedIds.has(cred.id);
+            const isExpired = Boolean(cred.expiresAt && cred.expiresAt < Date.now());
+            const hasGradient = Boolean(cred.accentColor);
+            const isCustomGradient = Boolean(cred.accentColor?.startsWith('linear-gradient('));
+            return (
+              <div
+                key={cred.id}
+                style={isCustomGradient ? { background: cred.accentColor } : undefined}
+                className={`p-5 rounded-2xl transition-all space-y-4 ${
+                  hasGradient
+                    ? isCustomGradient
+                      ? 'text-white'
+                      : `bg-gradient-to-br ${cred.accentColor} text-white`
+                    : 'bg-white dark:bg-navy-900'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div
+                    className="min-w-0 cursor-pointer"
+                    onClick={() => setDetailCred(cred)}
+                  >
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-bold truncate">{cred.title}</h3>
+                      {isExpired && (
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                            hasGradient
+                              ? 'bg-white/20 text-white'
+                              : 'bg-rose-500/10 text-rose-500'
+                          }`}
+                        >
+                          Expired
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className={`text-xs truncate ${
+                        hasGradient ? 'text-white/80' : 'text-slate-500'
+                      }`}
+                    >
+                      {cred.username}
+                    </p>
+                  </div>
 
- <div className="flex items-center gap-1">
- <button
- onClick={() => toggleCredentialFavorite(cred.id)}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
- title="Toggle Favorite"
- >
- <Star
- className={`w-4 h-4 ${
- cred.favorite ? 'fill-amber-400 text-amber-400' : 'text-slate-400'
- }`}
- />
- </button>
- <button
- onClick={() => {
- setEditingCred(cred);
- setIsAddOpen(true);
- }}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
- title="Edit"
- >
- <Edit3 className="w-4 h-4" />
- </button>
- <button
- onClick={() => trashCredential(cred.id)}
- className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"
- title="Move to Trash"
- >
- <Trash2 className="w-4 h-4" />
- </button>
- </div>
- </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => toggleCredentialFavorite(cred.id)}
+                      className={`p-1.5 rounded-lg ${
+                        hasGradient
+                          ? 'hover:bg-white/15'
+                          : 'hover:bg-slate-100 dark:hover:bg-navy-800'
+                      }`}
+                      title="Toggle Favorite"
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          cred.favorite
+                            ? 'fill-amber-400 text-amber-400'
+                            : hasGradient
+                              ? 'text-white/75'
+                              : 'text-slate-400'
+                        }`}
+                      />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingCred(cred);
+                        setIsAddOpen(true);
+                      }}
+                      className={`p-1.5 rounded-lg ${
+                        hasGradient
+                          ? 'text-white/80 hover:text-white hover:bg-white/15'
+                          : 'hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                      }`}
+                      title="Edit"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => trashCredential(cred.id)}
+                      className={`p-1.5 rounded-lg ${
+                        hasGradient
+                          ? 'text-white/80 hover:text-white hover:bg-white/15'
+                          : 'hover:bg-rose-500/10 text-slate-400 hover:text-rose-500'
+                      }`}
+                      title="Move to Trash"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
 
- {/* Password field */}
- <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 ">
- <span className="flex-1 font-mono text-xs truncate">
- {isRevealed ? cred.password : '••••••••••••••••'}
- </span>
- <button
- onClick={() => toggleReveal(cred.id)}
- className="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-navy-800 text-slate-500"
- title={isRevealed ? 'Hide' : 'Reveal'}
- >
- {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
- </button>
- {cred.username && (
- <button
- onClick={() => copyToClipboard(cred.username, 'Username copied')}
- className="px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-navy-800 hover:bg-slate-300/70 text-[11px] font-medium"
- >
- User
- </button>
- )}
- <button
- onClick={() => copyToClipboard(cred.password, 'Password copied')}
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-[11px] font-semibold"
- >
- <Copy className="w-3 h-3" /> Pass
- </button>
- </div>
+                {/* Password field */}
+                <div
+                  className={`flex items-center gap-2 p-2.5 rounded-xl ${
+                    hasGradient ? 'bg-black/20' : 'bg-slate-100 dark:bg-navy-850'
+                  }`}
+                >
+                  <span className="flex-1 font-mono text-xs truncate">
+                    {isRevealed ? cred.password : '••••••••••••••••'}
+                  </span>
+                  <button
+                    onClick={() => toggleReveal(cred.id)}
+                    className={`p-1.5 rounded-lg ${
+                      hasGradient
+                        ? 'hover:bg-white/15 text-white/85'
+                        : 'hover:bg-slate-200/70 dark:hover:bg-navy-800 text-slate-500'
+                    }`}
+                    title={isRevealed ? 'Hide' : 'Reveal'}
+                  >
+                    {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                  {cred.username && (
+                    <button
+                      onClick={() => copyToClipboard(cred.username, 'Username copied')}
+                      className={`px-2 py-1 rounded-lg text-[11px] font-medium ${
+                        hasGradient
+                          ? 'bg-white/15 hover:bg-white/25 text-white'
+                          : 'bg-slate-200/70 dark:bg-navy-800 hover:bg-slate-300/70'
+                      }`}
+                    >
+                      User
+                    </button>
+                  )}
+                  <button
+                    onClick={() => copyToClipboard(cred.password, 'Password copied')}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
+                      hasGradient
+                        ? 'bg-white text-slate-900 hover:bg-white/90'
+                        : 'bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20'
+                    }`}
+                  >
+                    <Copy className="w-3 h-3" /> Pass
+                  </button>
+                </div>
 
- <div className="flex items-center justify-between text-[11px] text-slate-500">
- <div className="flex items-center gap-1.5 flex-wrap">
- <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-navy-800">
- {cred.category}
- </span>
- {cred.tags.slice(0, 3).map((tag) => (
- <span
- key={tag}
- className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-500"
- >
- #{tag}
- </span>
- ))}
- </div>
- {cred.url && (
- <a
- href={cred.url.startsWith('http') ? cred.url : `https://${cred.url}`}
- target="_blank"
- rel="noopener noreferrer"
- className="inline-flex items-center gap-1 hover:text-indigo-500"
- >
- Open <ExternalLink className="w-3 h-3" />
- </a>
- )}
- </div>
- </div>
- );
- })}
- </div>
- )}
+                <div
+                  className={`flex items-center justify-between text-[11px] ${
+                    hasGradient ? 'text-white/80' : 'text-slate-500'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      className={`px-2 py-0.5 rounded-md ${
+                        hasGradient ? 'bg-white/15 text-white' : 'bg-slate-100 dark:bg-navy-800'
+                      }`}
+                    >
+                      {cred.category}
+                    </span>
+                    {cred.tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className={`px-2 py-0.5 rounded-md ${
+                          hasGradient
+                            ? 'bg-white/15 text-white'
+                            : 'bg-indigo-500/10 text-indigo-500'
+                        }`}
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                  {cred.url && (
+                    <a
+                      href={cred.url.startsWith('http') ? cred.url : `https://${cred.url}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1 hover:underline ${
+                        hasGradient ? 'text-white' : ''
+                      }`}
+                    >
+                      Open <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
  {isAddOpen && (
  <CredentialModal

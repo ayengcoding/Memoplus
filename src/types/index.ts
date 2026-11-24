@@ -28,6 +28,7 @@ export interface CredentialData {
  notes: string;
  tags: string[];
  expiresAt?: number | null;
+  accentColor?: string;
 }
 
 export interface VaultCredential extends CredentialData {
