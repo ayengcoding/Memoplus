@@ -12,7 +12,7 @@ export const CardWavePattern: React.FC<CardWavePatternProps> = ({ pattern = 'wav
 
   return (
     <div
-      className="absolute inset-0 !mt-0 pointer-events-none overflow-hidden select-none dark:opacity-30"
+      className="absolute inset-0 !mt-0 pointer-events-none overflow-hidden select-none opacity-45 dark:opacity-30"
       aria-hidden="true"
     >
       {pattern === 'waves' && (
