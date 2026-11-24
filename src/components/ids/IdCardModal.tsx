@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, ImagePlus, Pipette, Shuffle, X } from 'lucide-react';
+import { Eye, EyeOff, ImagePlus, Pipette, Shuffle, Sparkles, X } from 'lucide-react';
 import { ID_TYPES, isPaymentCardType, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { runLocalIdOcr } from '@/utils/idOcrParser';
 
 interface IdCardModalProps {
  initial?: VaultIdCard | null;
@@ -110,6 +111,50 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  const [frontImageBase64, setFrontImageBase64] = useState(initial?.frontImageBase64 ?? '');
  const [backImageBase64, setBackImageBase64] = useState(initial?.backImageBase64 ?? '');
  const [saving, setSaving] = useState(false);
+ const [ocrBusy, setOcrBusy] = useState(false);
+ const [ocrStatus, setOcrStatus] = useState<string | null>(null);
+
+ const scanPhotoForFields = async (dataUrl: string, overwrite = false) => {
+ setOcrBusy(true);
+ setOcrStatus('Scanning ID text locally in your browser...');
+ try {
+ const extracted = await runLocalIdOcr(dataUrl);
+ let filledCount = 0;
+ if (extracted.idType && (overwrite || !initial)) {
+ setIdType(extracted.idType);
+ filledCount++;
+ }
+ if (extracted.idNumber && (overwrite || !idNumber.trim())) {
+ setIdNumber(extracted.idNumber);
+ filledCount++;
+ }
+ if (extracted.fullName && (overwrite || !fullName.trim())) {
+ setFullName(extracted.fullName);
+ filledCount++;
+ }
+ if (extracted.issuingAgency && (overwrite || !issuingAgency.trim())) {
+ setIssuingAgency(extracted.issuingAgency);
+ filledCount++;
+ }
+ if (extracted.expiryDate && (overwrite || !expiryDate.trim())) {
+ setExpiryDate(extracted.expiryDate);
+ filledCount++;
+ }
+ if (extracted.cvv && (overwrite || !cvv.trim())) {
+ setCvv(extracted.cvv);
+ filledCount++;
+ }
+ setOcrStatus(
+ filledCount > 0
+ ? `Auto-filled ${filledCount} field(s) locally — please verify before saving.`
+ : 'Could not detect clear ID fields. You can fill them manually.'
+ );
+ } catch {
+ setOcrStatus('Local OCR failed on this image.');
+ } finally {
+ setOcrBusy(false);
+ }
+ };
 
  const handleImageUpload = async (
  e: React.ChangeEvent<HTMLInputElement>,
@@ -120,6 +165,10 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  const dataUrl = await compressImageToBase64(file);
  if (side === 'front') setFrontImageBase64(dataUrl);
  else setBackImageBase64(dataUrl);
+
+ if (!initial && (!idNumber.trim() || !fullName.trim())) {
+ await scanPhotoForFields(dataUrl, false);
+ }
  };
 
  const handleSubmit = async (e: React.FormEvent) => {
@@ -540,6 +589,26 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  )}
  </div>
  </div>
+
+ {(frontImageBase64 || backImageBase64) && (
+ <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 text-xs">
+ <span className="text-indigo-600 dark:text-indigo-300 font-medium">
+ {ocrStatus ?? 'Extract text locally from attached ID photo (offline-safe)'}
+ </span>
+ <button
+ type="button"
+ disabled={ocrBusy}
+ onClick={() => scanPhotoForFields(frontImageBase64 || backImageBase64, true)}
+ className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-[11px] font-semibold shrink-0"
+ >
+ <Sparkles className="w-3 h-3" />
+ {ocrBusy ? 'Scanning...' : 'Auto-Fill from Photo'}
+ </button>
+ </div>
+ )}
+ {!frontImageBase64 && !backImageBase64 && ocrStatus && (
+ <p className="text-[11px] text-slate-500">{ocrStatus}</p>
+ )}
 
  <div>
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">

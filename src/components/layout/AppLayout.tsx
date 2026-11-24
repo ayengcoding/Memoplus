@@ -1,26 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
- CreditCard,
- Download,
- FileKey2,
- FileText,
- FolderKanban,
- KeyRound,
- LayoutDashboard,
- Lock,
- LogOut,
- Menu,
- Moon,
- Settings,
- ShieldAlert,
- Star,
- Sun,
- Trash2,
- Wand2,
- Wifi,
- WifiOff,
- X,
+    CreditCard,
+    Download,
+    FileKey2,
+    FileText,
+    FolderKanban,
+    KeyRound,
+    LayoutDashboard,
+    Lock,
+    LogOut,
+    Menu,
+    Moon,
+    Settings,
+    ShieldAlert,
+    Star,
+    Sun,
+    Trash2,
+    Wand2,
+    Wifi,
+    WifiOff,
+    X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -30,277 +30,277 @@ import { logoutUser } from '@/firebase/auth';
 import { cn } from '@/utils/cn';
 
 interface BeforeInstallPromptEvent extends Event {
- prompt: () => Promise<void>;
- userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
 const NAV_ITEMS = [
- { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
- { to: '/vault', label: 'Password Vault', icon: KeyRound },
- { to: '/ids', label: 'Digital IDs', icon: CreditCard },
- { to: '/notes', label: 'Private Notes', icon: FileText },
- { to: '/documents', label: 'Secure Documents', icon: FileKey2 },
- { to: '/favorites', label: 'Favorites', icon: Star },
- { to: '/categories', label: 'Categories', icon: FolderKanban },
- { to: '/generator', label: 'Password Generator', icon: Wand2 },
- { to: '/security', label: 'Security Center', icon: ShieldAlert },
- { to: '/trash', label: 'Trash', icon: Trash2 },
- { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/vault', label: 'Password Vault', icon: KeyRound },
+    { to: '/ids', label: 'Digital IDs', icon: CreditCard },
+    { to: '/notes', label: 'Private Notes', icon: FileText },
+    { to: '/documents', label: 'Secure Documents', icon: FileKey2 },
+    { to: '/favorites', label: 'Favorites', icon: Star },
+    { to: '/categories', label: 'Categories', icon: FolderKanban },
+    { to: '/generator', label: 'Password Generator', icon: Wand2 },
+    { to: '/security', label: 'Security Center', icon: ShieldAlert },
+    { to: '/trash', label: 'Trash', icon: Trash2 },
+    { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export const AppLayout: React.FC = () => {
- const { theme, toggleTheme } = useTheme();
- const { user, profile } = useAuth();
- const { lockVault, isOnline, pendingSyncCount, clipboardStatus } = useVault();
- const navigate = useNavigate();
+    const { theme, toggleTheme } = useTheme();
+    const { user, profile } = useAuth();
+    const { lockVault, isOnline, pendingSyncCount, clipboardStatus } = useVault();
+    const navigate = useNavigate();
 
- const [mobileOpen, setMobileOpen] = useState(false);
- const [avatarError, setAvatarError] = useState(false);
- const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [avatarError, setAvatarError] = useState(false);
+    const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
- const avatarUrl = !avatarError ? user?.photoURL || profile?.photoURL : undefined;
- const displayName = profile?.displayName ?? user?.displayName ?? 'User';
- const initialLetter = (displayName || user?.email || 'U')[0].toUpperCase();
+    const avatarUrl = !avatarError ? user?.photoURL || profile?.photoURL : undefined;
+    const displayName = profile?.displayName ?? user?.displayName ?? 'User';
+    const initialLetter = (displayName || user?.email || 'U')[0].toUpperCase();
 
- useEffect(() => {
- const handler = (e: Event) => {
- e.preventDefault();
- setInstallPrompt(e as BeforeInstallPromptEvent);
- };
- window.addEventListener('beforeinstallprompt', handler);
- return () => window.removeEventListener('beforeinstallprompt', handler);
- }, []);
+    useEffect(() => {
+        const handler = (e: Event) => {
+            e.preventDefault();
+            setInstallPrompt(e as BeforeInstallPromptEvent);
+        };
+        window.addEventListener('beforeinstallprompt', handler);
+        return () => window.removeEventListener('beforeinstallprompt', handler);
+    }, []);
 
- const handleInstall = async () => {
- if (!installPrompt) return;
- await installPrompt.prompt();
- const { outcome } = await installPrompt.userChoice;
- if (outcome === 'accepted') {
- setInstallPrompt(null);
- }
- };
+    const handleInstall = async () => {
+        if (!installPrompt) return;
+        await installPrompt.prompt();
+        const { outcome } = await installPrompt.userChoice;
+        if (outcome === 'accepted') {
+            setInstallPrompt(null);
+        }
+    };
 
- const handleSignOut = async () => {
- lockVault();
- await logoutUser();
- navigate('/login');
- };
+    const handleSignOut = async () => {
+        lockVault();
+        await logoutUser();
+        navigate('/login');
+    };
 
- const renderNavLinks = (onClick?: () => void) => (
- <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
- {NAV_ITEMS.map((item) => (
- <NavLink
- key={item.to}
- to={item.to}
- onClick={onClick}
- className={({ isActive }) =>
- cn(
- 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all',
- isActive
- ? 'bg-indigo-600 text-white '
- : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800/80 hover:text-slate-900 dark:hover:text-slate-100'
- )
- }
- >
- <item.icon className="w-4 h-4 shrink-0" />
- <span>{item.label}</span>
- </NavLink>
- ))}
- </nav>
- );
+    const renderNavLinks = (onClick?: () => void) => (
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            {NAV_ITEMS.map((item) => (
+                <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={onClick}
+                    className={({ isActive }) =>
+                        cn(
+                            'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all',
+                            isActive
+                                ? 'bg-indigo-600 text-white '
+                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800/80 hover:text-slate-900 dark:hover:text-slate-100'
+                        )
+                    }
+                >
+                    <item.icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                </NavLink>
+            ))}
+        </nav>
+    );
 
- return (
- <div className="min-h-screen flex bg-slate-100 dark:bg-navy-950 text-slate-900 dark:text-slate-100 overflow-x-hidden">
- {/* Desktop Sidebar */}
- <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-navy-900 z-20">
- <div className="h-16 px-5 flex items-center ">
- <BrandLogo size="sm" />
- </div>
- {renderNavLinks()}
- <div className="p-3 space-y-2">
- <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-950/80 flex items-center gap-2.5">
- {avatarUrl ? (
- <img
- src={avatarUrl}
- alt={displayName}
- referrerPolicy="no-referrer"
- onError={() => setAvatarError(true)}
- className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
- />
- ) : (
- <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
- {initialLetter}
- </div>
- )}
- <div className="min-w-0 flex-1">
- <p className="text-xs font-semibold truncate">{displayName}</p>
- <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
- {user?.email}
- </p>
- </div>
- </div>
- <button
- onClick={handleSignOut}
- className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
- >
- <LogOut className="w-4 h-4" />
- Sign Out
- </button>
- </div>
- </aside>
+    return (
+        <div className="min-h-screen flex bg-slate-100 dark:bg-navy-950 text-slate-900 dark:text-slate-100 overflow-x-hidden">
+            {/* Desktop Sidebar */}
+            <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-navy-900 z-20">
+                <div className="h-16 px-5 flex items-center ">
+                    <BrandLogo size="sm" />
+                </div>
+                {renderNavLinks()}
+                <div className="p-3 space-y-2">
+                    <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-950/80 flex items-center gap-2.5">
+                        {avatarUrl ? (
+                            <img
+                                src={avatarUrl}
+                                alt={displayName}
+                                referrerPolicy="no-referrer"
+                                onError={() => setAvatarError(true)}
+                                className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
+                            />
+                        ) : (
+                            <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                {initialLetter}
+                            </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold truncate">{displayName}</p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                {user?.email}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleSignOut}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                    >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                    </button>
+                </div>
+            </aside>
 
- {/* Mobile Drawer */}
- {mobileOpen && (
- <div className="fixed inset-0 z-50 lg:hidden flex">
- <div
- className="fixed inset-0 bg-black/60 backdrop-blur-sm"
- onClick={() => setMobileOpen(false)}
- />
- <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-navy-900 flex flex-col h-full z-10">
- <div className="h-16 px-5 flex items-center justify-between ">
- <BrandLogo size="sm" />
- <button
- onClick={() => setMobileOpen(false)}
- className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
- >
- <X className="w-5 h-5" />
- </button>
- </div>
- {renderNavLinks(() => setMobileOpen(false))}
- <div className="p-4 space-y-3">
- <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-950/80 flex items-center gap-2.5">
- {avatarUrl ? (
- <img
- src={avatarUrl}
- alt={displayName}
- referrerPolicy="no-referrer"
- onError={() => setAvatarError(true)}
- className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
- />
- ) : (
- <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
- {initialLetter}
- </div>
- )}
- <div className="min-w-0 flex-1">
- <p className="text-xs font-semibold truncate">{displayName}</p>
- <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
- {user?.email}
- </p>
- </div>
- </div>
- <button
- onClick={handleSignOut}
- className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
- >
- <LogOut className="w-4 h-4" /> Sign Out
- </button>
- </div>
- </aside>
- </div>
- )}
+            {/* Mobile Drawer */}
+            {mobileOpen && (
+                <div className="fixed inset-0 z-50 lg:hidden flex">
+                    <div
+                        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                        onClick={() => setMobileOpen(false)}
+                    />
+                    <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-navy-900 flex flex-col h-full z-10">
+                        <div className="h-16 px-5 flex items-center justify-between ">
+                            <BrandLogo size="sm" />
+                            <button
+                                onClick={() => setMobileOpen(false)}
+                                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        {renderNavLinks(() => setMobileOpen(false))}
+                        <div className="p-4 space-y-3">
+                            <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-950/80 flex items-center gap-2.5">
+                                {avatarUrl ? (
+                                    <img
+                                        src={avatarUrl}
+                                        alt={displayName}
+                                        referrerPolicy="no-referrer"
+                                        onError={() => setAvatarError(true)}
+                                        className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-indigo-500/30"
+                                    />
+                                ) : (
+                                    <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                        {initialLetter}
+                                    </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-semibold truncate">{displayName}</p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                        {user?.email}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={handleSignOut}
+                                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
+                            >
+                                <LogOut className="w-4 h-4" /> Sign Out
+                            </button>
+                        </div>
+                    </aside>
+                </div>
+            )}
 
- {/* Main Content */}
- <div className="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
- {/* Top Bar */}
- <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-950/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
- <div className="flex items-center gap-3">
- <button
- onClick={() => setMobileOpen(true)}
- className="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-900"
- aria-label="Open menu"
- >
- <Menu className="w-5 h-5" />
- </button>
+            {/* Main Content */}
+            <div className="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
+                {/* Top Bar */}
+                <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-950/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => setMobileOpen(true)}
+                            className="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-900"
+                            aria-label="Open menu"
+                        >
+                            <Menu className="w-5 h-5" />
+                        </button>
 
- <div
- className={cn(
- 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
- isOnline
- ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
- : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
- )}
- >
- {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
- <span className="hidden sm:inline">
- {isOnline
- ? pendingSyncCount > 0
- ? `Syncing (${pendingSyncCount})`
- : 'Encrypted & Synced'
- : 'Offline Mode'}
- </span>
- </div>
- </div>
+                        <div
+                            className={cn(
+                                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
+                                isOnline
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                            )}
+                        >
+                            {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+                            <span className="hidden sm:inline">
+                                {isOnline
+                                    ? pendingSyncCount > 0
+                                        ? `Syncing (${pendingSyncCount})`
+                                        : 'Encrypted & Synced'
+                                    : 'Offline Mode'}
+                            </span>
+                        </div>
+                    </div>
 
- <div className="flex items-center gap-2">
- {installPrompt && (
- <button
- onClick={handleInstall}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-xs font-semibold transition-colors"
- >
- <Download className="w-3.5 h-3.5" />
- <span className="hidden sm:inline">Install App</span>
- </button>
- )}
+                    <div className="flex items-center gap-2">
+                        {installPrompt && (
+                            <button
+                                onClick={handleInstall}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-xs font-semibold transition-colors"
+                            >
+                                <Download className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">Install App</span>
+                            </button>
+                        )}
 
- <button
- onClick={toggleTheme}
- aria-label="Toggle theme"
- className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-900 transition-colors"
- >
- {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
- </button>
+                        <button
+                            onClick={toggleTheme}
+                            aria-label="Toggle theme"
+                            className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-900 transition-colors"
+                        >
+                            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                        </button>
 
- <button
- onClick={lockVault}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
- >
- <Lock className="w-3.5 h-3.5" />
- <span>Lock</span>
- </button>
- </div>
- </header>
+                        <button
+                            onClick={lockVault}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
+                        >
+                            <Lock className="w-3.5 h-3.5" />
+                            <span>Lock</span>
+                        </button>
+                    </div>
+                </header>
 
- {/* Page Body */}
- <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
- <Outlet />
- </main>
- </div>
+                {/* Page Body */}
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
+                    <Outlet />
+                </main>
+            </div>
 
- {/* Mobile Bottom Nav */}
- <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md flex items-center justify-around px-2 z-20">
- {[
- { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
- { to: '/vault', label: 'Vault', icon: KeyRound },
- { to: '/ids', label: 'IDs', icon: CreditCard },
- { to: '/notes', label: 'Notes', icon: FileText },
- { to: '/security', label: 'Security', icon: ShieldAlert },
- ].map((item) => (
- <NavLink
- key={item.to}
- to={item.to}
- className={({ isActive }) =>
- cn(
- 'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors',
- isActive
- ? 'text-indigo-600 dark:text-indigo-400'
- : 'text-slate-500 dark:text-slate-400'
- )
- }
- >
- <item.icon className="w-5 h-5" />
- <span>{item.label}</span>
- </NavLink>
- ))}
- </nav>
+            {/* Mobile Bottom Nav */}
+            <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md flex items-center justify-around px-2 z-20">
+                {[
+                    { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
+                    { to: '/vault', label: 'Vault', icon: KeyRound },
+                    { to: '/ids', label: 'IDs', icon: CreditCard },
+                    { to: '/notes', label: 'Notes', icon: FileText },
+                    { to: '/security', label: 'Security', icon: ShieldAlert },
+                ].map((item) => (
+                    <NavLink
+                        key={item.to}
+                        to={item.to}
+                        className={({ isActive }) =>
+                            cn(
+                                'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors',
+                                isActive
+                                    ? 'text-indigo-600 dark:text-indigo-400'
+                                    : 'text-slate-500 dark:text-slate-400'
+                            )
+                        }
+                    >
+                        <item.icon className="w-5 h-5" />
+                        <span>{item.label}</span>
+                    </NavLink>
+                ))}
+            </nav>
 
- {/* Clipboard Toast */}
- {clipboardStatus && (
- <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium animate-slide-up">
- {clipboardStatus}
- </div>
- )}
- </div>
- );
+            {/* Clipboard Toast */}
+            {clipboardStatus && (
+                <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium animate-slide-up">
+                    {clipboardStatus}
+                </div>
+            )}
+        </div>
+    );
 };
 
