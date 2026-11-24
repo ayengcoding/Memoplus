@@ -188,20 +188,44 @@ export const CARD_TYPES = [
 ] as const;
 
 export const ID_TYPES = [
- 'National ID (PhilSys)',
- 'SSS',
- 'PhilHealth',
- 'PRC License',
- 'Pag-IBIG (HDMF)',
- 'TIN (BIR)',
- "Driver's License (LTO)",
- 'Passport',
- 'UMID',
- 'Postal ID',
- "Voter's ID",
- 'Other ID',
- ...CARD_TYPES,
+  'National ID (PhilSys)',
+  'SSS',
+  'UMID',
+  'PhilHealth',
+  'Pag-IBIG (HDMF)',
+  'TIN (BIR)',
+  "Driver's License (LTO)",
+  'Passport',
+  'PRC License',
+  'Postal ID',
+  "Voter's ID",
+  'GSIS eCard',
+  'Senior Citizen ID (OSCA)',
+  'PWD ID (NCDA)',
+  'NBI Clearance',
+  'Police Clearance',
+  'Barangay ID',
+  'OFW / OWWA e-Card',
+  "Seaman's Book (MARINA)",
+  'Student / School ID',
+  'Company / Employee ID',
+  'Other ID',
+  ...CARD_TYPES,
 ] as const;
+
+const ID_TYPE_LABELS: Record<string, string> = {
+  SSS: 'SSS (Social Security System)',
+  UMID: 'UMID (Unified Multi-Purpose ID)',
+  PhilHealth: 'PhilHealth (Philippine Health Insurance)',
+  'PRC License': 'PRC License (Professional Regulation Commission)',
+  Passport: 'Passport (DFA)',
+  'Postal ID': 'Postal ID (PHLPost)',
+  "Voter's ID": "Voter's ID (COMELEC)",
+};
+
+export function getIdTypeLabel(idType: string): string {
+  return ID_TYPE_LABELS[idType] ?? idType;
+}
 
 export function isPaymentCardType(idType: string): boolean {
  return (CARD_TYPES as readonly string[]).includes(idType);

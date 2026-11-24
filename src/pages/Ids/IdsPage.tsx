@@ -15,7 +15,7 @@ import {
  X,
 } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
-import { ID_TYPES, type IdCardData, type VaultIdCard } from '@/types';
+import { ID_TYPES, getIdTypeLabel, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import { IdCardModal } from '@/components/ids/IdCardModal';
 import {
@@ -117,7 +117,10 @@ export const IdsPage: React.FC = () => {
  <CustomSelect
  value={filterType}
  onChange={setFilterType}
- options={['All', ...ID_TYPES].map((t) => ({ value: t, label: t }))}
+ options={['All', ...ID_TYPES].map((t) => ({
+            value: t,
+            label: t === 'All' ? 'All' : getIdTypeLabel(t),
+          }))}
  className="w-full sm:w-56"
  align="right"
  />

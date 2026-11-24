@@ -75,7 +75,7 @@ export function CustomSelect<T extends string | number = string>({
  <div
  role="listbox"
  className={cn(
- 'absolute z-40 mt-1.5 min-w-full w-max max-w-[260px] max-h-60 overflow-y-auto rounded-xl bg-slate-100 dark:bg-navy-800 p-1.5 animate-fade-in',
+ 'absolute z-40 mt-1.5 min-w-full w-max max-w-[360px] max-h-64 overflow-y-auto rounded-xl bg-slate-100 dark:bg-navy-800 p-1.5 animate-fade-in',
  align === 'right' ? 'right-0' : 'left-0'
  )}
  >

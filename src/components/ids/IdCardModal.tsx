@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, ImagePlus, Pipette, Shuffle, Sparkles, X } from 'lucide-react';
-import { ID_TYPES, isPaymentCardType, type IdCardData, type VaultIdCard } from '@/types';
+import { ID_TYPES, getIdTypeLabel, isPaymentCardType, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import { runLocalIdOcr } from '@/utils/idOcrParser';
 
@@ -230,7 +230,7 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  <CustomSelect
  value={idType}
  onChange={setIdType}
- options={ID_TYPES.map((t) => ({ value: t, label: t }))}
+ options={ID_TYPES.map((t) => ({ value: t, label: getIdTypeLabel(t) }))}
  />
  </div>
 
