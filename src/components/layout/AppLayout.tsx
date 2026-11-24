@@ -101,7 +101,7 @@ export const AppLayout: React.FC = () => {
                     className={({ isActive }) =>
                         cn(
                             'flex items-center rounded-xl text-sm font-medium transition-all',
-                            collapsed ? 'justify-center px-2.5 py-2.5' : 'gap-3 px-3.5 py-2.5',
+                            collapsed ? 'w-10 h-10 mx-auto justify-center p-0' : 'gap-3 px-3.5 py-2.5',
                             isActive
                                 ? 'bg-indigo-600 text-white '
                                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800/80 hover:text-slate-900 dark:hover:text-slate-100'
@@ -147,21 +147,24 @@ export const AppLayout: React.FC = () => {
                 </div>
                 {renderNavLinks(undefined, sidebarCollapsed)}
                 <div className="p-3 space-y-2">
-                    <div className={sidebarCollapsed ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}>
+                    <div className={sidebarCollapsed ? 'flex flex-col items-center gap-2' : 'grid grid-cols-2 gap-2'}>
                         <button
                             onClick={toggleTheme}
                             aria-label="Toggle theme"
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors"
+                            className={cn(
+                                'inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors',
+                                sidebarCollapsed ? 'w-10 h-10 p-0' : 'gap-1.5 px-3 py-2'
+                            )}
                             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                         >
                             {theme === 'dark' ? (
                                 <>
-                                    <Sun className="w-3.5 h-3.5 shrink-0" />
+                                    <Sun className="w-4 h-4 shrink-0" />
                                     {!sidebarCollapsed && <span>Light</span>}
                                 </>
                             ) : (
                                 <>
-                                    <Moon className="w-3.5 h-3.5 shrink-0" />
+                                    <Moon className="w-4 h-4 shrink-0" />
                                     {!sidebarCollapsed && <span>Dark</span>}
                                 </>
                             )}
@@ -169,16 +172,22 @@ export const AppLayout: React.FC = () => {
                         <button
                             onClick={lockVault}
                             title="Lock Vault"
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
+                            className={cn(
+                                'inline-flex items-center justify-center rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity',
+                                sidebarCollapsed ? 'w-10 h-10 p-0' : 'gap-1.5 px-3 py-2'
+                            )}
                         >
-                            <Lock className="w-3.5 h-3.5 shrink-0" />
+                            <Lock className="w-4 h-4 shrink-0" />
                             {!sidebarCollapsed && <span>Lock</span>}
                         </button>
                     </div>
                     <button
                         onClick={handleSignOut}
                         title="Sign Out"
-                        className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
+                        className={cn(
+                            'flex items-center justify-center rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors',
+                            sidebarCollapsed ? 'w-10 h-10 mx-auto p-0' : 'w-full gap-2 px-3.5 py-2'
+                        )}
                     >
                         <LogOut className="w-4 h-4 shrink-0" />
                         {!sidebarCollapsed && <span>Sign Out</span>}
@@ -294,18 +303,18 @@ export const AppLayout: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                         {installPrompt && (
                             <button
                                 onClick={handleInstall}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-xs font-semibold transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-xs font-semibold transition-colors shrink-0"
                             >
                                 <Download className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Install App</span>
                             </button>
                         )}
 
-                        <div className="flex items-center gap-2 max-w-[180px] sm:max-w-[260px]">
+                        <div className="flex items-center gap-2 min-w-0 max-w-[140px] sm:max-w-[260px]">
                             {avatarUrl ? (
                                 <img
                                     src={avatarUrl}
@@ -319,7 +328,7 @@ export const AppLayout: React.FC = () => {
                                     {initialLetter}
                                 </div>
                             )}
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                                 <p className="text-xs font-semibold truncate leading-tight">{displayName}</p>
                                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate leading-tight">
                                     {user?.email}
