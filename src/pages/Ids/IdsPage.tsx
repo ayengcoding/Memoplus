@@ -41,6 +41,7 @@ export const IdsPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<VaultIdCard | null>(null);
   const [viewingCard, setViewingCard] = useState<VaultIdCard | null>(null);
+  const [fullscreenImage, setFullscreenImage] = useState<{ src: string; label: string } | null>(null);
   const [revealViewerSecrets, setRevealViewerSecrets] = useState(false);
   const [layoutMode, setLayoutMode] = useState<IdLayoutMode>('horizontal');
   const [printSize, setPrintSize] = useState<IdPrintSize>('actual');
@@ -252,6 +253,35 @@ export const IdsPage: React.FC = () => {
         />
       )}
 
+      {fullscreenImage && (
+        <div
+          onClick={() => setFullscreenImage(null)}
+          className="fixed inset-0 !mt-0 z-[60] flex flex-col items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl flex flex-col items-center gap-3"
+          >
+            <div className="w-full flex items-center justify-between text-white">
+              <p className="text-sm font-semibold">{fullscreenImage.label}</p>
+              <button
+                type="button"
+                onClick={() => setFullscreenImage(null)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                aria-label="Close full image"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <img
+              src={fullscreenImage.src}
+              alt={fullscreenImage.label}
+              className="max-w-full max-h-[85vh] object-contain rounded-xl"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Detailed eGov-style Card Viewer */}
       {viewingCard && (
         <div
@@ -445,7 +475,14 @@ export const IdsPage: React.FC = () => {
                       <img
                         src={viewingCard.frontImageBase64}
                         alt="ID Front"
-                        className="w-full rounded-lg object-contain max-h-64"
+                        title="Click to view full size"
+                        onClick={() =>
+                          setFullscreenImage({
+                            src: viewingCard.frontImageBase64!,
+                            label: `${getIdTypeLabel(viewingCard.idType)} — Front Side`,
+                          })
+                        }
+                        className="w-full rounded-lg object-contain max-h-64 cursor-zoom-in hover:opacity-95 transition-opacity"
                       />
                     </div>
                   )}
@@ -455,7 +492,14 @@ export const IdsPage: React.FC = () => {
                       <img
                         src={viewingCard.backImageBase64}
                         alt="ID Back"
-                        className="w-full rounded-lg object-contain max-h-64"
+                        title="Click to view full size"
+                        onClick={() =>
+                          setFullscreenImage({
+                            src: viewingCard.backImageBase64!,
+                            label: `${getIdTypeLabel(viewingCard.idType)} — Back Side`,
+                          })
+                        }
+                        className="w-full rounded-lg object-contain max-h-64 cursor-zoom-in hover:opacity-95 transition-opacity"
                       />
                     </div>
                   )}

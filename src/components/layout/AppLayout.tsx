@@ -203,7 +203,7 @@ export const AppLayout: React.FC = () => {
             {/* Main Content */}
             <div className="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
                 {/* Top Bar */}
-                <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-950/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
+                <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-900/90 border-b border-slate-200/70 dark:border-navy-800 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setMobileOpen(true)}
