@@ -255,7 +255,7 @@ export const IdsPage: React.FC = () => {
       {/* Detailed eGov-style Card Viewer */}
       {viewingCard && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
           onClick={() => setViewingCard(null)}
         >
           <div

@@ -79,7 +79,7 @@ export const CredentialModal: React.FC<CredentialModalProps> = ({
  };
 
  return (
- <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+ <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
  <div className="w-full max-w-2xl bg-white dark:bg-navy-900 rounded-2xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
  <div className="px-6 py-4 flex items-center justify-between">
  <h2 className="text-base font-bold">

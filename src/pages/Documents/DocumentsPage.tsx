@@ -346,7 +346,7 @@ export const DocumentsPage: React.FC = () => {
  {/* Upload Title & Category Modal */}
  {pendingFile && (
  <div
- className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
  onClick={() => !uploading && setPendingFile(null)}
  >
  <form
@@ -418,7 +418,7 @@ export const DocumentsPage: React.FC = () => {
  {/* Edit Document Title & Category Modal */}
  {editingDoc && (
  <div
- className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
  onClick={() => setEditingDoc(null)}
  >
  <form
@@ -512,7 +512,7 @@ export const DocumentsPage: React.FC = () => {
  {/* In-App Decrypted Document Viewer */}
  {viewingDoc && (
  <div
- className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4"
  onClick={closeViewer}
  >
  <div
