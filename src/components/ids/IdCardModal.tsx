@@ -546,56 +546,6 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  )}
  </div>
 
- {/* Front & Back ID Images */}
- <div className="grid grid-cols-2 gap-3">
- <div className="space-y-1">
- <label className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl cursor-pointer text-center">
- <ImagePlus className="w-4 h-4 text-indigo-500" />
- <span className="text-[11px] font-medium">
- {frontImageBase64 ? 'Change Front Photo ✓' : 'Attach Front Photo'}
- </span>
- <input
- type="file"
- accept="image/*"
- onChange={(e) => handleImageUpload(e, 'front')}
- className="hidden"
- />
- </label>
- {frontImageBase64 && (
- <button
- type="button"
- onClick={() => setFrontImageBase64('')}
- className="w-full text-[11px] text-rose-500 hover:underline"
- >
- Remove Front Photo
- </button>
- )}
- </div>
- <div className="space-y-1">
- <label className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl cursor-pointer text-center">
- <ImagePlus className="w-4 h-4 text-indigo-500" />
- <span className="text-[11px] font-medium">
- {backImageBase64 ? 'Change Back Photo ✓' : 'Attach Back Photo'}
- </span>
- <input
- type="file"
- accept="image/*"
- onChange={(e) => handleImageUpload(e, 'back')}
- className="hidden"
- />
- </label>
- {backImageBase64 && (
- <button
- type="button"
- onClick={() => setBackImageBase64('')}
- className="w-full text-[11px] text-rose-500 hover:underline"
- >
- Remove Back Photo
- </button>
- )}
- </div>
- </div>
-
  {(frontImageBase64 || backImageBase64) && (
  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 text-xs">
  <span className="text-indigo-600 dark:text-indigo-300 font-medium">
@@ -631,34 +581,83 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  </div>
  </div>
 
- {(frontImageBase64 || backImageBase64) && (
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
- {frontImageBase64 && (
- <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-2">
- <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
- Front Photo Preview
- </p>
- <img
- src={frontImageBase64}
- alt="Front ID Preview"
- className="w-full h-48 sm:h-56 object-contain rounded-lg"
- />
- </div>
- )}
- {backImageBase64 && (
- <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-2">
- <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
- Back Photo Preview
- </p>
- <img
- src={backImageBase64}
- alt="Back ID Preview"
- className="w-full h-48 sm:h-56 object-contain rounded-lg"
- />
- </div>
- )}
- </div>
- )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+            <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Front Photo
+                </p>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {frontImageBase64 && (
+                    <button
+                      type="button"
+                      onClick={() => setFrontImageBase64('')}
+                      className="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors"
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 hover:bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold cursor-pointer transition-colors">
+                    <ImagePlus className="w-3 h-3" />
+                    <span>{frontImageBase64 ? 'Change' : 'Upload'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, 'front')}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+              {frontImageBase64 ? (
+                <img
+                  src={frontImageBase64}
+                  alt="Front ID Preview"
+                  className="w-full h-48 sm:h-56 object-contain rounded-lg"
+                />
+              ) : (
+                <p className="text-xs text-slate-400 py-4 text-center">No front photo attached</p>
+              )}
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Back Photo
+                </p>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {backImageBase64 && (
+                    <button
+                      type="button"
+                      onClick={() => setBackImageBase64('')}
+                      className="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors"
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 hover:bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold cursor-pointer transition-colors">
+                    <ImagePlus className="w-3 h-3" />
+                    <span>{backImageBase64 ? 'Change' : 'Upload'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, 'back')}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+              {backImageBase64 ? (
+                <img
+                  src={backImageBase64}
+                  alt="Back ID Preview"
+                  className="w-full h-48 sm:h-56 object-contain rounded-lg"
+                />
+              ) : (
+                <p className="text-xs text-slate-400 py-4 text-center">No back photo attached</p>
+              )}
+            </div>
+          </div>
 
  <div className="flex justify-end gap-3 pt-4 mt-4">
  <button
