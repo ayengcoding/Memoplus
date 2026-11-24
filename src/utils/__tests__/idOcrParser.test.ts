@@ -38,5 +38,23 @@ describe('ID OCR Parser', () => {
     expect(parsed.idNumber).toBe('33-1234567-8');
     expect(parsed.fullName).toBe('REDMOND JEROME MERCADO GONZALES');
   });
+
+  it('extracts PhilSys National ID bilingual Given Names, Middle Name, and Last Name', () => {
+    const sample = `
+      REPUBLIC OF THE PHILIPPINES
+      Philippine Identification Card
+      1234-5678-9101-1213
+      Apelyido/Last Name
+      DELA CRUZ
+      Mga Pangalan/Given Names
+      JUAN
+      Gitnang Apelyido/Middle Name
+      S MARTINEZ
+    `;
+    const parsed = parseIdText(sample);
+    expect(parsed.idType).toBe('National ID (PhilSys)');
+    expect(parsed.idNumber).toBe('1234-5678-9101-1213');
+    expect(parsed.fullName).toBe('JUAN MARTINEZ DELA CRUZ');
+  });
 });
 

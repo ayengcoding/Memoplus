@@ -10,11 +10,22 @@ export interface ExtractedIdFields {
 }
 
 function cleanLine(s: string): string {
-  return s.replace(/[|_~`]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return s
+    .replace(/[|_~`"“”'‘’•·]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function cleanNamePart(s: string): string {
+  return cleanLine(s)
+    .replace(/^[^A-Za-z]+|[^A-Za-z.]+$/g, '')
+    // Drop isolated 1-letter OCR noise at start (e.g. "S MARTINEZ" from hologram)
+    .replace(/^[A-Za-z]\s+(?=[A-Za-z]{2,})/, '')
+    .trim();
 }
 
 const NON_NAME_KEYWORDS =
-  /\b(REPUBLIC|PHILIPPINES|SOCIAL|SECURITY|SYSTEM|PHILHEALTH|PHILSYS|UNIFIED|MULTI|PURPOSE|COMMISSION|REGULATION|TRANSPORTATION|AUTHORITY|INTERNAL|REVENUE|PASSPORT|CARD|VISA|MASTERCARD|UNIONBANK|BANCNET|BDO|BPI|METROBANK|DATE|BIRTH|SEX|MALE|FEMALE|ADDRESS|SIGNATURE|MEMBER|EMPLOYED|MEMBERSHIP|TYPE|VALID|THRU|EXPIRY|NUMBER|CRN|TIN|SSS|UMID|PRC|LTO|PSA|HDMF|SPECIMEN|SAMPLE|DUMMY|BANK|AUTHORIZED)\b/i;
+  /\b(REPUBLIC|PHILIPPINES|SOCIAL|SECURITY|SYSTEM|PHILHEALTH|PHILSYS|UNIFIED|MULTI|PURPOSE|COMMISSION|REGULATION|TRANSPORTATION|AUTHORITY|INTERNAL|REVENUE|PASSPORT|CARD|VISA|MASTERCARD|UNIONBANK|BANCNET|BDO|BPI|METROBANK|DATE|BIRTH|SEX|MALE|FEMALE|ADDRESS|SIGNATURE|MEMBER|EMPLOYED|MEMBERSHIP|TYPE|VALID|THRU|EXPIRY|NUMBER|CRN|TIN|SSS|UMID|PRC|LTO|PSA|HDMF|SPECIMEN|SAMPLE|DUMMY|BANK|AUTHORIZED|GIVEN|NAMES?|MIDDLE|LAST|SURNAME|APELYIDO|PANGALAN|GITNANG|FULL)\b/i;
 
 function looksLikePersonName(candidate: string): boolean {
   const cleaned = cleanLine(candidate.replace(/^[^A-Za-z]+|[^A-Za-z.]+$/g, ''));
@@ -100,15 +111,23 @@ export function parseIdText(rawText: string): ExtractedIdFields {
     for (let i = 0; i < lines.length; i++) {
       const m = lines[i].match(labelRegex);
       if (m) {
-        const inline = cleanLine(
-          lines[i].slice((m.index ?? 0) + m[0].length).replace(/^[:\s-]+/, '')
+        const inline = cleanNamePart(
+          lines[i].slice((m.index ?? 0) + m[0].length).replace(/^[:/\s-]+/, '')
         );
-        if (inline && inline.length >= 2 && !NON_NAME_KEYWORDS.test(inline)) {
+        if (
+          inline.replace(/[^A-Za-z]/g, '').length >= 2 &&
+          !NON_NAME_KEYWORDS.test(inline) &&
+          !/^\d[\d-\s]+$/.test(inline)
+        ) {
           return inline;
         }
         for (let offset = 1; offset <= 2 && i + offset < lines.length; offset++) {
-          const candidate = lines[i + offset];
-          if (candidate.length >= 2 && !NON_NAME_KEYWORDS.test(candidate) && !/^\d[\d-\s]+$/.test(candidate)) {
+          const candidate = cleanNamePart(lines[i + offset]);
+          if (
+            candidate.replace(/[^A-Za-z]/g, '').length >= 2 &&
+            !NON_NAME_KEYWORDS.test(candidate) &&
+            !/^\d[\d-\s]+$/.test(candidate)
+          ) {
             return candidate;
           }
         }
@@ -117,12 +136,15 @@ export function parseIdText(rawText: string): ExtractedIdFields {
     return undefined;
   };
 
-  const given = extractAfterLabel(/\bGIVEN\s*NAME\b/i);
-  const middle = extractAfterLabel(/\bMIDDLE\s*NAME\b/i);
-  const surname = extractAfterLabel(/\b(?:SURNAME|LAST\s*NAME)\b/i);
+  const given = extractAfterLabel(/\b(?:MGA\s*PANGALAN\s*\/\s*)?GIVEN\s*NAMES?\b|\bMGA\s*PANGALAN\b/i);
+  const middle = extractAfterLabel(/\b(?:GITNANG\s*APELYIDO\s*\/\s*)?MIDDLE\s*NAMES?\b|\bGITNANG\s*APELYIDO\b/i);
+  const surname = extractAfterLabel(/\b(?:APELYIDO\s*\/\s*)?(?:SURNAME|LAST\s*NAME)\b|\bAPELYIDO\b/i);
 
   if (given || surname) {
-    result.fullName = [given, middle, surname].filter(Boolean).join(' ');
+    result.fullName = [given, middle, surname]
+      .map((p) => (p ? cleanNamePart(p) : ''))
+      .filter((p) => p.replace(/[^A-Za-z]/g, '').length >= 2)
+      .join(' ');
   } else {
     const labeledName = extractAfterLabel(/\b(?:FULL\s*NAME|CARDHOLDER|NAME)\b/i);
     if (labeledName && !/\d/.test(labeledName)) {
@@ -152,13 +174,39 @@ export function parseIdText(rawText: string): ExtractedIdFields {
   return result;
 }
 
+async function preprocessImageForOcr(dataUrl: string): Promise<string> {
+  if (typeof document === 'undefined') return dataUrl;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const targetWidth = Math.max(1400, img.width * 2);
+      const scale = targetWidth / img.width;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(dataUrl);
+
+      // White background + high-contrast grayscale to suppress colored ID patterns
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 export async function runLocalIdOcr(imageDataUrl: string): Promise<ExtractedIdFields> {
+  const processed = await preprocessImageForOcr(imageDataUrl);
   const { createWorker } = await import('tesseract.js');
   const worker = await createWorker('eng');
   try {
     const {
       data: { text },
-    } = await worker.recognize(imageDataUrl);
+    } = await worker.recognize(processed);
     return parseIdText(text);
   } finally {
     await worker.terminate();
