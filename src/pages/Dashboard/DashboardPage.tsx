@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useVault } from '@/contexts/VaultContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { stripHtmlToText } from '@/utils/sanitize';
+import { CardWavePattern } from '@/components/common/CardWavePattern';
 
 export const DashboardPage: React.FC = () => {
  const { profile } = useAuth();
@@ -75,84 +76,92 @@ export const DashboardPage: React.FC = () => {
 
  return (
  <div className="space-y-6 animate-fade-in">
-      {/* Welcome */}
- <div>
- <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
- Hi there👋, {profile?.displayName ?? 'Vault Owner'}
- </h1>
- <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
- Everything is organized and right where you left it.
- </p>
- </div>
+      {/* Welcome + Quick Actions Inlined on Desktop */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            Hi there👋, {profile?.displayName ?? 'Vault Owner'}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Everything is organized and right where you left it.
+          </p>
+        </div>
 
- {/* Quick Actions */}
- <div className="flex flex-wrap gap-3">
- <Link
- to="/vault?new=1"
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all"
- >
- <Plus className="w-4 h-4" /> Add Credential
- </Link>
- <Link
- to="/notes?new=1"
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
- >
- <FileText className="w-4 h-4 text-violet-500" /> New Private Note
- </Link>
- <Link
- to="/ids"
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
- >
- <CreditCard className="w-4 h-4 text-emerald-500" /> Digital IDs
- </Link>
- <Link
- to="/generator"
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
- >
- <Wand2 className="w-4 h-4 text-cyan-500" /> Generate Password
- </Link>
- </div>
+        {/* Quick Actions */}
+        <div className="flex flex-wrap items-center gap-2.5 xl:justify-end">
+          <Link
+            to="/vault?new=1"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all"
+          >
+            <Plus className="w-4 h-4" /> Add Credential
+          </Link>
+          <Link
+            to="/notes"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
+          >
+            <FileText className="w-4 h-4 text-violet-500" /> New Private Note
+          </Link>
+          <Link
+            to="/ids"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
+          >
+            <CreditCard className="w-4 h-4 text-emerald-500" /> Digital IDs
+          </Link>
+          <Link
+            to="/generator"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
+          >
+            <Wand2 className="w-4 h-4 text-cyan-500" /> Generate Password
+          </Link>
+        </div>
+      </div>
 
- {/* Stats Grid */}
- <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
- <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
- <div className="flex items-center justify-between mb-3">
- <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
- Saved Passwords
- </span>
- <KeyRound className="w-4 h-4 text-indigo-500" />
- </div>
- <p className="text-2xl font-bold">{activeCredentials.length}</p>
- </div>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-pink-600 via-rose-600 to-fuchsia-700 text-white">
+          <CardWavePattern pattern="waves" />
+          <div className="relative z-10 flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-white/85">Saved Passwords</span>
+            <span className="p-1.5 rounded-lg bg-white/15">
+              <KeyRound className="w-4 h-4 text-white" />
+            </span>
+          </div>
+          <p className="relative z-10 text-2xl font-bold">{activeCredentials.length}</p>
+        </div>
 
- <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
- <div className="flex items-center justify-between mb-3">
- <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
- Private Notes
- </span>
- <FileText className="w-4 h-4 text-violet-500" />
- </div>
- <p className="text-2xl font-bold">{activeNotes.length}</p>
- </div>
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 text-white">
+          <CardWavePattern pattern="dots" />
+          <div className="relative z-10 flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-white/85">Private Notes</span>
+            <span className="p-1.5 rounded-lg bg-white/15">
+              <FileText className="w-4 h-4 text-white" />
+            </span>
+          </div>
+          <p className="relative z-10 text-2xl font-bold">{activeNotes.length}</p>
+        </div>
 
- <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
- <div className="flex items-center justify-between mb-3">
- <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
- Secure Documents
- </span>
- <FileKey2 className="w-4 h-4 text-cyan-500" />
- </div>
- <p className="text-2xl font-bold">{activeDocs.length}</p>
- </div>
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-cyan-800 text-white">
+          <CardWavePattern pattern="rings" />
+          <div className="relative z-10 flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-white/85">Secure Documents</span>
+            <span className="p-1.5 rounded-lg bg-white/15">
+              <FileKey2 className="w-4 h-4 text-white" />
+            </span>
+          </div>
+          <p className="relative z-10 text-2xl font-bold">{activeDocs.length}</p>
+        </div>
 
- <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
- <div className="flex items-center justify-between mb-3">
- <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Favorites</span>
- <Star className="w-4 h-4 text-amber-500" />
- </div>
- <p className="text-2xl font-bold">{favoritesCount}</p>
- </div>
- </div>
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-rose-700 text-white">
+          <CardWavePattern pattern="bubbles" />
+          <div className="relative z-10 flex items-center justify-between mb-3">
+            <span className="text-xs font-medium text-white/85">Favorites</span>
+            <span className="p-1.5 rounded-lg bg-white/15">
+              <Star className="w-4 h-4 text-white" />
+            </span>
+          </div>
+          <p className="relative z-10 text-2xl font-bold">{favoritesCount}</p>
+        </div>
+      </div>
 
  {/* Password Health Overview */}
  <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
