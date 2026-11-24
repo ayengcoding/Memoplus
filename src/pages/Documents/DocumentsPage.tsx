@@ -522,11 +522,11 @@ export const DocumentsPage: React.FC = () => {
  {/* In-App Decrypted Document Viewer */}
  {viewingDoc && (
  <div
- className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
+ className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-0"
  onClick={closeViewer}
  >
  <div
- className="w-full h-full bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden flex flex-col animate-slide-up"
+ className="w-full h-full bg-white dark:bg-navy-900 rounded-none overflow-hidden flex flex-col animate-slide-up"
  onClick={(e) => e.stopPropagation()}
  >
  <div className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
