@@ -88,55 +88,53 @@ export const VaultPage: React.FC = () => {
 
  return (
  <div className="space-y-6 animate-fade-in">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
- <div>
- <h1 className="text-2xl font-bold">Password Vault</h1>
- <p className="text-sm text-slate-500 dark:text-slate-400">
- {filtered.length} encrypted credential(s)
- </p>
- </div>
- <button
- onClick={() => {
- setEditingCred(null);
- setIsAddOpen(true);
- }}
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold "
- >
- <Plus className="w-4 h-4" /> Add Credential
- </button>
- </div>
+      <div>
+        <h1 className="text-2xl font-bold">Password Vault</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {filtered.length} encrypted credential(s)
+        </p>
+      </div>
 
- {/* Filters */}
- <div className="flex flex-col md:flex-row gap-3">
- <div className="relative flex-1">
- <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
- <input
- type="text"
- value={search}
- onChange={(e) => setSearch(e.target.value)}
- placeholder="Search by title, username, URL, or tag..."
- className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
- />
- </div>
- <div className="grid grid-cols-2 sm:flex gap-3">
- <CustomSelect
- value={selectedCategory}
- onChange={setSelectedCategory}
- options={allCategories.map((c) => ({ value: c, label: c }))}
- className="w-full sm:w-44"
- />
- <CustomSelect
- value={sortBy}
- onChange={(v) => setSortBy(v as 'updated' | 'title')}
- options={[
- { value: 'updated', label: 'Sort: Recently Updated' },
- { value: 'title', label: 'Sort: Title (A-Z)' },
- ]}
- className="w-full sm:w-52"
- align="right"
- />
- </div>
- </div>
+      {/* Search, Filters & Add */}
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title, username, URL, or tag..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-3">
+          <CustomSelect
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            options={allCategories.map((c) => ({ value: c, label: c }))}
+            className="w-full sm:w-44"
+          />
+          <CustomSelect
+            value={sortBy}
+            onChange={(v) => setSortBy(v as 'updated' | 'title')}
+            options={[
+              { value: 'updated', label: 'Sort: Recently Updated' },
+              { value: 'title', label: 'Sort: Title (A-Z)' },
+            ]}
+            className="w-full sm:w-52"
+            align="right"
+          />
+          <button
+            onClick={() => {
+              setEditingCred(null);
+              setIsAddOpen(true);
+            }}
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shrink-0"
+          >
+            <Plus className="w-4 h-4" /> Add Credential
+          </button>
+        </div>
+      </div>
 
  {/* Credential List */}
  {filtered.length === 0 ? (
