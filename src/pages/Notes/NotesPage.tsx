@@ -288,13 +288,16 @@ export const NotesPage: React.FC = () => {
                     className={cn(
                       'w-full text-left p-3.5 rounded-xl transition-all',
                       selectedId === n.id
-                        ? 'ring-2 ring-indigo-500/60 ' + nTheme.card
-                        : nTheme.card + ' hover:opacity-90'
+                        ? nTheme.card
+                        : nTheme.card + ' opacity-75 hover:opacity-100'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold truncate">
-                        {n.title || 'Untitled Note'}
+                      <span className="flex items-center gap-2 text-sm font-semibold truncate">
+                        {selectedId === n.id && (
+                          <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                        )}
+                        <span className="truncate">{n.title || 'Untitled Note'}</span>
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
                         {n.pinned && <Pin className="w-3 h-3 text-indigo-500" />}
