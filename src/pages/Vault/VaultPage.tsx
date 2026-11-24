@@ -169,13 +169,13 @@ export const VaultPage: React.FC = () => {
                   <div
                     aria-hidden="true"
                     style={isCustomGradient ? { background: cred.accentColor } : undefined}
-                    className={`absolute inset-0 pointer-events-none dark:opacity-35 ${
+                    className={`absolute inset-0 !mt-0 pointer-events-none dark:opacity-35 ${
                       isCustomGradient ? '' : `bg-gradient-to-br ${cred.accentColor}`
                     }`}
                   />
                 )}
                 {hasGradient && <CardWavePattern pattern={cred.cardPattern} />}
-                <div className="flex items-start justify-between gap-3 relative z-10">
+                <div className="flex items-start justify-between gap-3 relative z-10 !mt-0">
                   <div
                     className="min-w-0 cursor-pointer"
                     onClick={() => setDetailCred(cred)}
