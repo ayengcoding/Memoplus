@@ -118,7 +118,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/40 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/10 dark:via-rose-500/5 dark:to-fuchsia-500/12">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/20 dark:via-rose-500/12 dark:to-fuchsia-500/22">
           <CardWavePattern pattern="waves" />
           <div className="relative z-10 flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Saved Passwords</span>
@@ -129,7 +129,7 @@ export const DashboardPage: React.FC = () => {
           <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeCredentials.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/40 backdrop-blur-md bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-indigo-500/20 dark:from-violet-500/10 dark:via-purple-500/5 dark:to-indigo-500/12">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-indigo-500/20 dark:from-violet-500/20 dark:via-purple-500/12 dark:to-indigo-500/22">
           <CardWavePattern pattern="dots" />
           <div className="relative z-10 flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Private Notes</span>
@@ -140,7 +140,7 @@ export const DashboardPage: React.FC = () => {
           <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeNotes.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/40 backdrop-blur-md bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/10 dark:via-teal-500/5 dark:to-cyan-500/12">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/20 dark:via-teal-500/12 dark:to-cyan-500/22">
           <CardWavePattern pattern="rings" />
           <div className="relative z-10 flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Secure Documents</span>
@@ -151,7 +151,7 @@ export const DashboardPage: React.FC = () => {
           <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeDocs.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/40 backdrop-blur-md bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-rose-500/20 dark:from-amber-500/10 dark:via-orange-500/5 dark:to-rose-500/12">
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-rose-500/20 dark:from-amber-500/20 dark:via-orange-500/12 dark:to-rose-500/22">
           <CardWavePattern pattern="bubbles" />
           <div className="relative z-10 flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Favorites</span>
