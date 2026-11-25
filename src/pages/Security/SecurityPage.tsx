@@ -12,7 +12,7 @@ import { useVault } from '@/contexts/VaultContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { encryptJson, decryptJson } from '@/services/encryption';
-import type { CredentialData, EncryptedPayload } from '@/types';
+import type { CredentialData, EncryptedPayload, NoteData } from '@/types';
 
 export const SecurityPage: React.FC = () => {
  const { user, profile } = useAuth();

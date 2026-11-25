@@ -79,8 +79,11 @@ export const DashboardPage: React.FC = () => {
       {/* Welcome + Quick Actions Inlined on Desktop */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Hi there👋, {profile?.displayName ?? 'Vault Owner'}
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+            <span>Hi there 👋</span>
+            <span className="block text-indigo-600 dark:text-indigo-400 mt-0.5">
+              {profile?.displayName ?? 'Vault Owner'}
+            </span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Everything is organized and right where you left it.
