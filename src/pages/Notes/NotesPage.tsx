@@ -743,7 +743,7 @@ export const NotesPage: React.FC = () => {
                   </div>
 
                   <div
-                    className="cm-editor-content flex-1 text-sm leading-relaxed text-slate-800 dark:text-slate-100"
+                    className="cm-editor-content flex-1 text-sm leading-relaxed text-slate-800 dark:text-slate-100 [&_img]:max-w-full sm:[&_img]:max-w-[420px] [&_img]:max-h-[260px] [&_img]:w-auto [&_img]:h-auto [&_img]:object-contain [&_img]:rounded-xl [&_img]:my-2"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeNote.content) }}
                   />
                 </div>
