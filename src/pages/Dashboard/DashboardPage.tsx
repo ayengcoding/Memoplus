@@ -21,7 +21,7 @@ import { CardWavePattern } from '@/components/common/CardWavePattern';
 
 export const DashboardPage: React.FC = () => {
   const { profile } = useAuth();
-  const { credentials, notes, documents } = useVault();
+  const { credentials, notes, documents, idCards } = useVault();
   const navigate = useNavigate();
 
   const activeCredentials = useMemo(
@@ -39,10 +39,11 @@ export const DashboardPage: React.FC = () => {
 
   const favoritesCount = useMemo(
     () =>
-      activeCredentials.filter((c) => c.favorite).length +
-      activeNotes.filter((n) => n.favorite).length +
-      activeDocs.filter((d) => d.favorite).length,
-    [activeCredentials, activeNotes, activeDocs]
+      credentials.filter((c) => !c.deletedAt && c.favorite).length +
+      notes.filter((n) => !n.deletedAt && n.favorite).length +
+      documents.filter((d) => !d.deletedAt && d.favorite).length +
+      idCards.filter((i) => !i.deletedAt && i.favorite).length,
+    [credentials, notes, documents, idCards]
   );
 
   const healthStats = useMemo(() => {
