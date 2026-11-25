@@ -280,11 +280,10 @@ export const CategoriesPage: React.FC = () => {
                       type="button"
                       onClick={() => setEditingDefaultColor(swatch)}
                       aria-label={`Select color ${swatch}`}
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center text-white transition-transform ${
-                        selected
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center text-white transition-transform ${selected
                           ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-900'
                           : 'opacity-80 hover:opacity-100 hover:scale-105'
-                      }`}
+                        }`}
                       style={{ backgroundColor: swatch }}
                     >
                       {selected && <Check className="w-4 h-4" />}
@@ -404,11 +403,10 @@ export const CategoriesPage: React.FC = () => {
                         type="button"
                         onClick={() => setColor(swatch)}
                         aria-label={`Select color ${swatch}`}
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center text-white transition-transform ${
-                          selected
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center text-white transition-transform ${selected
                             ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-900'
                             : 'opacity-80 hover:opacity-100 hover:scale-105'
-                        }`}
+                          }`}
                         style={{ backgroundColor: swatch }}
                       >
                         {selected && <Check className="w-4 h-4" />}
