@@ -36,7 +36,10 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
 export async function saveUserProfile(profile: UserProfile): Promise<void> {
  const firestore = requireDb();
  const ref = doc(firestore, 'users', profile.uid);
- await setDoc(ref, profile, { merge: true });
+ const sanitized = Object.fromEntries(
+    Object.entries(profile).filter(([, value]) => value !== undefined)
+  );
+  await setDoc(ref, sanitized, { merge: true });
 }
 
 export async function fetchCollectionRecords<T>(
