@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   Archive,
   ArrowLeft,
   Bold,
@@ -225,6 +228,33 @@ export const NotesPage: React.FC = () => {
   };
 
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedImgRef = useRef<HTMLImageElement | null>(null);
+
+  const execAlign = (align: 'left' | 'center' | 'right') => {
+    const img = selectedImgRef.current;
+    if (img && editorRef.current?.contains(img)) {
+      img.style.display = 'block';
+      img.style.marginTop = '8px';
+      img.style.marginBottom = '8px';
+      img.style.marginLeft = align === 'left' ? '0' : 'auto';
+      img.style.marginRight = align === 'right' ? '0' : 'auto';
+      selectedImgRef.current = null;
+      if (activeNote) {
+        triggerAutoSave(
+          activeNote,
+          title,
+          editorRef.current.innerHTML,
+          category,
+          tagsInput,
+          bgColor
+        );
+      }
+      return;
+    }
+    execFormat(
+      align === 'left' ? 'justifyLeft' : align === 'center' ? 'justifyCenter' : 'justifyRight'
+    );
+  };
 
   const handleInsertLink = () => {
     const url = window.prompt('Enter URL (https://...)');
@@ -675,6 +705,31 @@ export const NotesPage: React.FC = () => {
                     >
                       <ListOrdered className="w-4 h-4" />
                     </button>
+                    <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1" />
+                    <button
+                      type="button"
+                      onClick={() => execAlign('left')}
+                      className="p-1.5 rounded-lg hover:bg-white/70 dark:hover:bg-navy-800"
+                      title="Align Left"
+                    >
+                      <AlignLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => execAlign('center')}
+                      className="p-1.5 rounded-lg hover:bg-white/70 dark:hover:bg-navy-800"
+                      title="Align Center"
+                    >
+                      <AlignCenter className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => execAlign('right')}
+                      className="p-1.5 rounded-lg hover:bg-white/70 dark:hover:bg-navy-800"
+                      title="Align Right"
+                    >
+                      <AlignRight className="w-4 h-4" />
+                    </button>
                     <button
                       type="button"
                       onClick={handleInsertLink}
@@ -706,6 +761,9 @@ export const NotesPage: React.FC = () => {
                     ref={editorRef}
                     contentEditable
                     suppressContentEditableWarning
+                    onClick={(e) => {
+                      selectedImgRef.current = e.target instanceof HTMLImageElement ? e.target : null;
+                    }}
                     onInput={() => {
                       if (editorRef.current) {
                         triggerAutoSave(
