@@ -144,7 +144,7 @@ export const IdsPage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
           {filtered.map((card) => {
             const isRevealed = revealedIds.has(card.id);
             const isCustom = Boolean(card.accentColor?.startsWith('linear-gradient('));
@@ -153,7 +153,7 @@ export const IdsPage: React.FC = () => {
               <div
                 key={card.id}
                 onClick={() => setViewingCard(card)}
-                className="relative overflow-hidden rounded-2xl bg-white dark:bg-navy-900 text-white p-5 cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[196px]"
+                className="relative overflow-hidden rounded-2xl bg-white dark:bg-navy-900 text-white p-3.5 sm:p-5 cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between min-h-[144px] sm:min-h-[196px]"
               >
                 {/* Translucent Gradient Layer (more transparent in dark mode) */}
                 <div
@@ -172,7 +172,7 @@ export const IdsPage: React.FC = () => {
                       <ShieldCheck className="w-3 h-3" />
                       {card.issuingAgency || 'Verified ID'}
                     </span>
-                    <h3 className="text-base font-bold mt-1.5 leading-snug">{getIdTypeLabel(card.idType)}</h3>
+                    <h3 className="text-sm sm:text-base font-bold mt-1 sm:mt-1.5 leading-snug">{getIdTypeLabel(card.idType)}</h3>
                   </div>
 
                   <div
@@ -211,10 +211,10 @@ export const IdsPage: React.FC = () => {
 
                 {/* ID Number Row */}
                 <div
-                  className="my-4 flex items-center justify-between gap-2 bg-black/20 backdrop-blur-sm rounded-xl px-3.5 py-2.5 relative z-10"
+                  className="my-2 sm:my-4 flex items-center justify-between gap-2 bg-black/20 backdrop-blur-sm rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2.5 relative z-10"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <span className="font-mono text-sm tracking-wider truncate">
+                  <span className="font-mono text-xs sm:text-sm tracking-wider truncate">
                     {isRevealed ? card.idNumber : maskIdNumber(card.idNumber)}
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
@@ -235,7 +235,7 @@ export const IdsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-end justify-between text-xs relative z-10">
+                <div className="flex items-end justify-between text-[11px] sm:text-xs relative z-10">
                   <div className="min-w-0">
                     <p className="text-[10px] uppercase tracking-wider text-white/70">Holder</p>
                     <p className="font-semibold truncate">{card.fullName}</p>
