@@ -159,9 +159,16 @@ export const CategoriesPage: React.FC = () => {
           return (
             <div
               key={cat}
-              className="p-4 rounded-2xl bg-white dark:bg-navy-900 flex items-center justify-between gap-2"
+              className="relative overflow-hidden p-4 rounded-2xl bg-white/65 dark:bg-navy-900/50 backdrop-blur-md flex items-center justify-between gap-2"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: `linear-gradient(135deg, ${catColor}24 0%, ${catColor}0d 55%, ${catColor}30 100%)`,
+                }}
+              />
+              <div className="relative z-10 flex items-center gap-3 min-w-0">
                 <div
                   className="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0"
                   style={{ backgroundColor: catColor }}
@@ -170,11 +177,11 @@ export const CategoriesPage: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{cat}</p>
-                  <p className="text-[11px] text-slate-500">{countItems(cat)} item(s)</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{countItems(cat)} item(s)</p>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-navy-800 text-slate-500">
+              <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                <span className="text-[10px] px-2 py-0.5 rounded bg-white/60 dark:bg-navy-800/80 text-slate-600 dark:text-slate-300">
                   Default
                 </span>
                 <button
@@ -183,7 +190,7 @@ export const CategoriesPage: React.FC = () => {
                     setEditingDefaultCat(cat);
                     setEditingDefaultColor(catColor);
                   }}
-                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400 hover:text-indigo-500 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-white/60 dark:hover:bg-navy-800/80 text-slate-500 dark:text-slate-400 hover:text-indigo-500 transition-colors"
                   title="Edit color"
                   aria-label={`Edit color for ${cat}`}
                 >
@@ -199,9 +206,16 @@ export const CategoriesPage: React.FC = () => {
           return (
             <div
               key={cat.id}
-              className="p-4 rounded-2xl bg-white dark:bg-navy-900 flex items-center justify-between"
+              className="relative overflow-hidden p-4 rounded-2xl bg-white/65 dark:bg-navy-900/50 backdrop-blur-md flex items-center justify-between"
             >
-              <div className="flex items-center gap-3">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: `linear-gradient(135deg, ${cat.color}24 0%, ${cat.color}0d 55%, ${cat.color}30 100%)`,
+                }}
+              />
+              <div className="relative z-10 flex items-center gap-3">
                 <div
                   className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
                   style={{ backgroundColor: cat.color }}
@@ -210,12 +224,12 @@ export const CategoriesPage: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-sm font-semibold">{cat.name}</p>
-                  <p className="text-[11px] text-slate-500">{countItems(cat.name)} item(s)</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{countItems(cat.name)} item(s)</p>
                 </div>
               </div>
               <button
                 onClick={() => deleteCustomCategory(cat.id)}
-                className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"
+                className="relative z-10 p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-500 dark:text-slate-400 hover:text-rose-500"
                 title="Delete category"
               >
                 <Trash2 className="w-4 h-4" />
