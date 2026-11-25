@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
+  ChevronRight,
   CreditCard,
   FileKey2,
   FileText,
@@ -200,11 +201,14 @@ export const DashboardPage: React.FC = () => {
 
       {/* Recent Credentials & Recent Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
+        <div className="p-0 sm:p-5 rounded-2xl bg-transparent sm:bg-white dark:bg-transparent sm:dark:bg-navy-900">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold">Recent Credentials</h2>
-            <Link to="/vault" className="text-xs text-indigo-500 hover:underline">
-              View all
+            <Link
+              to="/vault"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-indigo-500 hover:underline"
+            >
+              View All <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           {recentCreds.length === 0 ? (
@@ -217,7 +221,7 @@ export const DashboardPage: React.FC = () => {
                 <div
                   key={c.id}
                   onClick={() => navigate('/vault')}
-                  className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-100 dark:hover:bg-navy-800/70 cursor-pointer flex items-center justify-between transition-colors"
+                  className="p-3 rounded-xl bg-white sm:bg-slate-100 dark:bg-navy-900 sm:dark:bg-navy-850 hover:bg-slate-50 sm:hover:bg-slate-100 dark:hover:bg-navy-800/70 cursor-pointer flex items-center justify-between transition-colors"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold truncate">{c.title}</p>
@@ -232,11 +236,14 @@ export const DashboardPage: React.FC = () => {
           )}
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 ">
+        <div className="p-0 sm:p-5 rounded-2xl bg-transparent sm:bg-white dark:bg-transparent sm:dark:bg-navy-900">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold">Recently Edited Notes</h2>
-            <Link to="/notes" className="text-xs text-indigo-500 hover:underline">
-              View all
+            <Link
+              to="/notes"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-indigo-500 hover:underline"
+            >
+              View All <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           {recentNotes.length === 0 ? (
@@ -249,7 +256,7 @@ export const DashboardPage: React.FC = () => {
                 <div
                   key={n.id}
                   onClick={() => navigate('/notes')}
-                  className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-100 dark:hover:bg-navy-800/70 cursor-pointer transition-colors"
+                  className="p-3 rounded-xl bg-white sm:bg-slate-100 dark:bg-navy-900 sm:dark:bg-navy-850 hover:bg-slate-50 sm:hover:bg-slate-100 dark:hover:bg-navy-800/70 cursor-pointer transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-semibold truncate">{n.title || 'Untitled Note'}</p>
