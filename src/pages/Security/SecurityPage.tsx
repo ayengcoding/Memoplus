@@ -12,17 +12,20 @@ import { useVault } from '@/contexts/VaultContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { encryptJson, decryptJson } from '@/services/encryption';
-import type { CredentialData, EncryptedPayload, NoteData } from '@/types';
+import type { CredentialData, EncryptedPayload, IdCardData, NoteData } from '@/types';
 
 export const SecurityPage: React.FC = () => {
  const { user, profile } = useAuth();
  const {
  credentials,
+    notes,
+    idCards,
  activityLogs,
  lockVault,
  changeMasterPassword,
  addCredential,
     addNote,
+    addIdCard,
  getActiveDek,
  logActivity,
  } = useVault();
@@ -35,6 +38,8 @@ export const SecurityPage: React.FC = () => {
  const importInputRef = useRef<HTMLInputElement | null>(null);
 
  const activeCreds = useMemo(() => credentials.filter((c) => !c.deletedAt), [credentials]);
+  const activeNotes = useMemo(() => notes.filter((n) => !n.deletedAt), [notes]);
+  const activeIdCards = useMemo(() => idCards.filter((i) => !i.deletedAt), [idCards]);
 
  const audit = useMemo(() => {
  const weakList = activeCreds.filter((c) => evaluatePasswordStrength(c.password).score <= 1);
@@ -89,6 +94,8 @@ export const SecurityPage: React.FC = () => {
  exportedAt: Date.now(),
  account: user?.email,
  credentials: activeCreds,
+      notes: activeNotes,
+      idCards: activeIdCards,
  },
  dek
  );
@@ -124,11 +131,11 @@ export const SecurityPage: React.FC = () => {
  let importedCount = 0;
       let importedNotesCount = 0;
  if (parsed.encryptedData) {
- const decrypted = await decryptJson<{ credentials: CredentialData[] }>(
+ const decrypted = await decryptJson<{ credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] }>(
  parsed.encryptedData,
  dek
  );
- for (const c of decrypted.credentials) {
+ for (const c of decrypted.credentials ?? []) {
  await addCredential({
  title: c.title,
  url: c.url ?? '',
@@ -138,10 +145,39 @@ export const SecurityPage: React.FC = () => {
  notes: c.notes ?? '',
  tags: c.tags ?? [],
  expiresAt: c.expiresAt ?? null,
+            ...(c.accentColor ? { accentColor: c.accentColor } : {}),
+            ...(c.cardPattern ? { cardPattern: c.cardPattern } : {}),
  });
  importedCount++;
  }
- } else {
+         for (const n of decrypted.notes ?? []) {
+          await addNote({
+            title: n.title || 'Untitled Note',
+            content: n.content ?? '',
+            category: n.category ?? 'Other',
+            tags: n.tags ?? [],
+            ...(n.bgColor ? { bgColor: n.bgColor } : {}),
+          });
+          importedNotesCount++;
+        }
+        for (const card of decrypted.idCards ?? []) {
+          await addIdCard({
+            idType: card.idType,
+            idNumber: card.idNumber,
+            fullName: card.fullName,
+            issuingAgency: card.issuingAgency ?? '',
+            issueDate: card.issueDate ?? '',
+            expiryDate: card.expiryDate ?? '',
+            notes: card.notes ?? '',
+            ...(card.cvv ? { cvv: card.cvv } : {}),
+            ...(card.pin ? { pin: card.pin } : {}),
+            ...(card.accentColor ? { accentColor: card.accentColor } : {}),
+            ...(card.cardPattern ? { cardPattern: card.cardPattern } : {}),
+            ...(card.frontImageBase64 ? { frontImageBase64: card.frontImageBase64 } : {}),
+            ...(card.backImageBase64 ? { backImageBase64: card.backImageBase64 } : {}),
+          });
+        }
+      } else {
         if (Array.isArray(parsed.credentials)) {
  for (const c of parsed.credentials) {
  await addCredential({
@@ -153,6 +189,8 @@ export const SecurityPage: React.FC = () => {
  notes: c.notes ?? '',
  tags: c.tags ?? [],
  expiresAt: c.expiresAt ?? null,
+            ...(c.accentColor ? { accentColor: c.accentColor } : {}),
+            ...(c.cardPattern ? { cardPattern: c.cardPattern } : {}),
  });
  importedCount++;
  }
@@ -346,7 +384,7 @@ export const SecurityPage: React.FC = () => {
  <button
  type="button"
  onClick={() => importInputRef.current?.click()}
- className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-navy-800 text-xs font-semibold"
+ className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors"
  >
  <Upload className="w-4 h-4" /> Import Backup
  </button>
