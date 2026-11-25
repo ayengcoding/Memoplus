@@ -35,6 +35,24 @@
       "content": "<h2>Monthly Checklist</h2><ul><li>Electricity &amp; Water due by the 15th</li><li>Internet &amp; Mobile plan renewal</li><li>Keep receipts in Secure Documents</li></ul>",
       "category": "Other",
       "tags": ["personal", "bills"]
+    },
+    {
+      "title": "Secret Classic Cola Recipe (Vault Only)",
+      "content": "<h2>Craft Cola Syrup Formula</h2><p><i>Strictly confidential family kitchen experiment — stored in encrypted Private Notepad.</i></p><h2>Ingredients</h2><ul><li><b>2 cups</b> caramelized brown sugar &amp; water base</li><li><b>1 tbsp</b> fresh lime zest &amp; <b>1 tbsp</b> orange zest</li><li><b>1 tsp</b> ground cinnamon &amp; <b>1/2 tsp</b> nutmeg</li><li><b>1 tsp</b> pure vanilla extract</li><li><b>1/2 tsp</b> coriander seed (crushed)</li><li><b>1 cup</b> sparkling carbonated water (per glass)</li></ul><h2>Preparation Steps</h2><ol><li>Simmer sugar and water until deep amber caramel forms.</li><li>Steep citrus zests and warm spices for 15 minutes off heat.</li><li>Strain through fine cheesecloth and stir in vanilla extract.</li><li>Chill syrup, then mix <b>2 tbsp</b> syrup over ice with sparkling water.</li></ol>",
+      "category": "Other",
+      "tags": ["recipe", "secret", "cola"]
+    },
+    {
+      "title": "Home Wi-Fi & Smart Home Access",
+      "content": "<h2>Network Credentials</h2><ul><li><b>Main 5GHz SSID:</b> HomeVault_5G</li><li><b>Guest Wi-Fi:</b> HomeVault_Guest (Rotate monthly)</li><li><b>Router Admin IP:</b> 192.168.1.1</li></ul><p>Keep guest QR code screenshot in Secure Documents.</p>",
+      "category": "Other",
+      "tags": ["wifi", "home", "network"]
+    },
+    {
+      "title": "Business Trip & Travel Checklist",
+      "content": "<h2>Before Departure</h2><ul><li>Verify Digital ID backups (Passport, Driver's License, PhilHealth)</li><li>Enable offline IndexedDB cache before flight</li><li>Pack hardware 2FA security key and backup charger</li></ul>",
+      "category": "Work",
+      "tags": ["travel", "checklist"]
     }
   ]
 }
