@@ -715,7 +715,7 @@ export const NotesPage: React.FC = () => {
                         );
                       }
                     }}
-                    className="cm-editor-content flex-1 min-h-[340px] p-4 rounded-xl bg-black/5 dark:bg-black/20 text-sm overflow-y-auto"
+                    className="cm-editor-content flex-1 min-h-[340px] p-4 rounded-xl bg-black/5 dark:bg-black/20 text-sm overflow-y-auto [&_img]:max-w-full sm:[&_img]:max-w-[420px] [&_img]:max-h-[260px] [&_img]:w-auto [&_img]:h-auto [&_img]:object-contain [&_img]:rounded-xl [&_img]:my-2"
                   />
                 </>
               ) : (
