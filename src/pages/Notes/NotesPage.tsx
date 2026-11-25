@@ -715,14 +715,14 @@ export const NotesPage: React.FC = () => {
                         );
                       }
                     }}
-                    className="cm-editor-content flex-1 min-h-[340px] p-4 rounded-xl bg-black/5 dark:bg-black/20 text-sm overflow-y-auto [&_img]:max-w-full sm:[&_img]:max-w-[420px] [&_img]:max-h-[260px] [&_img]:w-auto [&_img]:h-auto [&_img]:object-contain [&_img]:rounded-xl [&_img]:my-2"
+                    className="cm-editor-content flex-1 min-h-[340px] p-4 rounded-xl bg-black/5 dark:bg-black/20 text-sm overflow-y-auto [-webkit-tap-highlight-color:transparent] [&_img]:max-w-full sm:[&_img]:max-w-[420px] [&_img]:max-h-[260px] [&_img]:w-auto [&_img]:h-auto [&_img]:object-contain [&_img]:rounded-xl [&_img]:my-2"
                   />
                 </>
               ) : (
                 /* Clean Google Keep-style View Mode */
                 <div
                   onDoubleClick={() => setIsEditing(true)}
-                  className="flex-1 flex flex-col min-h-0 overflow-y-auto py-2"
+                  className="flex-1 flex flex-col min-h-0 overflow-y-auto py-2 select-none touch-manipulation [-webkit-tap-highlight-color:transparent]"
                 >
                   <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
                     {activeNote.title || 'Untitled Note'}
