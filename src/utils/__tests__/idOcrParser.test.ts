@@ -56,5 +56,26 @@ describe('ID OCR Parser', () => {
     expect(parsed.idNumber).toBe('1234-5678-9101-1213');
     expect(parsed.fullName).toBe('JUAN MARTINEZ DELA CRUZ');
   });
+
+  it('extracts PRC ID First-Middle-Last name, Registration Date, and Valid Until date', () => {
+    const sample = `
+      Republic of the Philippines
+      PROFESSIONAL REGULATION COMMISSION
+      PROFESSIONAL IDENTIFICATION CARD
+      LAST NAME ► DELA ROSA
+      FIRST NAME ► CARLO
+      MIDDLE NAME ► MENDOZA
+      REGISTRATION NO. ► 0284713
+      REGISTRATION DATE ► 03/10/2025
+      VALID UNTIL ► 03/10/2030
+    `;
+    const parsed = parseIdText(sample);
+    expect(parsed.idType).toBe('PRC License');
+    expect(parsed.issuingAgency).toBe('PRC');
+    expect(parsed.idNumber).toBe('0284713');
+    expect(parsed.fullName).toBe('CARLO MENDOZA DELA ROSA');
+    expect(parsed.issueDate).toBe('2025-03-10');
+    expect(parsed.expiryDate).toBe('2030-03-10');
+  });
 });
 

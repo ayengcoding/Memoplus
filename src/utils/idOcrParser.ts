@@ -93,6 +93,9 @@ export function parseIdText(rawText: string): ExtractedIdFields {
   const card16Match = rawText.match(/\b(?:\d{4}[\s-]){3}\d{4}\b/);
   const philHealthMatch = rawText.match(/\b\d{2}\s*-\s*\d{9}\s*-\s*\d\b/);
   const tinMatch = rawText.match(/\b\d{3}\s*-\s*\d{3}\s*-\s*\d{3}(?:\s*-\s*\d{3})?\b/);
+  const regNoMatch = rawText.match(
+    /(?:REGISTRATION\s*NO\.?|REG\.?\s*NO\.?|LICENSE\s*NO\.?|ID\s*NO\.?)[:\s►▶>|•\-]*([A-Z0-9-]{5,20})/i
+  );
 
   if (sssMatch) {
     result.idNumber = sssMatch[0].replace(/\s+/g, '');
@@ -104,6 +107,8 @@ export function parseIdText(rawText: string): ExtractedIdFields {
     result.idNumber = card16Match[0].replace(/\s+/g, ' ').trim();
   } else if (tinMatch) {
     result.idNumber = tinMatch[0].replace(/\s+/g, '');
+  } else if (regNoMatch) {
+    result.idNumber = regNoMatch[1].trim();
   }
 
   // 3. Extract Name from common ID labels (Given / Middle / Surname or Full Name)
@@ -112,7 +117,7 @@ export function parseIdText(rawText: string): ExtractedIdFields {
       const m = lines[i].match(labelRegex);
       if (m) {
         const inline = cleanNamePart(
-          lines[i].slice((m.index ?? 0) + m[0].length).replace(/^[:/\s-]+/, '')
+          lines[i].slice((m.index ?? 0) + m[0].length).replace(/^[:/\s\-►▶>|•]+/, '')
         );
         if (
           inline.replace(/[^A-Za-z]/g, '').length >= 2 &&
@@ -136,7 +141,7 @@ export function parseIdText(rawText: string): ExtractedIdFields {
     return undefined;
   };
 
-  const given = extractAfterLabel(/\b(?:MGA\s*PANGALAN\s*\/\s*)?GIVEN\s*NAMES?\b|\bMGA\s*PANGALAN\b/i);
+  const given = extractAfterLabel(/\b(?:MGA\s*PANGALAN\s*\/\s*)?(?:GIVEN|FIRST)\s*NAMES?\b|\bMGA\s*PANGALAN\b/i);
   const middle = extractAfterLabel(/\b(?:GITNANG\s*APELYIDO\s*\/\s*)?MIDDLE\s*NAMES?\b|\bGITNANG\s*APELYIDO\b/i);
   const surname = extractAfterLabel(/\b(?:APELYIDO\s*\/\s*)?(?:SURNAME|LAST\s*NAME)\b|\bAPELYIDO\b/i);
 
@@ -159,11 +164,51 @@ export function parseIdText(rawText: string): ExtractedIdFields {
   }
 
   // 4. Extract Expiry / Issue Dates & CVV
+  const normalizeIsoDate = (raw: string): string => {
+    const trimmed = raw.trim();
+    const iso = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (iso) {
+      return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+    }
+    const slash = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (slash) {
+      const a = Number(slash[1]);
+      const b = Number(slash[2]);
+      const yyyy = slash[3];
+      const [mm, dd] = a <= 12 ? [a, b] : b <= 12 ? [b, a] : [a, b];
+      return `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    }
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      const yyyy = parsed.getFullYear();
+      const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+      const dd = String(parsed.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    return trimmed;
+  };
+
+  const dateValuePattern =
+    '([A-Za-z]{3,9}\\s+\\d{1,2},?\\s+\\d{4}|\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}|\\d{1,2}[-/]\\d{1,2}[-/]\\d{4}|\\d{2}\\/\\d{2})';
+
+  const issueMatch = rawText.match(
+    new RegExp(
+      `(?:REGISTRATION\\s*DATE|REG\\.?\\s*DATE|ISSUED?\\s*DATE|DATE\\s*(?:OF\\s*)?ISSUED?)[:\\s►▶>|•\\-]*${dateValuePattern}`,
+      'i'
+    )
+  );
+  if (issueMatch) {
+    result.issueDate = normalizeIsoDate(issueMatch[1]);
+  }
+
   const validThru = rawText.match(
-    /(?:VALID\s*THRU|EXPIRY|EXPIRES?)[:\s]*(\d{2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i
+    new RegExp(
+      `(?:VALID\\s*(?:THRU|UNTIL)|EXPIR(?:Y|ES|ATION)(?:\\s*DATE)?|DATE\\s*OF\\s*EXPIRY|EXP\\.?\\s*DATE)[:\\s►▶>|•\\-]*${dateValuePattern}`,
+      'i'
+    )
   );
   if (validThru) {
-    result.expiryDate = validThru[1];
+    result.expiryDate = normalizeIsoDate(validThru[1]);
   }
 
   const cvvMatch = rawText.match(/\b(?:CVV|CVC|CVV2)[:\s]*(\d{3,4})\b/i);

@@ -162,7 +162,11 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  setIssuingAgency(extracted.issuingAgency);
  filledCount++;
  }
- if (extracted.expiryDate && (overwrite || !expiryDate.trim())) {
+ if (extracted.issueDate && (overwrite || !issueDate.trim())) {
+        setIssueDate(extracted.issueDate);
+        filledCount++;
+      }
+      if (extracted.expiryDate && (overwrite || !expiryDate.trim())) {
  setExpiryDate(extracted.expiryDate);
  filledCount++;
  }
