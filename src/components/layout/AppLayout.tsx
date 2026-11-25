@@ -210,12 +210,12 @@ export const AppLayout: React.FC = () => {
 
             {/* Mobile Drawer */}
             {mobileOpen && (
-                <div className="fixed inset-0 z-50 lg:hidden flex">
+                <div className="fixed inset-0 z-50 lg:hidden flex p-3">
                     <div
                         className="fixed inset-0 bg-black/60 backdrop-blur-sm"
                         onClick={() => setMobileOpen(false)}
                     />
-                    <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-navy-900 flex flex-col h-full z-10">
+                    <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-navy-900 rounded-3xl overflow-hidden flex flex-col h-full z-10 animate-slide-up">
                         <div className="h-16 px-5 flex items-center justify-between ">
                             <BrandLogo size="sm" />
                             <button
@@ -383,17 +383,21 @@ export const AppLayout: React.FC = () => {
                             onClick={toggleTheme}
                             aria-label="Toggle theme"
                             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                            className="lg:order-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
+                            className="lg:order-1 lg:mr-2 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors shrink-0"
                         >
                             {theme === 'dark' ? (
                                 <>
                                     <Sun className="w-4 h-4" />
-                                    <span>Light</span>
+                                    <span>
+                                        Light<span className="hidden lg:inline"> Mode</span>
+                                    </span>
                                 </>
                             ) : (
                                 <>
                                     <Moon className="w-4 h-4" />
-                                    <span>Dark</span>
+                                    <span>
+                                        Dark<span className="hidden lg:inline"> Mode</span>
+                                    </span>
                                 </>
                             )}
                         </button>
