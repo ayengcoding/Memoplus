@@ -3,13 +3,47 @@ import { getIdTypeLabel, type VaultIdCard } from '@/types';
 export type IdLayoutMode = 'vertical' | 'horizontal';
 export type IdPrintSize = 'actual' | 'enlarged' | 'full';
 
-async function getImageDimensions(
+async function loadNormalizedImage(
   dataUrl: string
-): Promise<{ width: number; height: number }> {
+): Promise<{ dataUrl: string; format: 'PNG' | 'JPEG'; width: number; height: number }> {
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve({ width: img.width || 1, height: img.height || 1 });
-    img.onerror = () => resolve({ width: 85.6, height: 54 });
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const width = img.naturalWidth || img.width || 1;
+      const height = img.naturalHeight || img.height || 1;
+      const isPng = dataUrl.startsWith('data:image/png');
+      const isJpeg = dataUrl.startsWith('data:image/jpeg') || dataUrl.startsWith('data:image/jpg');
+      if (isPng || isJpeg) {
+        resolve({ dataUrl, format: isPng ? 'PNG' : 'JPEG', width, height });
+        return;
+      }
+      // Convert WebP / AVIF / SVG / other browser-supported formats to PNG for jsPDF
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve({ dataUrl, format: 'JPEG', width, height });
+        return;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve({
+        dataUrl: canvas.toDataURL('image/jpeg', 0.92),
+        format: 'JPEG',
+        width,
+        height,
+      });
+    };
+    img.onerror = () =>
+      resolve({
+        dataUrl,
+        format: dataUrl.includes('image/png') ? 'PNG' : 'JPEG',
+        width: 85.6,
+        height: 54,
+      });
     img.src = dataUrl;
   });
 }
@@ -64,24 +98,22 @@ export async function downloadIdAsPdf(
       const totalRowWidth = maxW * 2 + gap;
       const startX = size === 'full' ? margin : Math.max(margin, (pageWidth - totalRowWidth) / 2);
       for (let i = 0; i < images.length; i++) {
-        const dims = await getImageDimensions(images[i]);
-        const ratio = Math.min(maxW / dims.width, maxH / dims.height);
-        const w = dims.width * ratio;
-        const h = dims.height * ratio;
+        const imgData = await loadNormalizedImage(images[i]);
+        const ratio = Math.min(maxW / imgData.width, maxH / imgData.height);
+        const w = imgData.width * ratio;
+        const h = imgData.height * ratio;
         const x = startX + i * (maxW + gap);
-        const format = images[i].includes('image/png') ? 'PNG' : 'JPEG';
-        doc.addImage(images[i], format, x, margin, w, h);
+        doc.addImage(imgData.dataUrl, imgData.format, x, margin, w, h);
       }
     } else {
       let y = margin;
       for (let i = 0; i < images.length; i++) {
-        const dims = await getImageDimensions(images[i]);
-        const ratio = Math.min(maxW / dims.width, maxH / dims.height);
-        const w = dims.width * ratio;
-        const h = dims.height * ratio;
+        const imgData = await loadNormalizedImage(images[i]);
+        const ratio = Math.min(maxW / imgData.width, maxH / imgData.height);
+        const w = imgData.width * ratio;
+        const h = imgData.height * ratio;
         const x = (pageWidth - w) / 2;
-        const format = images[i].includes('image/png') ? 'PNG' : 'JPEG';
-        doc.addImage(images[i], format, x, y, w, h);
+        doc.addImage(imgData.dataUrl, imgData.format, x, y, w, h);
         y += h + gap;
       }
     }
@@ -110,12 +142,12 @@ export function printIdCard(
     size === 'actual'
       ? 'width: 85.6mm; max-height: 54mm;'
       : size === 'enlarged'
-      ? isHorizontal
-        ? 'width: 90mm; max-height: 57mm;'
-        : 'width: 125mm; max-height: 79mm;'
-      : isHorizontal
-      ? 'max-width: 48%; max-height: 85vh;'
-      : `max-width: 100%; max-height: ${images.length === 2 ? '44vh' : '85vh'};`;
+        ? isHorizontal
+          ? 'width: 90mm; max-height: 57mm;'
+          : 'width: 125mm; max-height: 79mm;'
+        : isHorizontal
+          ? 'max-width: 48%; max-height: 85vh;'
+          : `max-width: 100%; max-height: ${images.length === 2 ? '44vh' : '85vh'};`;
 
   win.document.write(`<!doctype html>
 <html>
