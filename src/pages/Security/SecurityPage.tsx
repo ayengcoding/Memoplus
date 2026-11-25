@@ -6,7 +6,10 @@ import {
  KeyRound,
  Lock,
  ShieldCheck,
- Upload,
+ Eye,
+  EyeOff,
+  Upload,
+  X,
 } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,6 +39,14 @@ export const SecurityPage: React.FC = () => {
  const [masterMsg, setMasterMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
  const [busy, setBusy] = useState(false);
  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<{
+    encryptedData: EncryptedPayload;
+    vaultKeyConfig: UserVaultKeyConfig;
+  } | null>(null);
+  const [backupPassword, setBackupPassword] = useState('');
+  const [showBackupPass, setShowBackupPass] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
 
  const activeCreds = useMemo(() => credentials.filter((c) => !c.deletedAt), [credentials]);
   const activeNotes = useMemo(() => notes.filter((n) => !n.deletedAt), [notes]);
@@ -115,7 +126,96 @@ export const SecurityPage: React.FC = () => {
  await logActivity('vault_export', 'Exported AES-256-GCM encrypted vault backup');
  };
 
- const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+   const importDecryptedData = async (decrypted: {
+    credentials?: CredentialData[];
+    notes?: NoteData[];
+    idCards?: IdCardData[];
+  }) => {
+    let importedCount = 0;
+    let importedNotesCount = 0;
+    let importedIdsCount = 0;
+
+    for (const c of decrypted.credentials ?? []) {
+      await addCredential({
+        title: c.title,
+        url: c.url ?? '',
+        username: c.username,
+        password: c.password,
+        category: c.category ?? 'Other',
+        notes: c.notes ?? '',
+        tags: c.tags ?? [],
+        expiresAt: c.expiresAt ?? null,
+        ...(c.accentColor ? { accentColor: c.accentColor } : {}),
+        ...(c.cardPattern ? { cardPattern: c.cardPattern } : {}),
+      });
+      importedCount++;
+    }
+    for (const n of decrypted.notes ?? []) {
+      await addNote({
+        title: n.title || 'Untitled Note',
+        content: n.content ?? '',
+        category: n.category ?? 'Other',
+        tags: n.tags ?? [],
+        ...(n.bgColor ? { bgColor: n.bgColor } : {}),
+      });
+      importedNotesCount++;
+    }
+    for (const card of decrypted.idCards ?? []) {
+      await addIdCard({
+        idType: card.idType,
+        idNumber: card.idNumber,
+        fullName: card.fullName,
+        issuingAgency: card.issuingAgency ?? '',
+        issueDate: card.issueDate ?? '',
+        expiryDate: card.expiryDate ?? '',
+        notes: card.notes ?? '',
+        ...(card.cvv ? { cvv: card.cvv } : {}),
+        ...(card.pin ? { pin: card.pin } : {}),
+        ...(card.accentColor ? { accentColor: card.accentColor } : {}),
+        ...(card.cardPattern ? { cardPattern: card.cardPattern } : {}),
+        ...(card.frontImageBase64 ? { frontImageBase64: card.frontImageBase64 } : {}),
+        ...(card.backImageBase64 ? { backImageBase64: card.backImageBase64 } : {}),
+      });
+      importedIdsCount++;
+    }
+
+    const totalImported = importedCount + importedNotesCount + importedIdsCount;
+    await logActivity(
+      'vault_import',
+      `Imported ${importedCount} credential(s), ${importedNotesCount} note(s), and ${importedIdsCount} ID(s)`
+    );
+    setMasterMsg({
+      type: 'ok',
+      text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s), ${importedIdsCount} ID(s)) into vault.`,
+    });
+  };
+
+  const handleUnlockBackupImport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingBackup || !backupPassword) return;
+    setBackupBusy(true);
+    setBackupError(null);
+    try {
+      const backupDek = await unlockVaultWithPassword(
+        backupPassword,
+        pendingBackup.vaultKeyConfig
+      );
+      const decrypted = await decryptJson<{
+        credentials?: CredentialData[];
+        notes?: NoteData[];
+        idCards?: IdCardData[];
+      }>(pendingBackup.encryptedData, backupDek);
+      await importDecryptedData(decrypted);
+      setPendingBackup(null);
+      setBackupPassword('');
+    } catch {
+      setBackupError('Incorrect Master Password for this backup file.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
  const file = e.target.files?.[0];
  const dek = getActiveDek();
  if (!file || !dek) return;
@@ -143,17 +243,13 @@ export const SecurityPage: React.FC = () => {
           if (!parsed.vaultKeyConfig) {
             throw new Error('Failed to decrypt backup with your current vault key.');
           }
-          const backupPass = window.prompt(
-            'This backup was created with a different vault key. Enter the Master Password used when this backup was exported:'
-          );
-          if (!backupPass) {
-            throw new Error('Import cancelled. Master Password is required for this backup.');
-          }
-          const backupDek = await unlockVaultWithPassword(backupPass, parsed.vaultKeyConfig);
-          decrypted = await decryptJson<{ credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] }>(
-            parsed.encryptedData,
-            backupDek
-          );
+          setPendingBackup({
+            encryptedData: parsed.encryptedData,
+            vaultKeyConfig: parsed.vaultKeyConfig,
+          });
+          setBackupPassword('');
+          setBackupError(null);
+          return;
         }
  for (const c of decrypted.credentials ?? []) {
  await addCredential({
@@ -437,6 +533,92 @@ export const SecurityPage: React.FC = () => {
  </div>
  )}
  </div>
+
+      {pendingBackup && (
+        <div
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm sm:p-4"
+          onClick={() => !backupBusy && setPendingBackup(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl p-6 space-y-5 animate-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold">Unlock Encrypted Backup</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Backup created with a different vault key
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => setPendingBackup(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Enter the Master Password from the account where this backup was exported to decrypt and import its items into your current vault.
+            </p>
+
+            {backupError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs">
+                {backupError}
+              </div>
+            )}
+
+            <form onSubmit={handleUnlockBackupImport} className="space-y-4">
+              <div className="relative">
+                <input
+                  type={showBackupPass ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  value={backupPassword}
+                  onChange={(e) => setBackupPassword(e.target.value)}
+                  placeholder="Enter backup Master Password"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowBackupPass((s) => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  aria-label={showBackupPass ? 'Hide password' : 'Show password'}
+                >
+                  {showBackupPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={backupBusy}
+                  onClick={() => setPendingBackup(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-xs font-semibold transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={backupBusy}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {backupBusy ? 'Decrypting...' : 'Unlock & Import'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
  </div>
  );
 };
