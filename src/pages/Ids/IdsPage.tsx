@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft, Copy,
+  ChevronLeft, Copy,
   CreditCard,
   Download,
   Edit3,
@@ -303,37 +303,34 @@ export const IdsPage: React.FC = () => {
             className="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden h-full max-h-screen sm:h-auto sm:max-h-[90vh] flex flex-col animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <button type="button" onClick={() => setViewingCard(null)} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
-                  <ArrowLeft className="w-3.5 h-3.5" /> Back
-                </button>
-                <h2 className="text-base sm:text-lg font-bold truncate">{getIdTypeLabel(viewingCard.idType)}</h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => downloadIdAsPdf(viewingCard, layoutMode, printSize)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold "
-                >
-                  <Download className="w-3.5 h-3.5" /> Save PDF
-                </button>
-                <button
-                  onClick={() => printIdCard(viewingCard, layoutMode, printSize)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800 text-xs font-semibold"
-                >
-                  <Printer className="w-3.5 h-3.5" /> Print
-                </button>
-                <button
-                  onClick={() => setViewingCard(null)}
-                  className="hidden sm:inline-flex p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+            <div className="px-4 sm:px-6 py-3.5 bg-slate-100/80 dark:bg-navy-850 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setViewingCard(null)}
+                className="sm:hidden p-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-200 shrink-0"
+                aria-label="Back"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <div className="hidden sm:block w-8 shrink-0" />
+
+              <h2 className="flex-1 text-center text-base sm:text-lg font-bold">
+                {getIdTypeLabel(viewingCard.idType)}
+              </h2>
+
+              <div className="sm:hidden w-9 shrink-0" />
+              <button
+                type="button"
+                onClick={() => setViewingCard(null)}
+                className="hidden sm:inline-flex p-2 rounded-xl bg-white/80 dark:bg-navy-900/80 hover:bg-white dark:hover:bg-navy-800 shrink-0"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Layout & Print Size Controls */}
-            <div className="px-6 py-3 bg-slate-100 dark:bg-navy-850 flex flex-wrap items-center justify-between gap-3">
+            {/* Layout, Print Size & Actions Bar */}
+            <div className="px-4 sm:px-6 py-3 bg-slate-100 dark:bg-navy-850 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-medium text-slate-500">Layout:</span>
                 <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 p-0.5">
@@ -381,6 +378,23 @@ export const IdsPage: React.FC = () => {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadIdAsPdf(viewingCard, layoutMode, printSize)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" /> Save PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => printIdCard(viewingCard, layoutMode, printSize)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-navy-900 hover:bg-slate-200/70 dark:hover:bg-navy-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors"
+                >
+                  <Printer className="w-3.5 h-3.5" /> Print
+                </button>
               </div>
             </div>
 
