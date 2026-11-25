@@ -46,7 +46,7 @@ export const FavoritesPage: React.FC = () => {
                 {favCreds.map((c) => (
                   <div
                     key={c.id}
-                    className="relative overflow-hidden p-4 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/20 dark:via-rose-500/12 dark:to-fuchsia-500/22 flex items-center justify-between gap-3"
+                    className="relative overflow-hidden p-5 min-h-[96px] rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/20 dark:via-rose-500/12 dark:to-fuchsia-500/22 flex items-center justify-between gap-3"
                   >
                     <CardWavePattern pattern="waves" />
                     <div className="relative z-10 flex items-center gap-3 min-w-0">
@@ -80,7 +80,7 @@ export const FavoritesPage: React.FC = () => {
                 {favIds.map((card) => (
                   <div
                     key={card.id}
-                    className="relative overflow-hidden p-4 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/20 dark:via-teal-500/12 dark:to-cyan-500/22 flex items-center justify-between gap-3"
+                    className="relative overflow-hidden p-5 min-h-[96px] rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/20 dark:via-teal-500/12 dark:to-cyan-500/22 flex items-center justify-between gap-3"
                   >
                     <CardWavePattern pattern="bubbles" />
                     <div className="relative z-10 flex items-center gap-3 min-w-0">
@@ -115,7 +115,7 @@ export const FavoritesPage: React.FC = () => {
                   <Link
                     key={n.id}
                     to="/notes"
-                    className="relative overflow-hidden p-4 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-indigo-500/20 dark:from-violet-500/20 dark:via-purple-500/12 dark:to-indigo-500/22 flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5"
+                    className="relative overflow-hidden p-5 min-h-[96px] rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-indigo-500/20 dark:from-violet-500/20 dark:via-purple-500/12 dark:to-indigo-500/22 flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5"
                   >
                     <CardWavePattern pattern="dots" />
                     <div className="relative z-10 flex items-center gap-3 min-w-0">
@@ -146,7 +146,7 @@ export const FavoritesPage: React.FC = () => {
                   <Link
                     key={d.id}
                     to="/documents"
-                    className="relative overflow-hidden p-4 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-cyan-500/15 via-teal-500/10 to-sky-500/20 dark:from-cyan-500/20 dark:via-teal-500/12 dark:to-sky-500/22 flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5"
+                    className="relative overflow-hidden p-5 min-h-[96px] rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-cyan-500/15 via-teal-500/10 to-sky-500/20 dark:from-cyan-500/20 dark:via-teal-500/12 dark:to-sky-500/22 flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5"
                   >
                     <CardWavePattern pattern="rings" />
                     <div className="relative z-10 flex items-center gap-3 min-w-0">
