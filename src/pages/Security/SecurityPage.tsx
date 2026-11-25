@@ -14,24 +14,44 @@ import {
 import { useVault } from '@/contexts/VaultContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
-import { encryptJson, decryptJson, unlockVaultWithPassword } from '@/services/encryption';
-import type { CredentialData, EncryptedPayload, IdCardData, NoteData, UserVaultKeyConfig } from '@/types';
+import { encryptJson, decryptJson, unlockVaultWithPassword, arrayBufferToBase64, base64ToArrayBuffer } from '@/services/encryption';
+import { downloadAndDecryptDocument } from '@/services/documentService';
+import type {
+  CredentialData,
+  CustomCategory,
+  EncryptedPayload,
+  IdCardData,
+  NoteData,
+  UserSettings,
+  UserVaultKeyConfig,
+  VaultCredential,
+  VaultIdCard,
+  VaultNote,
+} from '@/types';
 
 export const SecurityPage: React.FC = () => {
- const { user, profile } = useAuth();
- const {
- credentials,
+ const { user, profile, updateSettings } = useAuth();
+  const {
+    credentials,
     notes,
     idCards,
- activityLogs,
- lockVault,
- changeMasterPassword,
- addCredential,
+    documents,
+    categories,
+    activityLogs,
+    lockVault,
+    changeMasterPassword,
+    addCredential,
+    updateCredential,
     addNote,
+    updateNote,
     addIdCard,
- getActiveDek,
- logActivity,
- } = useVault();
+    updateIdCard,
+    uploadDocument,
+    updateDocument,
+    addCustomCategory,
+    getActiveDek,
+    logActivity,
+  } = useVault();
 
  const [currentMaster, setCurrentMaster] = useState('');
  const [newMaster, setNewMaster] = useState('');
@@ -48,9 +68,10 @@ export const SecurityPage: React.FC = () => {
   const [backupError, setBackupError] = useState<string | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
 
- const activeCreds = useMemo(() => credentials.filter((c) => !c.deletedAt), [credentials]);
+   const activeCreds = useMemo(() => credentials.filter((c) => !c.deletedAt), [credentials]);
   const activeNotes = useMemo(() => notes.filter((n) => !n.deletedAt), [notes]);
   const activeIdCards = useMemo(() => idCards.filter((i) => !i.deletedAt), [idCards]);
+  const activeDocs = useMemo(() => documents.filter((d) => !d.deletedAt), [documents]);
 
  const audit = useMemo(() => {
  const weakList = activeCreds.filter((c) => evaluatePasswordStrength(c.password).score <= 1);
