@@ -11,8 +11,8 @@ import {
 import { useVault } from '@/contexts/VaultContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
-import { encryptJson, decryptJson } from '@/services/encryption';
-import type { CredentialData, EncryptedPayload, IdCardData, NoteData } from '@/types';
+import { encryptJson, decryptJson, unlockVaultWithPassword } from '@/services/encryption';
+import type { CredentialData, EncryptedPayload, IdCardData, NoteData, UserVaultKeyConfig } from '@/types';
 
 export const SecurityPage: React.FC = () => {
  const { user, profile } = useAuth();
@@ -124,17 +124,37 @@ export const SecurityPage: React.FC = () => {
  const text = await file.text();
  const parsed = JSON.parse(text) as {
  app?: string;
+        vaultKeyConfig?: UserVaultKeyConfig;
  encryptedData?: EncryptedPayload;
  credentials?: CredentialData[];
         notes?: NoteData[];
  };
  let importedCount = 0;
       let importedNotesCount = 0;
+      let importedIdsCount = 0;
  if (parsed.encryptedData) {
- const decrypted = await decryptJson<{ credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] }>(
- parsed.encryptedData,
- dek
- );
+ let decrypted: { credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] };
+        try {
+          decrypted = await decryptJson<{ credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] }>(
+            parsed.encryptedData,
+            dek
+          );
+        } catch {
+          if (!parsed.vaultKeyConfig) {
+            throw new Error('Failed to decrypt backup with your current vault key.');
+          }
+          const backupPass = window.prompt(
+            'This backup was created with a different vault key. Enter the Master Password used when this backup was exported:'
+          );
+          if (!backupPass) {
+            throw new Error('Import cancelled. Master Password is required for this backup.');
+          }
+          const backupDek = await unlockVaultWithPassword(backupPass, parsed.vaultKeyConfig);
+          decrypted = await decryptJson<{ credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] }>(
+            parsed.encryptedData,
+            backupDek
+          );
+        }
  for (const c of decrypted.credentials ?? []) {
  await addCredential({
  title: c.title,
@@ -176,6 +196,7 @@ export const SecurityPage: React.FC = () => {
             ...(card.frontImageBase64 ? { frontImageBase64: card.frontImageBase64 } : {}),
             ...(card.backImageBase64 ? { backImageBase64: card.backImageBase64 } : {}),
           });
+          importedIdsCount++;
         }
       } else {
         if (Array.isArray(parsed.credentials)) {
@@ -208,14 +229,14 @@ export const SecurityPage: React.FC = () => {
           }
         }
       }
-      const totalImported = importedCount + importedNotesCount;
-      await logActivity('vault_import', `Imported ${importedCount} credential(s) and ${importedNotesCount} note(s)`);
- setMasterMsg({ type: 'ok', text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s)) into vault.` });
- } catch {
- setMasterMsg({
- type: 'err',
- text: 'Failed to import backup. Ensure the file is valid and uses your current vault key.',
- });
+      const totalImported = importedCount + importedNotesCount + importedIdsCount;
+      await logActivity('vault_import', `Imported ${importedCount} credential(s), ${importedNotesCount} note(s), and ${importedIdsCount} ID(s)`);
+      setMasterMsg({ type: 'ok', text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s), ${importedIdsCount} ID(s)) into vault.` });
+ } catch (err) {
+      setMasterMsg({
+        type: 'err',
+        text: err instanceof Error && err.message ? err.message : 'Failed to import backup. Ensure the file is valid and uses the right Master Password.',
+      });
  } finally {
  if (importInputRef.current) importInputRef.current.value = '';
  }

@@ -279,3 +279,4 @@ Use this checklist before finalizing handover:
       * Check Digital ID cards are compact and modal controls fit on 2 lines.
       * Check Private Notepad View Mode does not highlight words when tapped.
 ================================================================================
+
