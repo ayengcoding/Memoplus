@@ -330,68 +330,70 @@ export const IdsPage: React.FC = () => {
             </div>
 
             {/* Layout, Print Size & Actions Bar */}
-            <div className="px-4 sm:px-6 py-3 bg-slate-100 dark:bg-navy-850 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-500">Layout:</span>
-                <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setLayoutMode('vertical')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${layoutMode === 'vertical'
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                  >
-                    Vertical
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLayoutMode('horizontal')}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${layoutMode === 'horizontal'
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                  >
-                    Horizontal
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-500">Print Size:</span>
-                <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 p-0.5">
-                  {[
-                    { id: 'actual', label: 'Actual ID' },
-                    { id: 'enlarged', label: '1.5×' },
-                    { id: 'full', label: 'Full' },
-                  ].map((s) => (
+            <div className="px-3 sm:px-6 py-2 sm:py-3 bg-slate-100 dark:bg-navy-850 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3">
+              <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-4">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="hidden sm:inline text-xs font-medium text-slate-500">Layout:</span>
+                  <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 p-0.5">
                     <button
-                      key={s.id}
                       type="button"
-                      onClick={() => setPrintSize(s.id as IdPrintSize)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${printSize === s.id
+                      onClick={() => setLayoutMode('vertical')}
+                      className={`px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors ${layoutMode === 'vertical'
                         ? 'bg-indigo-600 text-white'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                     >
-                      {s.label}
+                      Vertical
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => setLayoutMode('horizontal')}
+                      className={`px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors ${layoutMode === 'horizontal'
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                    >
+                      Horizontal
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="hidden sm:inline text-xs font-medium text-slate-500">Print Size:</span>
+                  <div className="inline-flex rounded-xl bg-white dark:bg-navy-900 p-0.5">
+                    {[
+                      { id: 'actual', label: 'Actual ID' },
+                      { id: 'enlarged', label: '1.5×' },
+                      { id: 'full', label: 'Full' },
+                    ].map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setPrintSize(s.id as IdPrintSize)}
+                        className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors ${printSize === s.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => downloadIdAsPdf(viewingCard, layoutMode, printSize)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-semibold transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" /> Save PDF
                 </button>
                 <button
                   type="button"
                   onClick={() => printIdCard(viewingCard, layoutMode, printSize)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-navy-900 hover:bg-slate-200/70 dark:hover:bg-navy-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-navy-900 hover:bg-slate-200/70 dark:hover:bg-navy-800 text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-semibold transition-colors"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print
                 </button>
