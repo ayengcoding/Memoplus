@@ -254,7 +254,7 @@ export const AppLayout: React.FC = () => {
             {/* Main Content */}
             <div
                 className={cn(
-                    'flex-1 min-w-0 flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200',
+                    'flex-1 min-w-0 flex flex-col min-h-screen pb-24 lg:pb-0 transition-all duration-200',
                     sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'
                 )}
             >
@@ -407,7 +407,7 @@ export const AppLayout: React.FC = () => {
             </div>
 
             {/* Mobile Bottom Nav */}
-            <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md flex items-center justify-around px-2 z-20 overflow-x-hidden max-w-full">
+            <nav className="lg:hidden fixed bottom-3 inset-x-3 h-16 rounded-2xl bg-white dark:bg-navy-900 z-20 grid grid-cols-5 items-center px-1">
                 {[
                     { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
                     { to: '/vault', label: 'Vault', icon: KeyRound },
@@ -418,17 +418,32 @@ export const AppLayout: React.FC = () => {
                     <NavLink
                         key={item.to}
                         to={item.to}
-                        className={({ isActive }) =>
-                            cn(
-                                'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors',
-                                isActive
-                                    ? 'text-indigo-600 dark:text-indigo-400'
-                                    : 'text-slate-500 dark:text-slate-400'
-                            )
-                        }
+                        className="relative flex flex-col items-center justify-end h-full pb-2"
                     >
-                        <item.icon className="w-5 h-5" />
-                        <span>{item.label}</span>
+                        {({ isActive }) => (
+                            <>
+                                <span
+                                    className={cn(
+                                        'flex items-center justify-center rounded-full transition-all duration-300',
+                                        isActive
+                                            ? 'w-11 h-11 -translate-y-4 bg-indigo-600 text-white ring-[6px] ring-slate-100 dark:ring-navy-950'
+                                            : 'w-7 h-7 text-slate-500 dark:text-slate-400'
+                                    )}
+                                >
+                                    <item.icon className="w-5 h-5" />
+                                </span>
+                                <span
+                                    className={cn(
+                                        'text-[10px] leading-none transition-all duration-200',
+                                        isActive
+                                            ? '-mt-2.5 font-bold text-slate-900 dark:text-white'
+                                            : 'mt-0.5 font-medium text-slate-500 dark:text-slate-400'
+                                    )}
+                                >
+                                    {item.label}
+                                </span>
+                            </>
+                        )}
                     </NavLink>
                 ))}
             </nav>
