@@ -426,7 +426,7 @@ export const AppLayout: React.FC = () => {
                                     className={cn(
                                         'flex items-center justify-center rounded-full transition-all duration-300',
                                         isActive
-                                            ? 'w-11 h-11 -translate-y-4 bg-indigo-600 text-white ring-[6px] ring-slate-100 dark:ring-navy-950'
+                                            ? 'w-11 h-11 -translate-y-6 bg-indigo-600 text-white ring-[6px] ring-slate-100 dark:ring-navy-950'
                                             : 'w-7 h-7 text-slate-500 dark:text-slate-400'
                                     )}
                                 >
@@ -436,7 +436,7 @@ export const AppLayout: React.FC = () => {
                                     className={cn(
                                         'text-[10px] leading-none transition-all duration-200',
                                         isActive
-                                            ? '-mt-2.5 font-bold text-slate-900 dark:text-white'
+                                            ? '-mt-4 font-bold text-slate-900 dark:text-white'
                                             : 'mt-0.5 font-medium text-slate-500 dark:text-slate-400'
                                     )}
                                 >
