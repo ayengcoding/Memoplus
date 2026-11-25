@@ -119,45 +119,103 @@ export const SecurityPage: React.FC = () => {
  };
 
  const handleExportEncryptedBackup = async () => {
- const dek = getActiveDek();
- if (!dek) return;
- const payload = await encryptJson(
- {
- exportedAt: Date.now(),
- account: user?.email,
- credentials: activeCreds,
-      notes: activeNotes,
-      idCards: activeIdCards,
- },
- dek
- );
- const backup = {
- app: 'CORE_MEMORY',
- version: 1,
- vaultKeyConfig: profile?.vaultKeyConfig,
- encryptedData: payload,
- };
- const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
- const url = URL.createObjectURL(blob);
- const a = document.createElement('a');
- a.href = url;
- a.download = `memo-plus-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
- a.click();
- URL.revokeObjectURL(url);
- await logActivity('vault_export', 'Exported AES-256-GCM encrypted vault backup');
- };
+    const dek = getActiveDek();
+    if (!dek) return;
+    setMasterMsg(null);
+    const exportedDocs: Array<{
+      title?: string;
+      name: string;
+      mimeType: string;
+      category: string;
+      tags: string[];
+      accentColor?: string;
+      favorite: boolean;
+      fileBase64: string;
+    }> = [];
+    for (const d of activeDocs) {
+      try {
+        const blob = await downloadAndDecryptDocument(d, dek);
+        const buf = await blob.arrayBuffer();
+        exportedDocs.push({
+          title: d.title,
+          name: d.name,
+          mimeType: d.mimeType,
+          category: d.category,
+          tags: d.tags,
+          accentColor: d.accentColor,
+          favorite: d.favorite,
+          fileBase64: arrayBufferToBase64(buf),
+        });
+      } catch {
+        // Skip unreadable document binary
+      }
+    }
 
-   const importDecryptedData = async (decrypted: {
-    credentials?: CredentialData[];
-    notes?: NoteData[];
-    idCards?: IdCardData[];
-  }) => {
+    let defaultCategoryColors: Record<string, string> | undefined;
+    try {
+      const rawColors = localStorage.getItem('memoplus_default_category_colors');
+      if (rawColors) defaultCategoryColors = JSON.parse(rawColors) as Record<string, string>;
+    } catch {
+      // Ignore storage errors
+    }
+
+    const payload = await encryptJson(
+      {
+        exportedAt: Date.now(),
+        account: user?.email,
+        credentials: activeCreds,
+        notes: activeNotes,
+        idCards: activeIdCards,
+        documents: exportedDocs,
+        categories,
+        defaultCategoryColors,
+        settings: profile?.settings,
+      },
+      dek
+    );
+    const backup = {
+      app: 'CORE_MEMORY',
+      version: 2,
+      vaultKeyConfig: profile?.vaultKeyConfig,
+      encryptedData: payload,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `memo-plus-encrypted-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    await logActivity('vault_export', 'Exported full AES-256-GCM encrypted vault backup');
+  };
+
+  type BackupPayloadData = {
+    credentials?: Array<CredentialData & Partial<VaultCredential>>;
+    notes?: Array<NoteData & Partial<VaultNote>>;
+    idCards?: Array<IdCardData & Partial<VaultIdCard>>;
+    documents?: Array<{
+      title?: string;
+      name: string;
+      mimeType: string;
+      category?: string;
+      tags?: string[];
+      accentColor?: string;
+      favorite?: boolean;
+      fileBase64?: string;
+    }>;
+    categories?: CustomCategory[];
+    defaultCategoryColors?: Record<string, string>;
+    settings?: UserSettings;
+  };
+
+  const importDecryptedData = async (decrypted: BackupPayloadData) => {
     let importedCount = 0;
     let importedNotesCount = 0;
     let importedIdsCount = 0;
+    let importedDocsCount = 0;
 
     for (const c of decrypted.credentials ?? []) {
-      await addCredential({
+      const created = await addCredential({
         title: c.title,
         url: c.url ?? '',
         username: c.username,
@@ -169,20 +227,33 @@ export const SecurityPage: React.FC = () => {
         ...(c.accentColor ? { accentColor: c.accentColor } : {}),
         ...(c.cardPattern ? { cardPattern: c.cardPattern } : {}),
       });
+      if (c.favorite) {
+        await updateCredential({ ...created, favorite: true });
+      }
       importedCount++;
     }
+
     for (const n of decrypted.notes ?? []) {
-      await addNote({
+      const created = await addNote({
         title: n.title || 'Untitled Note',
         content: n.content ?? '',
         category: n.category ?? 'Other',
         tags: n.tags ?? [],
         ...(n.bgColor ? { bgColor: n.bgColor } : {}),
       });
+      if (n.favorite || n.pinned || n.archived) {
+        await updateNote({
+          ...created,
+          favorite: Boolean(n.favorite),
+          pinned: Boolean(n.pinned),
+          archived: Boolean(n.archived),
+        });
+      }
       importedNotesCount++;
     }
+
     for (const card of decrypted.idCards ?? []) {
-      await addIdCard({
+      const created = await addIdCard({
         idType: card.idType,
         idNumber: card.idNumber,
         fullName: card.fullName,
@@ -197,17 +268,67 @@ export const SecurityPage: React.FC = () => {
         ...(card.frontImageBase64 ? { frontImageBase64: card.frontImageBase64 } : {}),
         ...(card.backImageBase64 ? { backImageBase64: card.backImageBase64 } : {}),
       });
+      if (card.favorite) {
+        await updateIdCard({ ...created, favorite: true });
+      }
       importedIdsCount++;
     }
 
-    const totalImported = importedCount + importedNotesCount + importedIdsCount;
+    for (const docItem of decrypted.documents ?? []) {
+      if (!docItem.fileBase64) continue;
+      const buf = base64ToArrayBuffer(docItem.fileBase64);
+      const file = new File([buf], docItem.name, {
+        type: docItem.mimeType || 'application/octet-stream',
+      });
+      const created = await uploadDocument(
+        file,
+        docItem.category ?? 'Other',
+        docItem.tags ?? [],
+        docItem.title || docItem.name
+      );
+      if (docItem.favorite || docItem.accentColor) {
+        await updateDocument({
+          ...created,
+          favorite: Boolean(docItem.favorite),
+          ...(docItem.accentColor ? { accentColor: docItem.accentColor } : {}),
+        });
+      }
+      importedDocsCount++;
+    }
+
+    const existingCatNames = new Set(categories.map((c) => c.name.toLowerCase()));
+    for (const cat of decrypted.categories ?? []) {
+      if (cat.name && !existingCatNames.has(cat.name.toLowerCase())) {
+        await addCustomCategory(cat.name, cat.color || '#6366f1');
+        existingCatNames.add(cat.name.toLowerCase());
+      }
+    }
+
+    if (decrypted.defaultCategoryColors) {
+      try {
+        const existingRaw = localStorage.getItem('memoplus_default_category_colors');
+        const existing = existingRaw ? (JSON.parse(existingRaw) as Record<string, string>) : {};
+        localStorage.setItem(
+          'memoplus_default_category_colors',
+          JSON.stringify({ ...existing, ...decrypted.defaultCategoryColors })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    if (decrypted.settings) {
+      await updateSettings(decrypted.settings);
+    }
+
+    const totalImported = importedCount + importedNotesCount + importedIdsCount + importedDocsCount;
     await logActivity(
       'vault_import',
-      `Imported ${importedCount} credential(s), ${importedNotesCount} note(s), and ${importedIdsCount} ID(s)`
+      `Imported ${importedCount} credential(s), ${importedNotesCount} note(s), ${importedIdsCount} ID(s), and ${importedDocsCount} document(s)`
     );
     setMasterMsg({
       type: 'ok',
-      text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s), ${importedIdsCount} ID(s)) into vault.`,
+      text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s), ${importedIdsCount} ID(s), ${importedDocsCount} document(s)) plus categories & settings.`,
     });
   };
 
@@ -221,11 +342,10 @@ export const SecurityPage: React.FC = () => {
         backupPassword,
         pendingBackup.vaultKeyConfig
       );
-      const decrypted = await decryptJson<{
-        credentials?: CredentialData[];
-        notes?: NoteData[];
-        idCards?: IdCardData[];
-      }>(pendingBackup.encryptedData, backupDek);
+      const decrypted = await decryptJson<BackupPayloadData>(
+        pendingBackup.encryptedData,
+        backupDek
+      );
       await importDecryptedData(decrypted);
       setPendingBackup(null);
       setBackupPassword('');
@@ -237,29 +357,24 @@ export const SecurityPage: React.FC = () => {
   };
 
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
- const file = e.target.files?.[0];
- const dek = getActiveDek();
- if (!file || !dek) return;
- setMasterMsg(null);
- try {
- const text = await file.text();
- const parsed = JSON.parse(text) as {
- app?: string;
+    const file = e.target.files?.[0];
+    const dek = getActiveDek();
+    if (!file || !dek) return;
+    setMasterMsg(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as {
+        app?: string;
         vaultKeyConfig?: UserVaultKeyConfig;
- encryptedData?: EncryptedPayload;
- credentials?: CredentialData[];
+        encryptedData?: EncryptedPayload;
+        credentials?: CredentialData[];
         notes?: NoteData[];
- };
- let importedCount = 0;
-      let importedNotesCount = 0;
-      let importedIdsCount = 0;
- if (parsed.encryptedData) {
- let decrypted: { credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] };
+        idCards?: IdCardData[];
+      };
+      if (parsed.encryptedData) {
         try {
-          decrypted = await decryptJson<{ credentials?: CredentialData[]; notes?: NoteData[]; idCards?: IdCardData[] }>(
-            parsed.encryptedData,
-            dek
-          );
+          const decrypted = await decryptJson<BackupPayloadData>(parsed.encryptedData, dek);
+          await importDecryptedData(decrypted);
         } catch {
           if (!parsed.vaultKeyConfig) {
             throw new Error('Failed to decrypt backup with your current vault key.');
@@ -272,92 +387,22 @@ export const SecurityPage: React.FC = () => {
           setBackupError(null);
           return;
         }
- for (const c of decrypted.credentials ?? []) {
- await addCredential({
- title: c.title,
- url: c.url ?? '',
- username: c.username,
- password: c.password,
- category: c.category ?? 'Other',
- notes: c.notes ?? '',
- tags: c.tags ?? [],
- expiresAt: c.expiresAt ?? null,
-            ...(c.accentColor ? { accentColor: c.accentColor } : {}),
-            ...(c.cardPattern ? { cardPattern: c.cardPattern } : {}),
- });
- importedCount++;
- }
-         for (const n of decrypted.notes ?? []) {
-          await addNote({
-            title: n.title || 'Untitled Note',
-            content: n.content ?? '',
-            category: n.category ?? 'Other',
-            tags: n.tags ?? [],
-            ...(n.bgColor ? { bgColor: n.bgColor } : {}),
-          });
-          importedNotesCount++;
-        }
-        for (const card of decrypted.idCards ?? []) {
-          await addIdCard({
-            idType: card.idType,
-            idNumber: card.idNumber,
-            fullName: card.fullName,
-            issuingAgency: card.issuingAgency ?? '',
-            issueDate: card.issueDate ?? '',
-            expiryDate: card.expiryDate ?? '',
-            notes: card.notes ?? '',
-            ...(card.cvv ? { cvv: card.cvv } : {}),
-            ...(card.pin ? { pin: card.pin } : {}),
-            ...(card.accentColor ? { accentColor: card.accentColor } : {}),
-            ...(card.cardPattern ? { cardPattern: card.cardPattern } : {}),
-            ...(card.frontImageBase64 ? { frontImageBase64: card.frontImageBase64 } : {}),
-            ...(card.backImageBase64 ? { backImageBase64: card.backImageBase64 } : {}),
-          });
-          importedIdsCount++;
-        }
       } else {
-        if (Array.isArray(parsed.credentials)) {
- for (const c of parsed.credentials) {
- await addCredential({
- title: c.title,
- url: c.url ?? '',
- username: c.username,
- password: c.password,
- category: c.category ?? 'Other',
- notes: c.notes ?? '',
- tags: c.tags ?? [],
- expiresAt: c.expiresAt ?? null,
-            ...(c.accentColor ? { accentColor: c.accentColor } : {}),
-            ...(c.cardPattern ? { cardPattern: c.cardPattern } : {}),
- });
- importedCount++;
- }
- }
-        if (Array.isArray(parsed.notes)) {
-          for (const n of parsed.notes) {
-            await addNote({
-              title: n.title || 'Untitled Note',
-              content: n.content ?? '',
-              category: n.category ?? 'Other',
-              tags: n.tags ?? [],
-              ...(n.bgColor ? { bgColor: n.bgColor } : {}),
-            });
-            importedNotesCount++;
-          }
-        }
+        await importDecryptedData({
+          credentials: Array.isArray(parsed.credentials) ? parsed.credentials : [],
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+          idCards: Array.isArray(parsed.idCards) ? parsed.idCards : [],
+        });
       }
-      const totalImported = importedCount + importedNotesCount + importedIdsCount;
-      await logActivity('vault_import', `Imported ${importedCount} credential(s), ${importedNotesCount} note(s), and ${importedIdsCount} ID(s)`);
-      setMasterMsg({ type: 'ok', text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s), ${importedIdsCount} ID(s)) into vault.` });
- } catch (err) {
+    } catch (err) {
       setMasterMsg({
         type: 'err',
         text: err instanceof Error && err.message ? err.message : 'Failed to import backup. Ensure the file is valid and uses the right Master Password.',
       });
- } finally {
- if (importInputRef.current) importInputRef.current.value = '';
- }
- };
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = '';
+    }
+  };
 
  return (
  <div className="space-y-6 animate-fade-in">
