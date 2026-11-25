@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "title": "Presentation Demo Script — Memo+",
+      "content": "<h2>Live Demo Flow</h2><ul><li><b>Zero-Knowledge Unlock:</b> Master password derives AES-256-GCM key locally in browser.</li><li><b>Password Vault:</b> Show encrypted credentials, copy password with auto-clear timer.</li><li><b>Digital IDs:</b> Show local OCR auto-fill and printable PDF export.</li><li><b>Private Notes:</b> Rich-text encrypted notes with Full View mode.</li></ul>",
+      "category": "Work",
+      "tags": ["presentation", "demo", "memo+"]
+    },
+    {
+      "title": "Server & Deployment Checklist",
+      "content": "<h2>Production Release Steps</h2><ol><li>Run TypeScript lint and Vitest cryptography tests.</li><li>Build production bundle with Vite.</li><li>Deploy static assets to Cloudflare Workers.</li><li>Verify Firestore rules and offline IndexedDB sync.</li></ol>",
+      "category": "Development",
+      "tags": ["devops", "checklist"]
+    },
+    {
+      "title": "Bank & E-Wallet Recovery Reminders",
+      "content": "<p>Keep backup 2FA recovery codes stored inside encrypted Private Notes instead of plain text files.</p><ul><li>Primary Demo Bank PIN: <b>4829</b> (sample only)</li><li>OTP Backup Email: <b>juan.delacruz@demo-mail.org</b></li></ul>",
+      "category": "Banking",
+      "tags": ["2fa", "backup", "demo"]
+    },
+    {
+      "title": "Capstone Defense Q&A Notes",
+      "content": "<h2>Key Technical Points</h2><ul><li><b>Encryption:</b> Web Crypto API PBKDF2 (310,000 iterations) + AES-256-GCM.</li><li><b>Zero-Knowledge:</b> Plaintext never leaves the client device.</li><li><b>Offline-First:</b> Encrypted records cached in IndexedDB.</li></ul>",
+      "category": "Education",
+      "tags": ["capstone", "defense", "security"]
+    },
+    {
+      "title": "Monthly Bills & Errands",
+      "content": "<h2>Monthly Checklist</h2><ul><li>Electricity &amp; Water due by the 15th</li><li>Internet &amp; Mobile plan renewal</li><li>Keep receipts in Secure Documents</li></ul>",
+      "category": "Other",
+      "tags": ["personal", "bills"]
+    }
+  ]
+}
+

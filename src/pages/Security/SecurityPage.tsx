@@ -22,6 +22,7 @@ export const SecurityPage: React.FC = () => {
  lockVault,
  changeMasterPassword,
  addCredential,
+    addNote,
  getActiveDek,
  logActivity,
  } = useVault();
@@ -118,8 +119,10 @@ export const SecurityPage: React.FC = () => {
  app?: string;
  encryptedData?: EncryptedPayload;
  credentials?: CredentialData[];
+        notes?: NoteData[];
  };
  let importedCount = 0;
+      let importedNotesCount = 0;
  if (parsed.encryptedData) {
  const decrypted = await decryptJson<{ credentials: CredentialData[] }>(
  parsed.encryptedData,
@@ -138,7 +141,8 @@ export const SecurityPage: React.FC = () => {
  });
  importedCount++;
  }
- } else if (Array.isArray(parsed.credentials)) {
+ } else {
+        if (Array.isArray(parsed.credentials)) {
  for (const c of parsed.credentials) {
  await addCredential({
  title: c.title,
@@ -153,8 +157,22 @@ export const SecurityPage: React.FC = () => {
  importedCount++;
  }
  }
- await logActivity('vault_import', `Imported ${importedCount} credential(s)`);
- setMasterMsg({ type: 'ok', text: `Imported ${importedCount} credential(s) into vault.` });
+        if (Array.isArray(parsed.notes)) {
+          for (const n of parsed.notes) {
+            await addNote({
+              title: n.title || 'Untitled Note',
+              content: n.content ?? '',
+              category: n.category ?? 'Other',
+              tags: n.tags ?? [],
+              ...(n.bgColor ? { bgColor: n.bgColor } : {}),
+            });
+            importedNotesCount++;
+          }
+        }
+      }
+      const totalImported = importedCount + importedNotesCount;
+      await logActivity('vault_import', `Imported ${importedCount} credential(s) and ${importedNotesCount} note(s)`);
+ setMasterMsg({ type: 'ok', text: `Imported ${totalImported} item(s) (${importedCount} credential(s), ${importedNotesCount} note(s)) into vault.` });
  } catch {
  setMasterMsg({
  type: 'err',
