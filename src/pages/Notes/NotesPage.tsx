@@ -325,7 +325,7 @@ export const NotesPage: React.FC = () => {
         {/* Notes Sidebar */}
         <div
           className={cn(
-            'lg:col-span-4 bg-white dark:bg-navy-900 rounded-2xl p-4 flex-col min-h-0',
+            'lg:col-span-4 bg-transparent lg:bg-white dark:bg-transparent lg:dark:bg-navy-900 rounded-2xl p-0 lg:p-4 flex-col min-h-0',
             mobileShowDetail ? 'hidden lg:flex' : 'flex animate-fade-in'
           )}
         >
@@ -336,7 +336,7 @@ export const NotesPage: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search notes..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-2.5 lg:py-2 rounded-xl bg-white lg:bg-slate-100 dark:bg-navy-900 lg:dark:bg-navy-850 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -354,9 +354,12 @@ export const NotesPage: React.FC = () => {
                     onClick={() => handleSelectNote(n.id)}
                     className={cn(
                       'w-full text-left p-3.5 rounded-xl transition-all',
+                      nTheme.id === 'default'
+                        ? 'bg-white lg:bg-slate-100 dark:bg-navy-900 lg:dark:bg-navy-850'
+                        : nTheme.card,
                       selectedId === n.id
-                        ? nTheme.card
-                        : nTheme.card + ' opacity-75 hover:opacity-100'
+                        ? ''
+                        : 'lg:opacity-75 lg:hover:opacity-100'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
