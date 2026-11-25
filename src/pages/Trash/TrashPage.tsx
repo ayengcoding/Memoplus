@@ -46,7 +46,7 @@ export const TrashPage: React.FC = () => {
  </p>
  </div>
  ) : (
- <div className="space-y-3">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  {trashedCreds.map((c) => (
  <div
  key={c.id}

@@ -18,6 +18,7 @@ import { useVault } from '@/contexts/VaultContext';
 import { downloadAndDecryptDocument } from '@/services/documentService';
 import { DEFAULT_CATEGORIES, type VaultDocument } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { CardWavePattern } from '@/components/common/CardWavePattern';
 
 export const DocumentsPage: React.FC = () => {
  const {
@@ -272,9 +273,10 @@ export const DocumentsPage: React.FC = () => {
  return (
  <div
  key={docItem.id}
- className="p-5 rounded-2xl bg-white dark:bg-navy-900 flex flex-col justify-between gap-4"
+ className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-cyan-500/15 via-teal-500/10 to-sky-500/20 dark:from-cyan-500/20 dark:via-teal-500/12 dark:to-sky-500/22 flex flex-col justify-between gap-4"
  >
- <div className="flex items-start justify-between gap-3">
+ <CardWavePattern pattern={docItem.docType === 'pdf' ? 'waves' : docItem.docType === 'image' ? 'bubbles' : docItem.docType === 'txt' ? 'dots' : 'rings'} />
+                <div className="relative z-10 flex items-start justify-between gap-3">
  <div className="flex items-center gap-3 min-w-0">
  <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-500 shrink-0">
  <Icon className="w-5 h-5" />
@@ -314,7 +316,7 @@ export const DocumentsPage: React.FC = () => {
  </div>
  </div>
 
- <div className="flex items-center justify-between pt-2 gap-2">
+ <div className="relative z-10 flex items-center justify-between pt-2 gap-2">
  <div className="flex items-center gap-3">
  <button
  onClick={() => handleView(docItem)}
