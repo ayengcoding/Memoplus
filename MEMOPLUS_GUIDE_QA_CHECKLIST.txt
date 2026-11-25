@@ -1,0 +1,281 @@
+================================================================================
+MEMO+ (CORE MEMORY) — COMPLETE FEATURE GUIDE, DEFENSE Q&A & QA CHECKLIST
+Live App: https://memoplus.arielskie12345.workers.dev
+================================================================================
+
+PURPOSE OF THIS GUIDE
+---------------------
+This document is written in plain, easy-to-understand language (no heavy coding
+terms required). It will help you:
+  1. Understand every feature in Memo+ and explain how it works.
+  2. Answer common questions during a project defense or buyer walkthrough.
+  3. Test and verify every feature and design detail before final handover.
+
+
+================================================================================
+PART 1: ALL FEATURES (WITH PLAIN-ENGLISH EXPLANATIONS)
+================================================================================
+
+1. ZERO-KNOWLEDGE SECURITY (TWO-LAYER PROTECTION)
+-------------------------------------------------
+- Account Sign-In (Email/Password or Google):
+  Proves who you are so you can log into your cloud account and load your
+  saved records. You can reset this password by email if you forget it.
+- Master Password (Local Vault Key):
+  Your personal "safe combination." It never leaves your browser or gets sent
+  to the server. It creates a private encryption key locally on your device
+  (using PBKDF2 with 310,000 rounds + AES-256-GCM encryption) to lock and
+  unlock your passwords, Digital IDs, notes, and files.
+- Recovery Key:
+  A backup key generated once when you initialize your vault. If you ever
+  forget your Master Password, this Recovery Key is the only way to unlock
+  your vault and set a new Master Password.
+- Auto-Lock & Manual Lock:
+  Automatically locks the vault after inactivity (configurable in Settings) or
+  when you click "Lock" in the sidebar, keeping your data safe even if you
+  leave your browser open.
+
+2. DASHBOARD
+------------
+- Personalized Greeting: Displays "Hi there" with your account name.
+- Quick Actions: One-click shortcuts to Add Credential, New Private Note,
+  Digital IDs, and Generate Password.
+- Live Summary Cards: Shows real-time counts for Saved Passwords, Private
+  Notes, Secure Documents, and Favorites (including starred Digital IDs).
+- Password Health Score: Summarizes how many weak or reused passwords you
+  have and links directly to the Security Center.
+- Recent Credentials & Recently Edited Notes: Quick-jump lists with "View All >"
+  links to open your latest items immediately.
+
+3. PASSWORD VAULT
+-----------------
+- Encrypted Login Storage: Store website titles, URLs, usernames/emails,
+  passwords, categories, tags, expiration dates, and notes.
+- Quick Copy & Auto-Clear: Copy your username or password with one click.
+  For safety, the clipboard notice reminds you that copied secrets auto-clear.
+- Reveal/Hide Toggle: Passwords stay masked (dots) until you click the eye
+  icon to reveal them.
+- Custom Card Themes: Customize each card with gradient backgrounds and
+  subtle decorative patterns.
+- Search, Category Filter & Sort: Filter by category, sort by recent, or
+  search by title, username, URL, or tag.
+
+4. DIGITAL ID & CARD WALLET
+---------------------------
+- Digital ID & Card Storage: Store Philippine government IDs (Driver's License
+  LTO, National ID PhilSys, SSS, UMID, PhilHealth, Pag-IBIG, PRC License,
+  Postal ID, Passport, TIN) as well as payment cards.
+- Local OCR Auto-Fill ("Auto-Fill from Photo"):
+  Upload a photo of the front (and optional back) of an ID and click
+  "Auto-Fill from Photo." The app reads the text locally inside your browser
+  (nothing is sent to an external AI server) and automatically fills in the
+  ID Type, ID/Registration Number, Name (First Middle Last), Issuing Agency,
+  Issue Date, and Expiry Date.
+- Full-Screen ID Viewer, Print & Save PDF:
+  Click any ID card to view its details and front/back images. Choose Layout
+  (Vertical or Horizontal) and Print Size (Actual ID, 1.5x, or Full), then
+  export a clean PDF ("Save PDF") or print directly ("Print").
+
+5. PRIVATE NOTEPAD
+------------------
+- Rich-Text Encrypted Notes: Write formatted notes with Bold, Italic,
+  Underline, Strikethrough, Headings (H1, H2), Bullet & Numbered Lists,
+  Text/Image Alignment (Left, Center, Right), Links, and Embedded Images.
+- Local Image Compression: Inserted images are resized and compressed
+  automatically in your browser so notes save fast and stay encrypted.
+- View Mode & Edit Mode: Clean reading view (tap-safe on mobile so tapping
+  words does not highlight them) and full toolbar editing mode with auto-save.
+- Full View Toggle: Expand the note viewer/editor to full screen for long
+  documents or presentations.
+- Note Actions: Change note background color, Pin to top, Star as favorite,
+  Duplicate, Archive, or Move to Trash.
+
+6. SECURE DOCUMENTS
+-------------------
+- Encrypted File Vault: Upload PDF, TXT, DOCX, or Image files. Files are
+  encrypted with AES-256-GCM locally before upload.
+- In-App Decrypted Viewer: View PDFs, text files, and images directly inside a
+  full-screen modal (100% width and height), open PDFs in the browser's
+  Default PDF Reader, or download the decrypted file.
+- Custom Card Colors: Customize each document card's background color and
+  decorative shape overlay via Edit Document Details.
+
+7. FAVORITES
+------------
+- One-Place Quick Access: Shows all starred Credentials (with Copy Pass),
+  Digital IDs (with Copy ID), Private Notes, and Secure Documents in
+  color-coded translucent cards.
+
+8. CATEGORIES
+-------------
+- Built-In & Custom Categories: Built-in categories (Social Media, Email
+  Accounts, Banking, Work, Education, Entertainment, Shopping, Gaming,
+  Development, Other) each have an appropriate icon and default color.
+- Editable Default Colors: Click the Palette icon on any Default category to
+  customize its color or reset it back to default.
+- Add Custom Categories: Click "+ Add Category" to open a modal with a live
+  preview, category name, and color swatches.
+
+9. PASSWORD GENERATOR
+---------------------
+- Quick Presets: 6-Digit PIN, 14-Char Clean, 20-Char Strong, 32-Char Max.
+- Custom Controls: Adjust length slider and toggle uppercase, lowercase,
+  numbers, and symbols.
+- Readable / Memorable Generator: Generates readable yet strong passwords
+  (like M!crow@ve, G3n3r@t3, etc.) alongside standard random passwords.
+- Strength & Crack-Time Estimate: Live strength bar and estimated brute-force
+  resistance.
+
+10. SECURITY CENTER
+-------------------
+- Password Health Audit: Detects weak passwords and reused passwords across
+  your vault.
+- Change Master Password: Lets you rotate your Master Password safely without
+  re-uploading or losing any data.
+- Encrypted Backup & Restore:
+  - "Export Encrypted Backup" downloads an AES-256-GCM encrypted JSON file
+    containing your Credentials, Private Notes, and Digital IDs (including
+    custom card colors and background patterns).
+  - "Import Backup" restores encrypted backups or imports plain JSON sample
+    files (such as sample-password-vault.json and sample-private-notes.json).
+- Security Activity Log: Tracks vault unlocks, locks, exports, imports, and
+  password changes.
+
+11. TRASH & SETTINGS
+--------------------
+- Trash: Safely holds deleted Credentials, Digital IDs, Notes, and Documents
+  in a 2-column grid with "Restore" and "Delete Forever" actions.
+- Settings: Update Display Name, Auto-Lock timer, Clipboard Auto-Clear timer,
+  Light/Dark theme, Firebase Account Password, and Clear Offline Encrypted
+  Cache (IndexedDB).
+
+12. RESPONSIVE DESIGN (DESKTOP & MOBILE)
+----------------------------------------
+- Desktop: Collapsible sidebar, global search bar, Dark Mode / Light Mode
+  toggle + user profile in the top bar.
+- Mobile: Floating rounded drawer sidebar, notched floating bottom navigation
+  bar with elevated active circle, compact ID cards, and edge-to-edge lists.
+
+
+================================================================================
+PART 2: PROJECT DEFENSE Q&A (FOR PRESENTATIONS & BUYER WALKTHROUGHS)
+================================================================================
+
+Q1: Why are there TWO passwords (Sign-In Password and Master Password)?
+A:  They protect two different layers:
+    - The Sign-In Password (Firebase Auth) proves who you are so the cloud
+      gives you access to your account's encrypted records. It can be reset
+      via email or replaced by Google Sign-In.
+    - The Master Password stays strictly on your device and creates the
+      encryption key that unlocks your actual secrets. Even if someone
+      hacked the cloud database, they would only see scrambled ciphertext
+      without your Master Password.
+
+Q2: What does "Zero-Knowledge" mean?
+A:  It means the server/developer knows zero about what you store. All
+    encryption and decryption happen inside the user's browser before any
+    data is uploaded. Only encrypted data is stored in Firebase.
+
+Q3: What encryption algorithm does Memo+ use?
+A:  It uses industry-standard Web Crypto API cryptography:
+    - PBKDF2 with SHA-256 (310,000 iterations) to derive the wrapping key
+      from your Master Password.
+    - AES-256-GCM with unique random IVs per record to encrypt every
+      password, note, Digital ID, and document.
+
+Q4: What happens if a user forgets their Master Password?
+A:  Because Memo+ is zero-knowledge, the server cannot reset the Master
+    Password by email. Instead, the user is given a 256-bit Recovery Key
+    when they initialize their vault. Entering that Recovery Key unlocks the
+    vault and lets them set a new Master Password.
+
+Q5: Does the ID "Auto-Fill from Photo" send my ID photo to an external AI API?
+A:  No. It runs 100% locally in the user's browser using Tesseract.js OCR
+    and custom parsing rules (for Philippine IDs like LTO, PhilSys, SSS,
+    PRC, etc.). Your ID image never leaves your device unencrypted.
+
+Q6: What happens if I lose internet connection?
+A:  Memo+ caches encrypted records locally in the browser's IndexedDB, so
+    you can still unlock and view your vault offline. When internet returns,
+    queued updates sync back automatically.
+
+Q7: How are notes protected against malicious scripts (XSS)?
+A:  All rich-text note HTML is sanitized client-side before rendering,
+    stripping dangerous tags (like script/iframe) and event handlers while
+    keeping safe formatting, links, alignment, and images.
+
+Q8: Does Export Backup save everything including card colors and shapes?
+A:  Yes. "Export Encrypted Backup" saves your active Credentials, Private
+    Notes, and Digital IDs along with their custom colors and background
+    shapes in an AES-256-GCM encrypted JSON file.
+
+
+================================================================================
+PART 3: COMPLETE FUNCTIONAL & DESIGN QA CHECKLIST ("WHAT TO CHECK")
+================================================================================
+
+Use this checklist before finalizing handover:
+
+[ ] 1. ACCOUNT & VAULT SETUP
+    - Create a new Email/Password account -> verify email -> create Master
+      Password -> save Recovery Key -> confirm dashboard loads with no errors.
+    - Test Google Sign-In.
+    - Click "Lock" -> unlock with Master Password -> test wrong password error.
+    - Test "Unlock with Recovery Key".
+
+[ ] 2. DASHBOARD
+    - Check greeting shows "Hi there" with user's name below it.
+    - Check stat counts match actual Passwords, Notes, Documents, and
+      Favorites (including starred Digital IDs).
+    - Click "View All >" links and Quick Action buttons.
+
+[ ] 3. PASSWORD VAULT
+    - Click "+ Add Credential", save with custom gradient & pattern.
+    - Click eye icon to reveal/hide password.
+    - Click "User" and "Pass" copy buttons -> confirm toast appears.
+    - Test Search, Category dropdown, Sort dropdown, Star, Edit, and Trash.
+
+[ ] 4. DIGITAL IDs
+    - Click "+ Add Digital ID", upload a sample ID photo, click "Auto-Fill
+      from Photo", verify Name (First Middle Last), ID No., Agency, Issue
+      Date, and Expiry Date fill properly.
+    - Click an ID card -> switch Vertical/Horizontal and Actual ID/1.5x/Full.
+    - Click "Save PDF" -> verify PDF downloads with front & back images.
+    - Click "Print" -> verify print preview opens cleanly.
+
+[ ] 5. PRIVATE NOTEPAD
+    - Create a note -> type text -> test Bold, Italic, Lists, Link, Image.
+    - Test Align Left / Center / Right on both text, lists (bullets stay
+      next to centered text), and clicked images.
+    - Toggle "Full View" -> confirm full-screen reading/editing works.
+    - Change note background color, Pin, Star, Duplicate, Archive, and Trash.
+
+[ ] 6. SECURE DOCUMENTS
+    - Upload a PDF or image -> open "View" -> verify full-screen (100%)
+      viewer works -> test "Download" and "Default PDF Reader".
+    - Click Edit -> change "Card Background Color" -> verify card updates.
+
+[ ] 7. FAVORITES, CATEGORIES & GENERATOR
+    - Open Favorites -> confirm starred Credentials, IDs, Notes, and
+      Documents appear and Copy Pass / Copy ID buttons work.
+    - Open Categories -> click Palette icon on a Default category to change
+      its color -> click "+ Add Category" to add a custom category.
+    - Open Password Generator -> test presets and readable generator.
+
+[ ] 8. SECURITY CENTER, TRASH & SETTINGS
+    - Open Security Center -> click "Export Encrypted Backup".
+    - Test "Import Backup" with sample-password-vault.json or
+      sample-private-notes.json (or your exported backup).
+    - Delete an item -> open Trash -> test "Restore" and "Delete Forever".
+    - Open Settings -> change theme (Light/Dark) and Auto-Lock timer -> Save.
+
+[ ] 9. LIGHT MODE, DARK MODE & MOBILE CHECK
+    - Switch between Light Mode and Dark Mode across all pages and verify
+      text is readable, dropdowns have visible backgrounds, and card
+      gradients/shapes look clean.
+    - Test on mobile screen width:
+      * Open mobile menu -> verify floating rounded drawer sidebar.
+      * Tap bottom nav tabs -> verify notched circular active icon.
+      * Check Digital ID cards are compact and modal controls fit on 2 lines.
+      * Check Private Notepad View Mode does not highlight words when tapped.
+================================================================================
