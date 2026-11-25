@@ -10,6 +10,7 @@ import {
   FileText,
   Heading1,
   Heading2,
+  ImagePlus,
   Italic,
   Link as LinkIcon,
   List,
@@ -223,10 +224,59 @@ export const NotesPage: React.FC = () => {
     }
   };
 
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+
   const handleInsertLink = () => {
     const url = window.prompt('Enter URL (https://...)');
     if (url && /^https?:\/\//i.test(url)) {
       execFormat('createLink', url);
+    }
+  };
+
+  const handleInsertImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editorRef.current) return;
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(reader.result as string);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.src = reader.result as string;
+        };
+        reader.onerror = () => reject(new Error('Read failed'));
+        reader.readAsDataURL(file);
+      });
+
+      editorRef.current.focus();
+      document.execCommand(
+        'insertHTML',
+        false,
+        `<img src="${dataUrl}" alt="${file.name.replace(/"/g, '')}" style="max-width:100%;border-radius:12px;margin:8px 0;" />`
+      );
+      if (activeNote) {
+        triggerAutoSave(
+          activeNote,
+          title,
+          editorRef.current.innerHTML,
+          category,
+          tagsInput,
+          bgColor
+        );
+      }
+    } finally {
+      if (imageInputRef.current) imageInputRef.current.value = '';
     }
   };
 
@@ -271,7 +321,7 @@ export const NotesPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[420px] lg:h-[calc(100vh-12.5rem)]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[540px] lg:h-[calc(100vh-10rem)]">
         {/* Notes Sidebar */}
         <div
           className={cn(
@@ -630,6 +680,21 @@ export const NotesPage: React.FC = () => {
                     >
                       <LinkIcon className="w-4 h-4" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => imageInputRef.current?.click()}
+                      className="p-1.5 rounded-lg hover:bg-white/70 dark:hover:bg-navy-800"
+                      title="Insert Image"
+                    >
+                      <ImagePlus className="w-4 h-4" />
+                    </button>
+                    <input
+                      ref={imageInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleInsertImage}
+                      className="hidden"
+                    />
                     </div>
                   </div>
 
@@ -650,7 +715,7 @@ export const NotesPage: React.FC = () => {
                         );
                       }
                     }}
-                    className="cm-editor-content flex-1 min-h-[200px] p-4 rounded-xl bg-black/5 dark:bg-black/20 text-sm overflow-y-auto"
+                    className="cm-editor-content flex-1 min-h-[340px] p-4 rounded-xl bg-black/5 dark:bg-black/20 text-sm overflow-y-auto"
                   />
                 </>
               ) : (
