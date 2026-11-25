@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
  Download,
+  Check,
  Edit3,
  ExternalLink,
  ArrowLeft, Eye,
@@ -19,6 +20,17 @@ import { downloadAndDecryptDocument } from '@/services/documentService';
 import { DEFAULT_CATEGORIES, type VaultDocument } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import { CardWavePattern } from '@/components/common/CardWavePattern';
+
+const DOC_CARD_COLORS = [
+  '#06b6d4',
+  '#6366f1',
+  '#ec4899',
+  '#10b981',
+  '#8b5cf6',
+  '#f59e0b',
+  '#ef4444',
+  '#3b82f6',
+];
 
 export const DocumentsPage: React.FC = () => {
  const {
@@ -46,6 +58,7 @@ export const DocumentsPage: React.FC = () => {
  const [editingDoc, setEditingDoc] = useState<VaultDocument | null>(null);
  const [editTitle, setEditTitle] = useState('');
  const [editCategory, setEditCategory] = useState('Other');
+  const [editAccentColor, setEditAccentColor] = useState('#06b6d4');
  const [editReplacementFile, setEditReplacementFile] = useState<File | null>(null);
 
  // Viewer modal state
@@ -120,7 +133,7 @@ export const DocumentsPage: React.FC = () => {
  editTitle.trim() || editReplacementFile.name
  );
  if (editingDoc.favorite) {
- await updateDocument({ ...newDoc, favorite: true });
+ await updateDocument({ ...newDoc, favorite: editingDoc.favorite, accentColor: editAccentColor });
  }
  await trashDocument(editingDoc.id);
  } else {
@@ -128,6 +141,7 @@ export const DocumentsPage: React.FC = () => {
  ...editingDoc,
  title: editTitle.trim() || editingDoc.name,
  category: editCategory,
+          accentColor: editAccentColor,
  });
  }
  setEditReplacementFile(null);
@@ -273,12 +287,25 @@ export const DocumentsPage: React.FC = () => {
  return (
  <div
  key={docItem.id}
- className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-cyan-500/15 via-teal-500/10 to-sky-500/20 dark:from-cyan-500/20 dark:via-teal-500/12 dark:to-sky-500/22 flex flex-col justify-between gap-4"
+ className="relative overflow-hidden p-5 rounded-2xl bg-white/65 dark:bg-navy-900/50 backdrop-blur-md flex flex-col justify-between gap-4"
  >
- <CardWavePattern pattern={docItem.docType === 'pdf' ? 'waves' : docItem.docType === 'image' ? 'bubbles' : docItem.docType === 'txt' ? 'dots' : 'rings'} />
+ <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: `linear-gradient(135deg, ${docItem.accentColor || '#06b6d4'}26 0%, ${docItem.accentColor || '#06b6d4'}0f 55%, ${docItem.accentColor || '#06b6d4'}33 100%)`,
+                  }}
+                />
+                <CardWavePattern pattern={docItem.docType === 'pdf' ? 'waves' : docItem.docType === 'image' ? 'bubbles' : docItem.docType === 'txt' ? 'dots' : 'rings'} />
                 <div className="relative z-10 flex items-start justify-between gap-3">
  <div className="flex items-center gap-3 min-w-0">
- <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-500 shrink-0">
+ <div
+                    className="p-2.5 rounded-xl shrink-0"
+                    style={{
+                      backgroundColor: `${docItem.accentColor || '#06b6d4'}1f`,
+                      color: docItem.accentColor || '#06b6d4',
+                    }}
+                  >
  <Icon className="w-5 h-5" />
  </div>
  <div className="min-w-0">
@@ -306,6 +333,7 @@ export const DocumentsPage: React.FC = () => {
  setEditingDoc(docItem);
  setEditTitle(docItem.title || docItem.name);
  setEditCategory(docItem.category);
+                        setEditAccentColor(docItem.accentColor || '#06b6d4');
  setEditReplacementFile(null);
  }}
  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
@@ -475,9 +503,36 @@ export const DocumentsPage: React.FC = () => {
  />
  </div>
 
- <div>
- <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
- Replace File / Screenshot (Optional)
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">
+                  Card Background Color
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  {DOC_CARD_COLORS.map((swatch) => {
+                    const selected = editAccentColor === swatch;
+                    return (
+                      <button
+                        key={swatch}
+                        type="button"
+                        onClick={() => setEditAccentColor(swatch)}
+                        aria-label={`Select color ${swatch}`}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center text-white transition-transform ${
+                          selected
+                            ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-navy-900'
+                            : 'opacity-80 hover:opacity-100 hover:scale-105'
+                        }`}
+                        style={{ backgroundColor: swatch }}
+                      >
+                        {selected && <Check className="w-3.5 h-3.5" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  Replace File / Screenshot (Optional)
  </label>
  <label className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 cursor-pointer text-xs">
  <span className="truncate text-slate-600 dark:text-slate-300">

@@ -116,6 +116,7 @@ export interface DocumentData {
  storagePath: string;
  docType: SupportedDocType;
  inlineEncryptedBase64?: string;
+  accentColor?: string;
 }
 
 export interface VaultDocument extends DocumentData {

@@ -58,7 +58,7 @@ export function CustomSelect<T extends string | number = string>({
  aria-haspopup="listbox"
  aria-expanded={open}
  className={cn(
- 'w-full flex items-center justify-between gap-2.5 rounded-xl bg-white dark:bg-navy-900 text-slate-800 dark:text-slate-100 font-medium transition-all outline-none',
+ 'w-full flex items-center justify-between gap-2.5 rounded-xl bg-slate-200/70 dark:bg-navy-850 hover:bg-slate-200 dark:hover:bg-navy-800 text-slate-800 dark:text-slate-100 font-medium transition-all outline-none',
  'focus:ring-2 focus:ring-indigo-500/40',
  open && ' ring-2 ring-indigo-500/30',
  size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2.5 text-sm',
