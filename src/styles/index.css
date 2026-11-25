@@ -50,6 +50,20 @@
   @apply list-decimal pl-6 my-2 space-y-1;
 }
 
+.cm-editor-content [style*='text-align: center'] ul,
+.cm-editor-content [style*='text-align: center'] ol,
+.cm-editor-content ul[style*='text-align: center'],
+.cm-editor-content ol[style*='text-align: center'],
+.cm-editor-content li[style*='text-align: center'],
+.cm-editor-content [style*='text-align: right'] ul,
+.cm-editor-content [style*='text-align: right'] ol,
+.cm-editor-content ul[style*='text-align: right'],
+.cm-editor-content ol[style*='text-align: right'],
+.cm-editor-content li[style*='text-align: right'] {
+  list-style-position: inside;
+  padding-left: 0;
+}
+
 .cm-editor-content a {
   @apply text-indigo-600 dark:text-indigo-400 underline hover:opacity-80;
 }
