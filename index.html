@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Memo+ — Official Documentation &amp; Overview</title>
+  <link rel="icon" type="image/png" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -95,17 +96,11 @@
       letter-spacing: -0.02em;
     }
 
-    .brand-badge {
-      width: 30px;
-      height: 30px;
+    .header-brand img {
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      background: var(--brand);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
+      object-fit: contain;
     }
 
     .header-search {
@@ -407,7 +402,7 @@
   <header class="doc-header">
     <div class="header-top">
       <a class="header-brand" href="#intro">
-        <span class="brand-badge">M+</span>
+        <img src="icon.png" alt="Memo+ icon" />
         <span>Memo+</span>
       </a>
 
