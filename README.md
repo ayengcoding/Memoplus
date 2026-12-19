@@ -1,40 +1,24 @@
-# CORE MEMORY — Zero-Knowledge Password Manager & Private Digital Notepad PWA
+# Memo+ (Core Memory) — Zero-Knowledge Password Manager & Private Notepad
 
-Core Memory is a modern, responsive, and security-first Progressive Web Application (PWA) built with **React**, **TypeScript**, **Tailwind CSS**, **Web Crypto API (AES-256-GCM + PBKDF2-SHA256)**, **IndexedDB**, and **Firebase (Authentication, Cloud Firestore, Storage, App Check, Hosting)**.
+**Memo+** is a security-first, zero-knowledge password manager and private digital notepad built with **AES-256-GCM** client-side encryption, **PBKDF2-SHA256** key derivation, and offline-first storage.
 
-## Security Architecture
+🌐 **Documentation & Overview:** [https://memoplus.ayengcoding.com/](https://memoplus.ayengcoding.com/)
 
-- **Zero-Knowledge Client-Side Encryption**: Sensitive vault credentials, private notes, and uploaded documents are encrypted locally in your browser using **AES-256-GCM** with unique random 96-bit initialization vectors (IVs) before being written to IndexedDB or Cloud Firestore.
-- **Two-Tier Key Hierarchy (KEK → DEK)**:
-  - On initial vault setup, Core Memory generates a random 256-bit **Data Encryption Key (DEK)**.
-  - Your **Master Password** derives a 256-bit **Key Encryption Key (KEK)** using `PBKDF2-HMAC-SHA256` (600,000 iterations) and a random 16-byte salt.
-  - The DEK is wrapped (encrypted) with the KEK and stored in `users/{uid}`—never in plaintext.
-  - A 256-bit **Recovery Key** is also generated once for emergency recovery.
-  - **Important**: Core Memory never sends your Master Password or plaintext DEK to Firebase. If you lose both your Master Password and Recovery Key, your encrypted data cannot be recovered.
-- **Service Worker Isolation**: The PWA service worker (`public/sw.js`) caches only the static application shell and never caches Firebase API responses or decrypted vault data.
-- **Auto-Lock & Clipboard Protection**: Configurable inactivity auto-lock clears the decrypted DEK and records from memory; clipboard auto-clear overwrites copied secrets after a configurable timeout.
+---
 
-## Quick Start
+## ✨ Key Features
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+- **Zero-Knowledge Client-Side Encryption:** Sensitive vault credentials, private notes, and documents are encrypted locally using **AES-256-GCM** with unique 96-bit IVs before storage.
+- **Two-Tier Key Hierarchy (KEK → DEK):** A random 256-bit Data Encryption Key (DEK) is wrapped by a 256-bit Key Encryption Key (KEK) derived from your Master Password (`PBKDF2-HMAC-SHA256`, 600,000 iterations).
+- **Emergency Recovery Key:** A 256-bit Recovery Key is generated once during setup for emergency vault recovery.
+- **Auto-Lock & Clipboard Protection:** Configurable inactivity auto-lock clears decrypted keys from memory, and clipboard auto-clear overwrites copied secrets.
+- **Offline-First & Private:** Service worker caches only the static app shell — never decrypted vault data.
 
-2. **Configure Firebase**:
-   Copy `.env.example` to `.env` and fill in your Firebase project credentials (see [FIREBASE_SETUP.md](./FIREBASE_SETUP.md)):
-   ```bash
-   cp .env.example .env
-   ```
+---
 
-3. **Run development server**:
-   ```bash
-   npm run dev
-   ```
+## 📄 Documentation
 
-4. **Run cryptographic tests & production build**:
-   ```bash
-   npm test
-   npm run build
-   ```
+This repository holds documentation and public pages only (the app's source code is private):
 
+- [Documentation Portal](https://memoplus.ayengcoding.com/)
+- [Support & Issues](https://github.com/ayengcoding/Memoplus/issues)
