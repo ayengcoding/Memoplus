@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, UserPlus } from 'lucide-react';
-import { BrandLogo } from '@/components/common/BrandLogo';
+import { Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
 import { loginWithGoogle, registerWithEmail } from '@/firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
+import { formatAuthError } from '@/utils/authErrors';
 
 export const RegisterPage: React.FC = () => {
     const navigate = useNavigate();
@@ -14,10 +14,12 @@ export const RegisterPage: React.FC = () => {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
     const strength = evaluatePasswordStrength(password);
+    const strengthPercent = Math.min(100, Math.max(15, (strength.score / 4) * 100));
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -35,7 +37,7 @@ export const RegisterPage: React.FC = () => {
             await registerWithEmail(email.trim(), password, displayName);
             navigate('/verify-email');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Registration failed.');
+            setError(formatAuthError(err, 'Registration failed. Please try again.'));
         } finally {
             setLoading(false);
         }
@@ -48,135 +50,170 @@ export const RegisterPage: React.FC = () => {
             await loginWithGoogle();
             navigate('/dashboard');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+            setError(formatAuthError(err, 'Google sign-in failed. Please try again.'));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-navy-850 p-4">
-            <div className="w-full max-w-md bg-white dark:bg-navy-900 rounded-2xl p-6 sm:p-8 animate-slide-up">
-                <div className="flex justify-center mb-6">
-                    <Link to="/">
-                        <BrandLogo size="md" />
-                    </Link>
-                </div>
-
-                <h1 className="text-xl font-bold text-center text-slate-900 dark:text-white">
-                    Create your account
+        <div
+            className="min-h-screen w-full bg-cover bg-center bg-no-repeat flex flex-col justify-center px-6 py-10 text-white relative"
+            style={{
+                backgroundImage: "linear-gradient(rgba(9, 5, 26, 0.45), rgba(9, 5, 26, 0.55)), url('/auth-bg.jpg')",
+                paddingTop: 'max(4.5rem, calc(env(safe-area-inset-top) + 3.5rem))',
+                paddingBottom: 'max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem))',
+            }}
+        >
+            <div className="w-full max-w-sm mx-auto mt-10">
+                <h1 className="text-3xl font-bold text-center tracking-tight">
+                    Create Your{' '}
+                    <span className="bg-gradient-to-r from-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+                        Account
+                    </span>
                 </h1>
-                <p className="text-xs text-center text-slate-500 dark:text-slate-400 mt-1 mb-6">
-                    After verifying your email, you&apos;ll set up your zero-knowledge Master Password
+                <p className="text-xs text-center text-purple-100/80 mt-2 mb-6 leading-relaxed px-2">
+                    After verifying your email, you&apos;ll set up your zero-knowledge Master Password.
                 </p>
 
                 {error && (
-                    <div className="mb-4 p-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs">
+                    <div className="mb-4 p-3 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-100 text-xs text-center backdrop-blur-md">
                         {error}
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Full Name
-                        </label>
+                <form onSubmit={handleSubmit} className="space-y-3.5">
+                    {/* Full Name */}
+                    <div className="relative flex items-center">
+                        <User className="w-4 h-4 text-purple-200/80 absolute left-4 z-10 pointer-events-none" />
                         <input
                             type="text"
                             required
                             value={displayName}
                             onChange={(e) => setDisplayName(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-                            placeholder="Alex Mercer"
+                            className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/25 text-sm text-white placeholder-purple-200/70 backdrop-blur-md focus:outline-none focus:border-fuchsia-400 transition-colors"
+                            placeholder="Full Name"
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Email Address
-                        </label>
+                    {/* Email Address */}
+                    <div className="relative flex items-center">
+                        <Mail className="w-4 h-4 text-purple-200/80 absolute left-4 z-10 pointer-events-none" />
                         <input
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-                            placeholder="you@example.com"
+                            className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/25 text-sm text-white placeholder-purple-200/70 backdrop-blur-md focus:outline-none focus:border-fuchsia-400 transition-colors"
+                            placeholder="Email Address"
                         />
                     </div>
 
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Account Password
-                        </label>
-                        <div className="relative">
-                            <input
-                                type={showPassword ? 'text' : 'password'}
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-                                placeholder="Min 8 characters"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword((s) => !s)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                            >
-                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                        </div>
-                        {password && (
-                            <div className="mt-2 h-1.5 w-full bg-slate-200 dark:bg-navy-800 rounded-full overflow-hidden">
-                                <div
-                                    className={`h-full transition-all ${strength.color}`}
-                                    style={{ width: `${(strength.score + 1) * 20}%` }}
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Confirm Password
-                        </label>
+                    {/* Account Password */}
+                    <div className="relative flex items-center">
+                        <Lock className="w-4 h-4 text-purple-200/80 absolute left-4 z-10 pointer-events-none" />
                         <input
                             type={showPassword ? 'text' : 'password'}
                             required
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-                            placeholder="Re-enter password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="w-full pl-11 pr-11 py-3 rounded-full bg-white/10 border border-white/25 text-sm text-white placeholder-purple-200/70 backdrop-blur-md focus:outline-none focus:border-fuchsia-400 transition-colors"
+                            placeholder="Account Password"
                         />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-4 text-purple-200/80 hover:text-white"
+                            aria-label="Toggle password visibility"
+                        >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
                     </div>
 
+                    {/* Password Strength Bar */}
+                    <div className="px-1">
+                        <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+                            <div
+                                className="h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-500 transition-all duration-300"
+                                style={{ width: password ? `${strengthPercent}%` : '0%' }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Confirm Password */}
+                    <div className="relative flex items-center">
+                        <Lock className="w-4 h-4 text-purple-200/80 absolute left-4 z-10 pointer-events-none" />
+                        <input
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            required
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            className="w-full pl-11 pr-11 py-3 rounded-full bg-white/10 border border-white/25 text-sm text-white placeholder-purple-200/70 backdrop-blur-md focus:outline-none focus:border-fuchsia-400 transition-colors"
+                            placeholder="Confirm Password"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            className="absolute right-4 text-purple-200/80 hover:text-white"
+                            aria-label="Toggle confirm password visibility"
+                        >
+                            {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                    </div>
+
+                    {/* Create Account Button */}
                     <button
                         type="submit"
                         disabled={loading || !isConfigured}
-                        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm transition-all "
+                        className="w-full py-3.5 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 hover:opacity-95 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-fuchsia-600/35 transition-all flex items-center justify-center gap-2 disabled:opacity-60 mt-2"
                     >
                         <UserPlus className="w-4 h-4" />
-                        {loading ? 'Creating account...' : 'Create Account'}
+                        <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
                     </button>
                 </form>
 
+                {/* Divider */}
+                <div className="flex items-center gap-3 my-4">
+                    <div className="flex-1 h-px bg-white/20" />
+                    <span className="text-xs text-purple-200/70">or</span>
+                    <div className="flex-1 h-px bg-white/20" />
+                </div>
+
+                {/* Google Sign Up */}
                 <button
                     type="button"
                     onClick={handleGoogle}
                     disabled={loading || !isConfigured}
-                    className="mt-4 w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-slate-100/75 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-sm font-medium transition-colors disabled:opacity-50"
+                    className="w-full py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/25 backdrop-blur-md text-white font-medium text-sm transition-all flex items-center justify-center gap-2.5 disabled:opacity-60"
                 >
-                    Sign up with Google
+                    <svg className="w-4 h-4" viewBox="0 0 24 24">
+                        <path
+                            fill="#4285F4"
+                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                        />
+                        <path
+                            fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                        />
+                        <path
+                            fill="#FBBC05"
+                            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                        />
+                        <path
+                            fill="#EA4335"
+                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                        />
+                    </svg>
+                    <span>Sign up with Google</span>
                 </button>
 
-                <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-center text-xs text-purple-100/80 mt-5">
                     Already have an account?{' '}
-                    <Link to="/login" className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
-                        Sign in
+                    <Link to="/login" className="text-fuchsia-300 font-semibold hover:text-fuchsia-200">
+                        Sign In
                     </Link>
                 </p>
             </div>
         </div>
     );
 };
-

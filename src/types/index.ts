@@ -57,6 +57,7 @@ export interface CredentialData {
  expiresAt?: number | null;
   accentColor?: string;
   cardPattern?: CardPatternStyle;
+  socialIcon?: string;
 }
 
 export interface VaultCredential extends CredentialData {

@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "757028062305",
+    "project_id": "memoplus-4a5d5",
+    "storage_bucket": "memoplus-4a5d5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:757028062305:android:04622f1d7735110a599620",
+        "android_client_info": {
+          "package_name": "memo.plus"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "757028062305-vot9saq6gee8mcr3i8tfs4rs67a6p47a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3HePgVRwSMfF51kgfRFibempg-3foCJg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "757028062305-vot9saq6gee8mcr3i8tfs4rs67a6p47a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

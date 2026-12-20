@@ -6,18 +6,20 @@ import {
   Edit3,
   Eye,
   EyeOff,
-  Plus,
   Printer,
   Search,
   ShieldCheck,
-  Star,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
-import { ID_TYPES, getIdTypeLabel, type IdCardData, type VaultIdCard } from '@/types';
-import { CustomSelect } from '@/components/common/CustomSelect';
+import { getIdTypeLabel, type IdCardData, type VaultIdCard } from '@/types';
 import { CardWavePattern } from '@/components/common/CardWavePattern';
+import idsHeaderBg from '@/assets/ids-header-bg.png';
+import idsHeaderBgLight from '@/assets/ids-header-bg-light.png';
+import plusFabIcon from '@/assets/plus-fab.png';
+import plusFabLightIcon from '@/assets/plus-fab-light.png';
 import { IdCardModal } from '@/components/ids/IdCardModal';
 import {
   downloadIdAsPdf,
@@ -32,12 +34,12 @@ export const IdsPage: React.FC = () => {
     addIdCard,
     updateIdCard,
     trashIdCard,
-    toggleIdCardFavorite,
     copyToClipboard,
   } = useVault();
 
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<string>('All');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<VaultIdCard | null>(null);
@@ -86,50 +88,107 @@ export const IdsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header + Search, Filter & Add Inlined */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="shrink-0">
-          <h1 className="text-2xl font-bold">Digital ID &amp; Card Wallet</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+    <div className="space-y-6 pb-24 animate-fade-in">
+      {/* Header Banner */}
+      <div
+        className="relative overflow-hidden -mx-4 sm:-mx-6 lg:-mx-8 rounded-none sm:rounded-2xl min-h-[155px] sm:min-h-[175px] p-4 pb-12 sm:p-6 sm:pb-14 flex flex-col justify-center bg-cover bg-center bg-[image:var(--ids-bg-light)] dark:bg-[image:var(--ids-bg-dark)]"
+        style={{
+          '--ids-bg-light': `url(${idsHeaderBgLight})`,
+          '--ids-bg-dark': `url(${idsHeaderBg})`,
+        } as React.CSSProperties}
+      >
+        <div className="relative z-10 max-w-[65%]">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            Digital{' '}
+            <span className="bg-gradient-to-r from-purple-600 to-fuchsia-500 bg-clip-text text-transparent">
+              Cards &amp; IDs
+            </span>
+          </h1>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
             Store encrypted IDs and cards.
           </p>
         </div>
+      </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 lg:max-w-2xl lg:justify-end">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by ID type, name, or number..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center shrink-0">
-            <CustomSelect
-              value={filterType}
-              onChange={setFilterType}
-              options={['All', ...ID_TYPES].map((t) => ({
-                value: t,
-                label: t === 'All' ? 'All' : getIdTypeLabel(t),
-              }))}
-              className="w-full sm:w-48"
-              align="right"
-            />
-            <button
-              onClick={() => {
-                setEditingCard(null);
-                setIsModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shrink-0"
-            >
-              <Plus className="w-4 h-4" /> Add Digital ID
-            </button>
-          </div>
+      {/* Search Bar + Filter Dropdown (one line) */}
+      <div className="flex items-center gap-2 relative z-20">
+        <div className="relative flex-1 min-w-0">
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by ID type, name, or number..."
+            className="w-full pl-11 pr-4 py-3 rounded-full bg-white/85 dark:bg-white/10 backdrop-blur-md text-sm outline-none focus:ring-2 focus:ring-purple-500"
+          />
+        </div>
+
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen((prev) => !prev)}
+            aria-label="Filter IDs"
+            className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-full text-xs font-semibold transition-all ${
+              filterType !== 'All'
+                ? 'bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white shadow-md shadow-purple-500/25'
+                : 'bg-white/85 dark:bg-white/10 backdrop-blur-md text-slate-600 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15'
+            }`}
+          >
+            <SlidersHorizontal className="w-4 h-4 shrink-0" />
+            <span className="max-w-[80px] truncate">
+              {filterType === 'All' ? 'Filter' : getIdTypeLabel(filterType)}
+            </span>
+          </button>
+
+          {isFilterOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-20"
+                onClick={() => setIsFilterOpen(false)}
+              />
+              <div className="absolute right-0 mt-2 w-48 max-h-64 overflow-y-auto rounded-2xl bg-white dark:bg-navy-900 shadow-xl border border-slate-200/70 dark:border-white/10 py-1.5 z-30">
+                {['All', ...Array.from(new Set(idCards.filter((c) => !c.deletedAt).map((c) => c.idType)))].map(
+                  (t) => {
+                    const active = filterType === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => {
+                          setFilterType(t);
+                          setIsFilterOpen(false);
+                        }}
+                        className={`w-full text-left px-3.5 py-2 text-xs font-semibold transition-colors ${
+                          active
+                            ? 'bg-purple-50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
+                        }`}
+                      >
+                        {t === 'All' ? 'All IDs & Cards' : getIdTypeLabel(t)}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
+
+      {/* Floating Add Digital ID Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setEditingCard(null);
+          setIsModalOpen(true);
+        }}
+        aria-label="Add Digital ID"
+        className="fixed right-5 bottom-28 lg:bottom-8 z-30 w-11 h-11 bg-transparent flex items-center justify-center active:scale-95 transition-transform"
+      >
+        <img src={plusFabLightIcon} alt="Add" className="w-11 h-11 object-contain block dark:hidden" />
+        <img src={plusFabIcon} alt="Add" className="w-11 h-11 object-contain hidden dark:block" />
+      </button>
 
       {/* ID Cards Grid */}
       {filtered.length === 0 ? (
@@ -179,16 +238,6 @@ export const IdsPage: React.FC = () => {
                     className="flex items-center gap-1 shrink-0"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <button
-                      onClick={() => toggleIdCardFavorite(card.id)}
-                      className="p-1.5 rounded-lg hover:bg-white/15 transition-colors"
-                      title="Favorite"
-                    >
-                      <Star
-                        className={`w-4 h-4 ${card.favorite ? 'fill-amber-300 text-amber-300' : 'text-white/80'
-                          }`}
-                      />
-                    </button>
                     <button
                       onClick={() => {
                         setEditingCard(card);
@@ -303,7 +352,7 @@ export const IdsPage: React.FC = () => {
             className="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden h-full max-h-screen sm:h-auto sm:max-h-[90vh] flex flex-col animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 sm:px-6 py-3.5 bg-slate-100/80 dark:bg-navy-850 flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-6 py-3.5 pt-14 sm:pt-3.5 bg-slate-100/80 dark:bg-navy-850 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setViewingCard(null)}

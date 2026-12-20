@@ -7,25 +7,29 @@ import {
  Eye,
  EyeOff,
  KeyRound,
- Plus,
  Search,
- Star,
+ ShieldCheck,
+ SlidersHorizontal,
  Trash2,
 } from 'lucide-react';
+import vaultHeaderBgLight from '@/assets/vault-header-bg-light.png';
+import vaultHeaderBgDark from '@/assets/vault-header-bg-dark.png';
+import { resolveSocialIcon } from '@/utils/socialIcons';
 import { useVault } from '@/contexts/VaultContext';
-import { DEFAULT_CATEGORIES, type CredentialData, type VaultCredential } from '@/types';
+import plusFabIcon from '@/assets/plus-fab.png';
+import plusFabLightIcon from '@/assets/plus-fab-light.png';
+import { useTheme } from '@/contexts/ThemeContext';
+import { type CredentialData, type VaultCredential } from '@/types';
 import { CredentialModal } from '@/components/vault/CredentialModal';
-import { CustomSelect } from '@/components/common/CustomSelect';
 import { CardWavePattern } from '@/components/common/CardWavePattern';
 
 export const VaultPage: React.FC = () => {
+ const { theme } = useTheme();
  const {
  credentials,
- categories,
  addCredential,
  updateCredential,
  trashCredential,
- toggleCredentialFavorite,
  copyToClipboard,
  } = useVault();
 
@@ -33,6 +37,7 @@ export const VaultPage: React.FC = () => {
  const [search, setSearch] = useState('');
  const [selectedCategory, setSelectedCategory] = useState<string>('All');
  const [sortBy, setSortBy] = useState<'updated' | 'title'>('updated');
+ const [showSortMenu, setShowSortMenu] = useState(false);
  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
  const [editingCred, setEditingCred] = useState<VaultCredential | null>(null);
  const [isAddOpen, setIsAddOpen] = useState(false);
@@ -46,11 +51,12 @@ export const VaultPage: React.FC = () => {
  }
  }, [searchParams, setSearchParams]);
 
- const allCategories = [
- 'All',
- ...DEFAULT_CATEGORIES,
- ...categories.map((c) => c.name).filter((n) => !DEFAULT_CATEGORIES.includes(n as never)),
- ];
+  const allCategories = useMemo(() => {
+    const used = new Set(
+      credentials.filter((c) => !c.deletedAt).map((c) => c.category).filter(Boolean)
+    );
+    return ['All', ...Array.from(used)];
+  }, [credentials]);
 
  const filtered = useMemo(() => {
  const q = search.trim().toLowerCase();
@@ -88,56 +94,117 @@ export const VaultPage: React.FC = () => {
  };
 
  return (
- <div className="space-y-6 animate-fade-in">
-      {/* Header + Search, Filters & Add Inlined */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="shrink-0">
-          <h1 className="text-2xl font-bold">Password Vault</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+ <div className="space-y-6 pb-24 animate-fade-in">
+      {/* Header Banner */}
+      <div
+        className="relative overflow-hidden -mx-4 sm:-mx-6 lg:-mx-8 rounded-none sm:rounded-2xl min-h-[155px] sm:min-h-[175px] p-4 pb-12 sm:p-6 sm:pb-14 flex flex-col justify-center bg-cover bg-center"
+        style={{ backgroundImage: `url(${theme === 'dark' ? vaultHeaderBgDark : vaultHeaderBgLight})` }}
+      >
+        <div className="relative z-10 max-w-[65%]">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            Password{' '}
+            <span className="bg-gradient-to-r from-purple-600 to-fuchsia-500 bg-clip-text text-transparent">
+              Vault
+            </span>
+          </h1>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
             {filtered.length} encrypted credential(s)
           </p>
         </div>
+      </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 xl:max-w-3xl xl:justify-end">
-          <div className="relative flex-1 min-w-[180px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by title, username, URL, or tag..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 shrink-0">
-            <CustomSelect
-              value={selectedCategory}
-              onChange={setSelectedCategory}
-              options={allCategories.map((c) => ({ value: c, label: c }))}
-              className="w-full sm:w-36"
-            />
-            <CustomSelect
-              value={sortBy}
-              onChange={(v) => setSortBy(v as 'updated' | 'title')}
-              options={[
-                { value: 'updated', label: 'Recently' },
-                { value: 'title', label: 'Alphabetical' },
-              ]}
-              className="w-full sm:w-36"
-              align="right"
-            />
-            <button
-              onClick={() => {
-                setEditingCred(null);
-                setIsAddOpen(true);
-              }}
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shrink-0"
-            >
-              <Plus className="w-4 h-4" /> Add Credential
-            </button>
-          </div>
+      {/* Search Bar + Filter Button */}
+      <div className="flex items-center gap-2.5 relative">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title, username, URL, or tag..."
+            className="w-full pl-11 pr-4 py-3 rounded-full bg-white/85 dark:bg-white/10 backdrop-blur-md text-sm outline-none focus:ring-2 focus:ring-purple-500"
+          />
+        </div>
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowSortMenu((v) => !v)}
+            aria-label="Sort credentials"
+            className="w-11 h-11 rounded-full bg-white/85 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-purple-600 dark:text-purple-300 shadow-sm hover:bg-white dark:hover:bg-white/15"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+          </button>
+          {showSortMenu && (
+            <>
+              <div
+                className="fixed inset-0 z-20"
+                onClick={() => setShowSortMenu(false)}
+              />
+              <div className="absolute right-0 mt-2 w-48 max-h-72 overflow-y-auto rounded-2xl bg-white dark:bg-navy-900 shadow-xl border border-slate-200/70 dark:border-slate-700/50 p-1.5 z-30">
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Category
+                </div>
+                {allCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(cat);
+                      setShowSortMenu(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                      selectedCategory === cat
+                        ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-850'
+                    }`}
+                  >
+                    {cat === 'All' ? 'All Categories' : cat}
+                  </button>
+                ))}
+                <div className="my-1 border-t border-slate-200/70 dark:border-slate-700/50" />
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Sort by
+                </div>
+                {[
+                  { value: 'updated' as const, label: 'Recently Added' },
+                  { value: 'title' as const, label: 'Alphabetical' },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setSortBy(opt.value);
+                      setShowSortMenu(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                      sortBy === opt.value
+                        ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-850'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
+
+      {/* Floating Add Credential Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setEditingCred(null);
+          setIsAddOpen(true);
+        }}
+        aria-label="Add Credential"
+        className="fixed right-5 bottom-28 lg:bottom-8 z-30 w-11 h-11 bg-transparent flex items-center justify-center active:scale-95 transition-transform"
+      >
+        <img src={plusFabLightIcon} alt="Add" className="w-11 h-11 object-contain block dark:hidden" />
+        <img src={plusFabIcon} alt="Add" className="w-11 h-11 object-contain hidden dark:block" />
+      </button>
 
  {/* Credential List */}
  {filtered.length === 0 ? (
@@ -156,30 +223,60 @@ export const VaultPage: React.FC = () => {
           {filtered.map((cred) => {
             const isRevealed = revealedIds.has(cred.id);
             const isExpired = Boolean(cred.expiresAt && cred.expiresAt < Date.now());
-            const hasGradient = Boolean(cred.accentColor);
-            const isCustomGradient = Boolean(cred.accentColor?.startsWith('linear-gradient('));
+            const hasGradient = false;
+            const CARD_VARIANTS = [
+              {
+                pattern: 'waves' as const,
+                grad: 'from-sky-400/25 via-purple-400/20 to-pink-400/25 dark:from-sky-500/35 dark:via-purple-500/30 dark:to-pink-500/35',
+              },
+              {
+                pattern: 'dots' as const,
+                grad: 'from-violet-400/25 via-fuchsia-400/20 to-rose-400/25 dark:from-violet-500/35 dark:via-fuchsia-500/30 dark:to-rose-500/35',
+              },
+              {
+                pattern: 'rings' as const,
+                grad: 'from-emerald-400/25 via-teal-400/20 to-cyan-400/25 dark:from-emerald-500/35 dark:via-teal-500/30 dark:to-cyan-500/35',
+              },
+              {
+                pattern: 'bubbles' as const,
+                grad: 'from-amber-400/25 via-orange-400/20 to-pink-400/25 dark:from-amber-500/35 dark:via-orange-500/30 dark:to-pink-500/35',
+              },
+              {
+                pattern: 'rings' as const,
+                grad: 'from-indigo-400/25 via-blue-400/20 to-cyan-400/25 dark:from-indigo-500/35 dark:via-blue-500/30 dark:to-cyan-500/35',
+              },
+            ];
+            let hash = 0;
+            for (let i = 0; i < cred.id.length; i++) {
+              hash = (hash * 31 + cred.id.charCodeAt(i)) >>> 0;
+            }
+            const variant = CARD_VARIANTS[hash % CARD_VARIANTS.length];
             return (
               <div
                 key={cred.id}
-                className={`relative overflow-hidden px-5 pt-3.5 pb-4 rounded-2xl transition-all space-y-3 ${
-                  hasGradient ? 'bg-white dark:bg-navy-900 text-white' : 'bg-white dark:bg-navy-900'
-                }`}
+                className={`relative overflow-hidden px-5 pt-3.5 pb-4 rounded-2xl transition-all space-y-3 bg-white/70 dark:bg-navy-900/60 backdrop-blur-md bg-gradient-to-br ${variant.grad}`}
               >
-                {hasGradient && (
-                  <div
-                    aria-hidden="true"
-                    style={isCustomGradient ? { background: cred.accentColor } : undefined}
-                    className={`absolute inset-0 !mt-0 pointer-events-none dark:opacity-35 ${
-                      isCustomGradient ? '' : `bg-gradient-to-br ${cred.accentColor}`
-                    }`}
-                  />
-                )}
-                {hasGradient && <CardWavePattern pattern={cred.cardPattern} />}
+                <CardWavePattern pattern={variant.pattern} />
                 <div className="flex items-start justify-between gap-3 relative z-10 !mt-0">
                   <div
-                    className="min-w-0 cursor-pointer"
+                    className="min-w-0 flex items-center gap-3 cursor-pointer"
                     onClick={() => setDetailCred(cred)}
                   >
+                    {(() => {
+                      const socialImg = resolveSocialIcon(cred.socialIcon, cred.title, cred.url);
+                      return socialImg ? (
+                        <img
+                          src={socialImg}
+                          alt={cred.title}
+                          className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm bg-white/90 dark:bg-white/90 p-0.5"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-indigo-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
+                          <KeyRound className="w-5 h-5" />
+                        </div>
+                      );
+                    })()}
+                    <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold truncate">{cred.title}</h3>
                       {isExpired && (
@@ -201,28 +298,10 @@ export const VaultPage: React.FC = () => {
                     >
                       {cred.username}
                     </p>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => toggleCredentialFavorite(cred.id)}
-                      className={`p-1.5 rounded-lg ${
-                        hasGradient
-                          ? 'hover:bg-white/15'
-                          : 'hover:bg-slate-100 dark:hover:bg-navy-800'
-                      }`}
-                      title="Toggle Favorite"
-                    >
-                      <Star
-                        className={`w-4 h-4 ${
-                          cred.favorite
-                            ? 'fill-amber-400 text-amber-400'
-                            : hasGradient
-                              ? 'text-white/75'
-                              : 'text-slate-400'
-                        }`}
-                      />
-                    </button>
                     <button
                       onClick={() => {
                         setEditingCred(cred);

@@ -3,125 +3,105 @@ import type { CardPatternStyle } from '@/types';
 
 interface CardWavePatternProps {
   pattern?: CardPatternStyle;
+  compact?: boolean;
 }
 
-export const CardWavePattern: React.FC<CardWavePatternProps> = ({ pattern = 'waves' }) => {
+export const CardWavePattern: React.FC<CardWavePatternProps> = ({ pattern = 'waves', compact = false }) => {
   const uid = useId().replace(/:/g, '');
 
   if (pattern === 'none') return null;
 
   return (
     <div
-      className="absolute inset-0 !mt-0 pointer-events-none overflow-hidden select-none opacity-45 dark:opacity-30"
+      className={`absolute inset-0 !mt-0 pointer-events-none overflow-hidden select-none rounded-[inherit] text-purple-600/35 dark:text-purple-300/25 ${
+        compact ? 'opacity-30 dark:opacity-25' : 'opacity-45 dark:opacity-40'
+      }`}
       aria-hidden="true"
     >
       {pattern === 'waves' && (
-        <>
-          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -right-2 top-10 w-24 h-24 rounded-full bg-white/[0.06]" />
-          <div className="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-white/[0.06]" />
-          <svg
-            viewBox="0 0 400 140"
-            preserveAspectRatio="none"
-            className="absolute bottom-0 left-0 w-full h-24 opacity-20"
-          >
-            <path
-              d="M0,72 C85,112 165,28 265,68 C325,92 365,52 400,38 L400,140 L0,140 Z"
-              fill="white"
-              fillOpacity="0.35"
-            />
-            <path
-              d="M0,96 C105,54 205,128 310,82 C352,64 380,76 400,66 L400,140 L0,140 Z"
-              fill="white"
-              fillOpacity="0.25"
-            />
-          </svg>
-        </>
+        <svg viewBox="0 0 400 160" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+          <path
+            d="M0 110 C 90 65, 190 145, 300 90 C 350 65, 380 80, 400 70 L 400 160 L 0 160 Z"
+            fill="currentColor"
+            fillOpacity="0.45"
+          />
+          <path
+            d="M0 130 C 110 95, 220 155, 400 105 L 400 160 L 0 160 Z"
+            fill="currentColor"
+            fillOpacity="0.35"
+          />
+        </svg>
       )}
 
       {pattern === 'mesh' && (
         <>
-          <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-white/10 blur-xl" />
-          <svg className="w-full h-full opacity-[0.16]">
-            <defs>
-              <pattern id={`mesh-${uid}`} width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="white" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#mesh-${uid})`} />
-          </svg>
+          <div className="absolute -left-8 -top-8 w-36 h-36 rounded-[40%_60%_70%_30%] bg-purple-500/25 dark:bg-purple-400/20" />
+          <div className="absolute -right-8 -bottom-10 w-40 h-40 rounded-[60%_40%_30%_70%] bg-fuchsia-500/25 dark:bg-fuchsia-400/20" />
         </>
       )}
 
       {pattern === 'dots' && (
         <>
-          <div className="absolute -left-8 -top-8 w-36 h-36 rounded-full bg-white/10" />
-          <svg className="w-full h-full opacity-[0.22]">
+          <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <pattern id={`dots-${uid}`} width="18" height="18" patternUnits="userSpaceOnUse">
-                <circle cx="4" cy="4" r="1.8" fill="white" />
+              <pattern id={`dots-${uid}`} x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="4" cy="4" r="2" fill="currentColor" fillOpacity="0.55" />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill={`url(#dots-${uid})`} />
           </svg>
+          <div className="absolute -right-10 -bottom-14 w-44 h-32 rounded-full bg-purple-500/25 dark:bg-purple-400/20" />
         </>
       )}
 
+      {pattern === 'rings' && (
+        <svg
+          viewBox="0 0 200 200"
+          className={`absolute ${compact ? '-right-4 -bottom-4 w-24 h-24' : '-right-10 -bottom-12 w-48 h-48'}`}
+          fill="none"
+        >
+          <circle cx="100" cy="100" r="34" stroke="currentColor" strokeWidth="3" strokeOpacity="0.7" />
+          <circle cx="100" cy="100" r="58" stroke="currentColor" strokeWidth="3" strokeOpacity="0.5" />
+          <circle cx="100" cy="100" r="82" stroke="currentColor" strokeWidth="3" strokeOpacity="0.3" />
+        </svg>
+      )}
+
       {pattern === 'diagonal' && (
-        <svg className="w-full h-full opacity-[0.12]">
+        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern
-              id={`diag-${uid}`}
-              width="16"
-              height="16"
-              patternTransform="rotate(45 0 0)"
-              patternUnits="userSpaceOnUse"
-            >
-              <line x1="0" y1="0" x2="0" y2="16" stroke="white" strokeWidth="4" />
+            <pattern id={`diag-${uid}`} width="24" height="24" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="24" stroke="currentColor" strokeWidth="5" strokeOpacity="0.35" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill={`url(#diag-${uid})`} />
         </svg>
       )}
 
-      {pattern === 'rings' && (
-        <svg viewBox="0 0 320 180" className="w-full h-full opacity-20" preserveAspectRatio="xMaxYMin slice">
-          <circle cx="290" cy="20" r="36" fill="none" stroke="white" strokeWidth="1.5" />
-          <circle cx="290" cy="20" r="64" fill="none" stroke="white" strokeWidth="1.5" />
-          <circle cx="290" cy="20" r="94" fill="none" stroke="white" strokeWidth="1.5" />
-          <circle cx="290" cy="20" r="126" fill="none" stroke="white" strokeWidth="1.5" />
-          <circle cx="290" cy="20" r="160" fill="none" stroke="white" strokeWidth="1.2" />
-        </svg>
-      )}
-
       {pattern === 'bubbles' && (
         <>
-          <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/15" />
-          <div className="absolute right-14 top-10 w-16 h-16 rounded-full bg-white/10" />
-          <div className="absolute left-8 -bottom-6 w-24 h-24 rounded-full bg-white/10" />
-          <div className="absolute left-1/2 top-4 w-10 h-10 rounded-full bg-white/10" />
-          <div className="absolute right-6 bottom-4 w-12 h-12 rounded-full bg-white/[0.12]" />
+          <div className={`absolute rounded-full bg-purple-500/25 dark:bg-purple-400/20 ${compact ? '-left-3 -top-3 w-12 h-12' : '-left-6 -top-6 w-24 h-24'}`} />
+          <div className={`absolute rounded-full bg-fuchsia-500/25 dark:bg-fuchsia-400/20 ${compact ? 'right-3 top-2 w-6 h-6' : 'right-6 top-4 w-12 h-12'}`} />
+          <div className={`absolute rounded-full bg-indigo-500/25 dark:bg-indigo-400/20 ${compact ? '-right-3 -bottom-4 w-14 h-14' : '-right-6 -bottom-8 w-28 h-28'}`} />
         </>
       )}
 
       {pattern === 'triangles' && (
-        <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="w-full h-full opacity-20">
-          <polygon points="240,0 400,0 400,140" fill="white" fillOpacity="0.28" />
-          <polygon points="150,200 320,70 400,200" fill="white" fillOpacity="0.18" />
-          <polygon points="0,0 130,0 45,110" fill="white" fillOpacity="0.16" />
-          <polygon points="0,200 120,120 190,200" fill="white" fillOpacity="0.2" />
+        <svg viewBox="0 0 300 160" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+          <polygon points="180,160 250,40 300,160" fill="currentColor" fillOpacity="0.35" />
+          <polygon points="220,160 285,75 300,160" fill="currentColor" fillOpacity="0.45" />
         </svg>
       )}
 
       {pattern === 'hexagon' && (
-        <svg className="w-full h-full opacity-[0.16]">
+        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id={`hex-${uid}`} width="28" height="49" patternUnits="userSpaceOnUse">
+            <pattern id={`hex-${uid}`} width="28" height="24" patternUnits="userSpaceOnUse">
               <path
-                d="M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z M14 32 L14 49"
+                d="M14 0 L28 7 L28 17 L14 24 L0 17 L0 7 Z"
                 fill="none"
-                stroke="white"
-                strokeWidth="1.2"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeOpacity="0.5"
               />
             </pattern>
           </defs>
@@ -130,45 +110,18 @@ export const CardWavePattern: React.FC<CardWavePatternProps> = ({ pattern = 'wav
       )}
 
       {pattern === 'topo' && (
-        <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="w-full h-full opacity-20">
-          <path
-            d="M-20,40 Q90,10 180,55 T380,35 T440,80"
-            fill="none"
-            stroke="white"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M-20,75 Q110,45 200,90 T400,70"
-            fill="none"
-            stroke="white"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M-20,115 Q120,85 220,130 T420,105"
-            fill="none"
-            stroke="white"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M-20,155 Q130,125 240,165 T430,145"
-            fill="none"
-            stroke="white"
-            strokeWidth="1.5"
-          />
+        <svg viewBox="0 0 400 160" preserveAspectRatio="none" className="absolute inset-0 w-full h-full" fill="none">
+          <path d="M0 120 Q 120 70 240 120 T 400 100" stroke="currentColor" strokeWidth="2.5" strokeOpacity="0.55" />
+          <path d="M0 135 Q 130 85 250 135 T 400 115" stroke="currentColor" strokeWidth="2" strokeOpacity="0.4" />
+          <path d="M0 150 Q 140 100 260 150 T 400 130" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.25" />
         </svg>
       )}
 
       {pattern === 'sparkles' && (
-        <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="w-full h-full opacity-30">
-          <path d="M320 28 L324 38 L334 42 L324 46 L320 56 L316 46 L306 42 L316 38 Z" fill="white" />
-          <path d="M70 130 L73 137 L80 140 L73 143 L70 150 L67 143 L60 140 L67 137 Z" fill="white" />
-          <path d="M230 120 L232 125 L237 127 L232 129 L230 134 L228 129 L223 127 L228 125 Z" fill="white" />
-          <circle cx="150" cy="40" r="2.5" fill="white" />
-          <circle cx="360" cy="135" r="3" fill="white" />
-          <circle cx="280" cy="85" r="2" fill="white" />
-          <circle cx="45" cy="55" r="2" fill="white" />
-          <circle cx="185" cy="160" r="2.5" fill="white" />
-        </svg>
+        <>
+          <div className="absolute right-4 top-3 w-20 h-20 rounded-2xl border-2 border-purple-500/35 dark:border-purple-300/25 bg-white/15 rotate-12" />
+          <div className="absolute right-12 bottom-2 w-12 h-12 rounded-xl border border-fuchsia-500/35 dark:border-fuchsia-300/25 bg-white/10 -rotate-12" />
+        </>
       )}
     </div>
   );

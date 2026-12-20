@@ -1,0 +1,278 @@
+/* 20 Premium Decorative Card Themes (light & dark mode) */
+.card-theme-base {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;
+  opacity: 0.9;
+}
+
+.dark .card-theme-base {
+  opacity: 0.45;
+}
+
+.card-theme-base::before,
+.card-theme-base::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card-theme-1 {
+  background: radial-gradient(ellipse at 10% 10%, #d2aaffb3, transparent 55%), radial-gradient(ellipse at 90% 90%, #9b64ff59, transparent 60%), linear-gradient(135deg, #faf5ff, #eee5ff);
+}
+
+.card-theme-2 {
+  background: radial-gradient(ellipse at 90% 10%, #ffb8d8aa, transparent 60%), linear-gradient(135deg, #fff8f2, #f4d9ff);
+}
+
+.card-theme-2::after {
+  width: 120%;
+  height: 100%;
+  left: 20%;
+  top: 35%;
+  border-radius: 50%;
+  background: #bd83ff55;
+  transform: rotate(-15deg);
+}
+
+.card-theme-3 {
+  background: linear-gradient(135deg, #e5f3ff, #d9d5ff, #a6a0ff);
+}
+
+.card-theme-3::after {
+  width: 150%;
+  height: 100%;
+  left: -20%;
+  top: -45%;
+  border-radius: 50%;
+  border: 2px solid #ffffff80;
+}
+
+.card-theme-4 {
+  background: linear-gradient(135deg, #f3e6ff, #d4b6ff, #9b64ed);
+}
+
+.card-theme-4::before {
+  width: 150%;
+  height: 80%;
+  left: -15%;
+  bottom: -45%;
+  border-radius: 50%;
+  background: #8041e966;
+  transform: rotate(-15deg);
+}
+
+.card-theme-5 {
+  background: linear-gradient(135deg, #f7efff, #e9dfff);
+}
+
+.card-theme-5::before {
+  width: 100px;
+  height: 100px;
+  top: -35px;
+  left: -20px;
+  border-radius: 50%;
+  background: #c99bff77;
+}
+
+.card-theme-5::after {
+  width: 85px;
+  height: 85px;
+  right: -20px;
+  bottom: -35px;
+  border-radius: 50%;
+  background: #c59aff88;
+}
+
+.card-theme-6 {
+  background: linear-gradient(135deg, #f5edff, #ded1ff);
+}
+
+.card-theme-6::before {
+  width: 100px;
+  height: 100px;
+  right: 15px;
+  top: 20px;
+  border: 1px solid white;
+  border-radius: 22px;
+  background: #ffffff30;
+  transform: rotate(35deg);
+}
+
+.card-theme-7 {
+  background: linear-gradient(135deg, #f5f0ff, #e5dcff);
+}
+
+.card-theme-7::before {
+  width: 150%;
+  height: 100%;
+  left: -20%;
+  bottom: -55%;
+  border-radius: 50%;
+  background: #a9a0ff66;
+}
+
+.card-theme-8 {
+  background: linear-gradient(135deg, #f9f4ff, #eadfff);
+}
+
+.card-theme-8::before {
+  inset: 0;
+  background-image: radial-gradient(rgba(139, 92, 246, 0.35) 2px, transparent 2px);
+  background-size: 14px 14px;
+}
+
+.card-theme-8::after {
+  width: 130%;
+  height: 75%;
+  right: -20%;
+  bottom: -45%;
+  border-radius: 50%;
+  background: rgba(167, 139, 250, 0.35);
+}
+
+.card-theme-9 {
+  background: linear-gradient(135deg, #f6efff, #e3d5ff);
+}
+
+.card-theme-9::before {
+  inset: -50%;
+  background: repeating-linear-gradient(130deg, transparent 0 35px, #ffffff55 36px 43px);
+}
+
+.card-theme-10 {
+  background: linear-gradient(135deg, #f5efff, #e4d9ff);
+}
+
+.card-theme-10::before {
+  width: 120px;
+  height: 120px;
+  right: -20px;
+  bottom: -30px;
+  background: #ad7cf533;
+  clip-path: polygon(50% 0, 100% 30%, 85% 100%, 15% 100%, 0 30%);
+}
+
+.card-theme-11 {
+  background: radial-gradient(ellipse at 5% 20%, #9deaff88, transparent 55%), radial-gradient(ellipse at 95% 100%, #aa7cff99, transparent 65%), linear-gradient(135deg, #f1f8ff, #e8e0ff);
+}
+
+.card-theme-12 {
+  background: linear-gradient(135deg, #f4eaff, #e1d4ff);
+}
+
+.card-theme-12::before {
+  width: 220px;
+  height: 220px;
+  right: -80px;
+  bottom: -130px;
+  border: 3px solid rgba(139, 92, 246, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(167, 139, 250, 0.22), 0 0 0 36px rgba(167, 139, 250, 0.14);
+}
+
+.card-theme-13 {
+  background: linear-gradient(135deg, #e9d5ff, #f8edff);
+}
+
+.card-theme-13::before {
+  width: 140px;
+  height: 120px;
+  left: -30px;
+  top: -30px;
+  border-radius: 40% 60% 70% 30%;
+  background: rgba(139, 92, 246, 0.35);
+}
+
+.card-theme-13::after {
+  width: 120px;
+  height: 120px;
+  right: -25px;
+  bottom: -35px;
+  border-radius: 60% 40% 30% 70%;
+  background: rgba(192, 132, 252, 0.32);
+}
+
+.card-theme-14 {
+  background: radial-gradient(ellipse at 0 100%, #ffb9c777, transparent 55%), radial-gradient(ellipse at 100% 0, #c58aff88, transparent 65%), linear-gradient(135deg, #fff4fa, #f0e4ff);
+}
+
+.card-theme-15 {
+  background: linear-gradient(135deg, #f6f0ff, #e9ddff);
+}
+
+.card-theme-15::before {
+  width: 180%;
+  height: 130%;
+  left: -35%;
+  bottom: -90%;
+  border: 2px solid #ffffff88;
+  border-radius: 50%;
+  box-shadow: 0 -10px 0 -8px #ad7bff66, 0 -20px 0 -18px #ad7bff55;
+}
+
+.card-theme-16 {
+  background: linear-gradient(135deg, #e9ddff, #d0b2ff);
+}
+
+.card-theme-16::before {
+  width: 150%;
+  height: 100%;
+  left: -20%;
+  top: 42%;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.22);
+  border-top: 3px solid rgba(167, 139, 250, 0.65);
+  box-shadow: 0 -8px 18px rgba(139, 92, 246, 0.3);
+  transform: rotate(-12deg);
+}
+
+.card-theme-17 {
+  background: linear-gradient(135deg, #f8efff, #d9ccff);
+}
+
+.card-theme-17::before {
+  inset: 0;
+  background: linear-gradient(140deg, transparent 50%, #b28aff33 50%);
+  clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+}
+
+.card-theme-18 {
+  background: radial-gradient(at 20% 20%, #e0baff, transparent 50%), radial-gradient(at 90% 20%, #ffcde9, transparent 50%), radial-gradient(at 70% 100%, #b9b4ff, transparent 50%), #f7f0ff;
+}
+
+.card-theme-19 {
+  background: linear-gradient(135deg, #f5edff, #e5d7ff);
+}
+
+.card-theme-19::before {
+  width: 150%;
+  height: 80%;
+  left: -20%;
+  bottom: -45%;
+  border-radius: 50%;
+  background: #a77aff55;
+}
+
+.card-theme-19::after {
+  width: 150%;
+  height: 70%;
+  right: -40%;
+  bottom: -40%;
+  border-radius: 50%;
+  background: #d7b4ff99;
+}
+
+.card-theme-20 {
+  background: linear-gradient(135deg, #f8efff, #e6d8ff);
+}
+
+.card-theme-20::before {
+  inset: 0;
+  background: repeating-linear-gradient(140deg, transparent 0 55px, #ffffff44 56px 59px);
+}

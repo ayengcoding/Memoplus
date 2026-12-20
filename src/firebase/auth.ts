@@ -7,8 +7,10 @@ import {
  updateProfile,
  updatePassword,
  GoogleAuthProvider,
+ signInWithCredential,
  signInWithPopup,
- EmailAuthProvider,
+  EmailAuthProvider,
+  linkWithCredential,
  reauthenticateWithCredential,
  reauthenticateWithPopup,
  browserLocalPersistence,
@@ -48,9 +50,22 @@ export async function loginWithEmail(email: string, password: string): Promise<U
  return credential.user;
 }
 
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+
 export async function loginWithGoogle(): Promise<User> {
  const firebaseAuth = requireAuth();
  await setPersistence(firebaseAuth, browserLocalPersistence);
+ if (Capacitor.isNativePlatform()) {
+ const nativeResult = await FirebaseAuthentication.signInWithGoogle();
+ const idToken = nativeResult.credential?.idToken;
+ if (!idToken) {
+ throw new Error('Google Sign-In did not return an ID token.');
+ }
+ const credential = GoogleAuthProvider.credential(idToken);
+ const result = await signInWithCredential(firebaseAuth, credential);
+ return result.user;
+ }
  const provider = new GoogleAuthProvider();
  provider.setCustomParameters({ prompt: 'select_account' });
  const result = await signInWithPopup(firebaseAuth, provider);
@@ -60,6 +75,14 @@ export async function loginWithGoogle(): Promise<User> {
 export async function logoutUser(): Promise<void> {
  const firebaseAuth = requireAuth();
  await signOut(firebaseAuth);
+}
+
+export async function linkEmailPasswordToCurrentUser(newPassword: string): Promise<void> {
+  const firebaseAuth = requireAuth();
+  const user = firebaseAuth.currentUser;
+  if (!user || !user.email) throw new Error('No authenticated user with an email address.');
+  const credential = EmailAuthProvider.credential(user.email, newPassword);
+  await linkWithCredential(user, credential);
 }
 
 export async function resetUserPassword(email: string): Promise<void> {

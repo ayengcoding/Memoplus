@@ -27,11 +27,6 @@ export const ProtectedRoute: React.FC<{
  return <Navigate to="/login" state={{ from: location }} replace />;
  }
 
- const isPasswordProvider = user.providerData.some((p) => p.providerId === 'password');
- if (isPasswordProvider && !user.emailVerified) {
- return <Navigate to="/verify-email" replace />;
- }
-
  if (requireVaultUnlock) {
  return <VaultUnlockGate>{children}</VaultUnlockGate>;
  }

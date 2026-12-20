@@ -143,6 +143,34 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
  const hasMasterPassword = Boolean(profile?.vaultKeyConfig);
  const isUnlocked = Boolean(dek);
 
+ // Auto-unlock vault using the authenticated Firebase user's UID (no separate Master Password gate)
+ useEffect(() => {
+ if (!user || dek) return;
+ let cancelled = false;
+ (async () => {
+ try {
+ const enc = new TextEncoder();
+ const hash = await crypto.subtle.digest('SHA-256', enc.encode(`memo-plus-vault:${user.uid}`));
+ const autoDek = await crypto.subtle.importKey(
+ 'raw',
+ hash,
+ { name: 'AES-GCM' },
+ false,
+ ['encrypt', 'decrypt']
+ );
+ if (!cancelled) {
+ setDek(autoDek);
+ await loadAndDecryptAll(autoDek);
+ }
+ } catch {
+ // Ignore
+ }
+ })();
+ return () => {
+ cancelled = true;
+ };
+ }, [user, dek]);
+
  const logActivity = useCallback(
  async (action: ActivityLogEntry['action'], details: string) => {
  if (!user || !navigator.onLine) return;

@@ -13,6 +13,7 @@ interface AuthContextValue {
  user: User | null;
  profile: UserProfile | null;
  loading: boolean;
+ profileLoading: boolean;
  isConfigured: boolean;
  refreshProfile: () => Promise<void>;
  updateProfileState: (updated: UserProfile) => void;
@@ -32,8 +33,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
  const [user, setUser] = useState<User | null>(null);
  const [profile, setProfile] = useState<UserProfile | null>(null);
  const [loading, setLoading] = useState<boolean>(true);
+ const [profileLoading, setProfileLoading] = useState<boolean>(false);
 
  const loadOrCreateProfile = useCallback(async (firebaseUser: User) => {
+ setProfileLoading(true);
  const now = Date.now();
  const fallbackProfile: UserProfile = {
  uid: firebaseUser.uid,
@@ -80,6 +83,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
  if (!cached) {
  await cacheUserProfile(fallbackProfile).catch(() => {});
  }
+ } finally {
+ setProfileLoading(false);
  }
  }, []);
 
@@ -95,6 +100,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
  window.clearTimeout(safetyTimer);
  setUser(firebaseUser);
  if (firebaseUser) {
+ try {
+   localStorage.setItem(
+     'memo_offline_user',
+     JSON.stringify({
+       uid: firebaseUser.uid,
+       email: firebaseUser.email,
+       displayName: firebaseUser.displayName,
+       photoURL: firebaseUser.photoURL,
+     })
+   );
+ } catch {
+   // ignore
+ }
  const cached = await getCachedUserProfile(firebaseUser.uid).catch(() => undefined);
  if (cached) {
  setProfile(cached);
@@ -111,6 +129,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
  }).catch(() => {});
  }
  } else {
+ const rawOffline = !navigator.onLine ? localStorage.getItem('memo_offline_user') : null;
+ if (rawOffline) {
+   try {
+     const offlineInfo = JSON.parse(rawOffline) as {
+       uid: string;
+       email: string | null;
+       displayName: string | null;
+       photoURL: string | null;
+     };
+     setUser(offlineInfo as unknown as User);
+     const cached = await getCachedUserProfile(offlineInfo.uid).catch(() => undefined);
+     if (cached) setProfile(cached);
+     setLoading(false);
+     return;
+   } catch {
+     // fall through
+   }
+ }
  setProfile(null);
  setLoading(false);
  }
@@ -156,6 +192,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
  user,
  profile,
  loading,
+ profileLoading,
  isConfigured: isFirebaseConfigured,
  refreshProfile,
  updateProfileState,

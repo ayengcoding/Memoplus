@@ -1,11 +1,13 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { VaultProvider } from '@/contexts/VaultContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LandingPage } from '@/pages/Landing/LandingPage';
+import { OnboardingScreen } from '@/components/Onboarding/OnboardingScreen';
 import { LoginPage } from '@/pages/Auth/LoginPage';
 import { RegisterPage } from '@/pages/Auth/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/Auth/ForgotPasswordPage';
@@ -21,6 +23,15 @@ import { SecurityPage } from '@/pages/Security/SecurityPage';
 import { TrashPage } from '@/pages/Trash/TrashPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { IdsPage } from '@/pages/Ids/IdsPage';
+import { ScannerPage } from '@/pages/Scanner/ScannerPage';
+
+const HomeRoute: React.FC = () => {
+  if (Capacitor.isNativePlatform()) {
+    const onboarded = localStorage.getItem('memoplus_onboarded') === '1';
+    return onboarded ? <Navigate to="/login" replace /> : <OnboardingScreen />;
+  }
+  return <LandingPage />;
+};
 
 export const App: React.FC = () => {
  return (
@@ -29,7 +40,7 @@ export const App: React.FC = () => {
  <VaultProvider>
  <BrowserRouter>
  <Routes>
- <Route path="/" element={<LandingPage />} />
+ <Route path="/" element={<HomeRoute />} />
  <Route path="/login" element={<LoginPage />} />
  <Route path="/register" element={<RegisterPage />} />
  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -45,6 +56,7 @@ export const App: React.FC = () => {
  <Route path="/dashboard" element={<DashboardPage />} />
  <Route path="/vault" element={<VaultPage />} />
  <Route path="/ids" element={<IdsPage />} />
+ <Route path="/scanner" element={<ScannerPage />} />
  <Route path="/notes" element={<NotesPage />} />
  <Route path="/documents" element={<DocumentsPage />} />
  <Route path="/favorites" element={<FavoritesPage />} />

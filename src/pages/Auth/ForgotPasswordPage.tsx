@@ -15,7 +15,7 @@ export const ForgotPasswordPage: React.FC = () => {
  setError(null);
  setLoading(true);
  try {
- await resetUserPassword(email.trim());
+      await resetUserPassword(email.trim().toLowerCase());
  setSent(true);
  } catch (err) {
  setError(err instanceof Error ? err.message : 'Failed to send reset email.');
@@ -37,10 +37,11 @@ export const ForgotPasswordPage: React.FC = () => {
  <MailCheck className="w-6 h-6" />
  </div>
  <h1 className="text-xl font-bold text-slate-900 dark:text-white">Check your inbox</h1>
- <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
- We sent a password reset link to <strong>{email}</strong>. Note that resetting your
- account login password does not reset your zero-knowledge Vault Master Password.
- </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            We sent a password reset link to <strong>{email}</strong>. Please check your{' '}
+            <strong>Spam/Junk</strong> folder if you don&apos;t see it. If you signed up with{' '}
+            <strong>Google</strong>, use &ldquo;Continue with Google&rdquo; on the sign-in screen instead.
+          </p>
  <Link
  to="/login"
  className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"

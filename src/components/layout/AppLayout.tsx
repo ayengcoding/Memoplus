@@ -1,33 +1,33 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    CreditCard,
+    ChevronRight,
     Download,
-    FileKey2,
-    FileText,
-    FolderKanban,
-    KeyRound,
-    LayoutDashboard,
-    Lock,
-    LogOut,
     Menu,
     Moon,
     PanelLeftClose,
     PanelLeftOpen,
     Search,
-    Settings,
-    ShieldAlert,
-    Star,
     Sun,
-    Trash2,
-    Wand2,
-    X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import dashboardIcon from '@/assets/dashboard-icon.png';
+import vaultIcon from '@/assets/vault-icon.png';
+import idsIcon from '@/assets/ids-icon.png';
+import notesIcon from '@/assets/notes-icon.png';
+import documentsIcon from '@/assets/documents-icon.png';
+import generatorIcon from '@/assets/generator-icon.png';
+import settingsIcon from '@/assets/settings-icon.png';
+import scannerFabIcon from '@/assets/scanner-fab.png';
+import scannerFabLightIcon from '@/assets/scanner-fab-light.png';
+import sidebarBg from '@/assets/sidebar-bg.jpg';
+import sidebarBgDark from '@/assets/sidebar-bg-dark.jpg';
+import memoplusIcon from '@/assets/memoplus-icon.png';
+import headerBg from '@/assets/header-bg.png';
+import headerBgLight from '@/assets/header-bg-light.png';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useVault } from '@/contexts/VaultContext';
-import { logoutUser } from '@/firebase/auth';
 import { cn } from '@/utils/cn';
 import { stripHtmlToText } from '@/utils/sanitize';
 
@@ -36,25 +36,48 @@ interface BeforeInstallPromptEvent extends Event {
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const NAV_ITEMS = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/vault', label: 'Password Vault', icon: KeyRound },
-    { to: '/ids', label: 'Digital IDs', icon: CreditCard },
-    { to: '/notes', label: 'Private Notes', icon: FileText },
-    { to: '/documents', label: 'Secure Documents', icon: FileKey2 },
-    { to: '/favorites', label: 'Favorites', icon: Star },
-    { to: '/categories', label: 'Categories', icon: FolderKanban },
-    { to: '/generator', label: 'Password Generator', icon: Wand2 },
-    { to: '/security', label: 'Security Center', icon: ShieldAlert },
-    { to: '/trash', label: 'Trash', icon: Trash2 },
-    { to: '/settings', label: 'Settings', icon: Settings },
+const makeImgIcon = (src: string): React.FC<{ className?: string }> => () => (
+    <img src={src} alt="" className="w-7 h-7 object-contain shrink-0" />
+);
+
+const DashboardImgIcon = makeImgIcon(dashboardIcon);
+const VaultImgIcon = makeImgIcon(vaultIcon);
+const IdsImgIcon = makeImgIcon(idsIcon);
+const NotesImgIcon = makeImgIcon(notesIcon);
+const DocumentsImgIcon = makeImgIcon(documentsIcon);
+const ScannerImgIcon = makeImgIcon(scannerFabIcon);
+const GeneratorImgIcon = makeImgIcon(generatorIcon);
+const SettingsImgIcon = makeImgIcon(settingsIcon);
+
+const NAV_SECTIONS = [
+    {
+        title: 'Dashboard',
+        items: [
+            { to: '/dashboard', label: 'Home', icon: DashboardImgIcon, color: '' },
+            { to: '/vault', label: 'Password Vault', icon: VaultImgIcon, color: '' },
+            { to: '/ids', label: 'Digital IDs', icon: IdsImgIcon, color: '' },
+            { to: '/notes', label: 'Private Notes', icon: NotesImgIcon, color: '' },
+            { to: '/documents', label: 'Secured Docs', icon: DocumentsImgIcon, color: '' },
+        ],
+    },
+    {
+        title: 'Others',
+        items: [
+            { to: '/scanner', label: 'Cam Scanner', icon: ScannerImgIcon, color: '' },
+            { to: '/generator', label: 'Pass Generator', icon: GeneratorImgIcon, color: '' },
+            { to: '/settings', label: 'Settings', icon: SettingsImgIcon, color: '' },
+        ],
+    },
 ];
 
 export const AppLayout: React.FC = () => {
     const { theme, toggleTheme } = useTheme();
     const { user, profile } = useAuth();
-    const { lockVault, clipboardStatus, credentials, notes } = useVault();
+    const { clipboardStatus, credentials, notes } = useVault();
     const navigate = useNavigate();
+    const location = useLocation();
+    const isScanner = location.pathname === '/scanner';
+    const hasPlusFab = ['/vault', '/ids', '/documents', '/notes'].includes(location.pathname);
 
     const [mobileOpen, setMobileOpen] = useState(false);
     const [avatarError, setAvatarError] = useState(false);
@@ -87,7 +110,9 @@ export const AppLayout: React.FC = () => {
         };
     }, [headerSearch, credentials, notes]);
 
-    const avatarUrl = !avatarError ? user?.photoURL || profile?.photoURL : undefined;
+    const avatarUrl = !avatarError
+        ? user?.photoURL || profile?.photoURL || user?.providerData?.find((p) => p.photoURL)?.photoURL
+        : undefined;
     const displayName = profile?.displayName ?? user?.displayName ?? 'User';
     const initialLetter = (displayName || user?.email || 'U')[0].toUpperCase();
 
@@ -109,43 +134,57 @@ export const AppLayout: React.FC = () => {
         }
     };
 
-    const handleSignOut = async () => {
-        lockVault();
-        await logoutUser();
-        navigate('/login');
-    };
 
     const renderNavLinks = (onClick?: () => void, collapsed = false) => (
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {NAV_ITEMS.map((item) => (
-                <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={onClick}
-                    title={collapsed ? item.label : undefined}
-                    className={({ isActive }) =>
-                        cn(
-                            'flex items-center rounded-xl text-sm font-medium transition-all',
-                            collapsed ? 'w-10 h-10 mx-auto justify-center p-0' : 'gap-3 px-3.5 py-2.5',
-                            isActive
-                                ? 'bg-indigo-600 text-white '
-                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-navy-800/80 hover:text-slate-900 dark:hover:text-slate-100'
-                        )
-                    }
-                >
-                    <item.icon className="w-4 h-4 shrink-0" />
-                    {!collapsed && <span>{item.label}</span>}
-                </NavLink>
+        <nav className="flex-1 px-0 py-4 space-y-4 overflow-y-auto">
+            {NAV_SECTIONS.map((section) => (
+                <div key={section.title} className="space-y-2">
+                    {!collapsed && (
+                        <div className="pl-4 pr-3 pt-2 pb-2 mb-1 text-[11px] font-semibold uppercase tracking-wider text-purple-600/70 dark:text-purple-300/70">
+                            {section.title}
+                        </div>
+                    )}
+                    {section.items.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            onClick={onClick}
+                            title={collapsed ? item.label : undefined}
+                            className={({ isActive }) =>
+                                cn(
+                                    'flex items-center text-sm font-medium transition-all',
+                                    collapsed ? 'w-10 h-10 mx-auto rounded-xl justify-center p-0' : 'gap-2.5 pl-4 pr-3 py-1.5',
+                                    isActive
+                                        ? 'bg-gradient-to-r from-purple-500/20 via-purple-500/10 to-transparent text-purple-900 dark:from-purple-500/25 dark:via-purple-500/10 dark:to-transparent dark:text-purple-200 font-semibold'
+                                        : 'text-slate-700 dark:text-slate-300 hover:bg-purple-500/5'
+                                )
+                            }
+                        >
+                            {({ isActive }) => (
+                                <>
+                                    <item.icon className={cn('w-5 h-5 shrink-0', !isActive && item.color)} />
+                                    {!collapsed && (
+                                        <>
+                                            <span className="flex-1 truncate">{item.label}</span>
+                                            <ChevronRight className="w-4 h-4 shrink-0 opacity-40" />
+                                        </>
+                                    )}
+                                </>
+                            )}
+                        </NavLink>
+                    ))}
+                </div>
             ))}
         </nav>
     );
 
     return (
-        <div className="min-h-screen flex bg-slate-100 dark:bg-navy-950 text-slate-900 dark:text-slate-100 overflow-x-hidden">
+        <div className="min-h-screen flex bg-slate-100 dark:bg-navy-950 bg-[radial-gradient(ellipse_at_top_left,_rgba(168,85,247,0.08),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.08),_transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(168,85,247,0.14),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.12),_transparent_55%)] text-slate-900 dark:text-slate-100 overflow-x-clip">
             {/* Desktop Sidebar */}
             <aside
+                style={{ backgroundImage: `url(${theme === 'dark' ? sidebarBgDark : sidebarBg})` }}
                 className={cn(
-                    'hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-navy-900 z-20 transition-all duration-200',
+                    'hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-navy-900 bg-cover bg-center z-20 transition-all duration-200',
                     sidebarCollapsed ? 'lg:w-20' : 'lg:w-64'
                 )}
             >
@@ -180,32 +219,6 @@ export const AppLayout: React.FC = () => {
                     </button>
                 </div>
                 {renderNavLinks(undefined, sidebarCollapsed)}
-                <div className="p-3">
-                    <div className={sidebarCollapsed ? 'flex flex-col items-center gap-2' : 'grid grid-cols-2 gap-2'}>
-                        <button
-                            onClick={handleSignOut}
-                            title="Sign Out"
-                            className={cn(
-                                'inline-flex items-center justify-center rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors',
-                                sidebarCollapsed ? 'w-10 h-10 p-0' : 'gap-1.5 px-3 py-2'
-                            )}
-                        >
-                            <LogOut className="w-4 h-4 shrink-0" />
-                            {!sidebarCollapsed && <span>Sign Out</span>}
-                        </button>
-                        <button
-                            onClick={lockVault}
-                            title="Lock Vault"
-                            className={cn(
-                                'inline-flex items-center justify-center rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity',
-                                sidebarCollapsed ? 'w-10 h-10 p-0' : 'gap-1.5 px-3 py-2'
-                            )}
-                        >
-                            <Lock className="w-4 h-4 shrink-0" />
-                            {!sidebarCollapsed && <span>Lock</span>}
-                        </button>
-                    </div>
-                </div>
             </aside>
 
             {/* Mobile Drawer */}
@@ -215,37 +228,24 @@ export const AppLayout: React.FC = () => {
                         className="fixed inset-0 bg-black/60 backdrop-blur-sm"
                         onClick={() => setMobileOpen(false)}
                     />
-                    <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-navy-900 rounded-3xl overflow-hidden flex flex-col h-full z-10 animate-slide-up">
-                        <div className="h-16 px-5 flex items-center justify-between ">
-                            <BrandLogo size="sm" />
-                            <button
-                                onClick={() => setMobileOpen(false)}
-                                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
+                    <aside
+                        style={{ backgroundImage: `url(${theme === 'dark' ? sidebarBgDark : sidebarBg})` }}
+                        className="relative w-64 max-w-[80vw] bg-white dark:bg-navy-900 bg-cover bg-center rounded-3xl overflow-hidden flex flex-col h-full pt-8 z-10 animate-slide-up"
+                    >
+                        <div className="px-5 pt-2 pb-4 border-b border-purple-200/50 dark:border-white/10 flex items-center gap-3">
+                            <img src={memoplusIcon} alt="Memo+" className="w-11 h-11 rounded-xl object-contain shrink-0" />
+                            <div>
+                                <div className="text-xl font-bold leading-tight text-purple-950 dark:text-white">
+                                    Memo+
+                                </div>
+                                <div className="text-[11px] font-medium text-purple-600/80 dark:text-purple-300/80">
+                                    Your Secure Digital Vault
+                                </div>
+                            </div>
                         </div>
                         {renderNavLinks(() => setMobileOpen(false))}
-                        <div className="p-4">
-                            <div className="grid grid-cols-2 gap-2">
-                                <button
-                                    onClick={handleSignOut}
-                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
-                                >
-                                    <LogOut className="w-3.5 h-3.5" />
-                                    <span>Sign Out</span>
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setMobileOpen(false);
-                                        lockVault();
-                                    }}
-                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-navy-800 text-white hover:opacity-90 text-xs font-semibold transition-opacity"
-                                >
-                                    <Lock className="w-3.5 h-3.5" />
-                                    <span>Lock</span>
-                                </button>
-                            </div>
+                        <div className="px-4 py-3 text-center text-[11px] font-medium text-purple-600/70 dark:text-purple-300/60">
+                            Memo+ v1.0.0
                         </div>
                     </aside>
                 </div>
@@ -259,7 +259,15 @@ export const AppLayout: React.FC = () => {
                 )}
             >
                 {/* Top Bar */}
-                <header className="sticky top-0 z-10 h-16 bg-white/80 dark:bg-navy-900/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
+                {!isScanner && (
+                <header
+                    className="fixed top-8 left-3 right-3 lg:left-[252px] z-30 rounded-2xl overflow-hidden bg-white/80 dark:bg-navy-900/90 backdrop-blur-md bg-no-repeat px-4 sm:px-6 py-3 flex items-center justify-between gap-3 transition-all duration-200"
+                    style={{
+                        backgroundImage: `url(${theme === 'dark' ? headerBg : headerBgLight})`,
+                        backgroundSize: '100% 100%',
+                        backgroundPosition: 'bottom center',
+                    }}
+                >
                     <div className="flex items-center gap-2.5 min-w-0">
                         <button
                             onClick={() => setMobileOpen(true)}
@@ -371,7 +379,7 @@ export const AppLayout: React.FC = () => {
                                     {initialLetter}
                                 </div>
                             )}
-                            <div className="min-w-0 flex-1">
+                            <div className="hidden lg:block min-w-0 flex-1">
                                 <p className="text-xs font-semibold truncate leading-tight">{displayName}</p>
                                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate leading-tight">
                                     {user?.email}
@@ -403,26 +411,31 @@ export const AppLayout: React.FC = () => {
                         </button>
                     </div>
                 </header>
+                )}
 
                 {/* Page Body */}
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full">
+                <main className={`flex-1 p-4 sm:p-6 lg:p-8 w-full ${isScanner ? 'pt-10 sm:pt-10 lg:pt-10' : 'pt-28 sm:pt-28 lg:pt-28'}`}>
                     <Outlet />
                 </main>
             </div>
 
             {/* Mobile Bottom Nav */}
-            <nav className="lg:hidden fixed bottom-3 inset-x-3 h-16 rounded-2xl bg-white dark:bg-navy-900 z-20 grid grid-cols-5 items-center px-1">
+            {!isScanner && (
+            <nav
+                className="lg:hidden fixed inset-x-3 h-16 rounded-2xl bg-white/80 dark:bg-navy-900/80 backdrop-blur-md bg-gradient-to-r from-purple-500/10 via-white/60 to-indigo-500/10 dark:from-purple-900/30 dark:via-navy-900/70 dark:to-indigo-900/30 z-20 grid grid-cols-5 items-center px-1"
+                style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+            >
                 {[
-                    { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
-                    { to: '/vault', label: 'Vault', icon: KeyRound },
-                    { to: '/ids', label: 'IDs', icon: CreditCard },
-                    { to: '/notes', label: 'Notes', icon: FileText },
-                    { to: '/security', label: 'Security', icon: ShieldAlert },
+                    { to: '/dashboard', label: 'Home', icon: DashboardImgIcon },
+                    { to: '/vault', label: 'Vault', icon: VaultImgIcon },
+                    { to: '/ids', label: 'IDs', icon: IdsImgIcon },
+                    { to: '/documents', label: 'Docs', icon: DocumentsImgIcon },
+                    { to: '/notes', label: 'Notes', icon: NotesImgIcon },
                 ].map((item) => (
                     <NavLink
                         key={item.to}
                         to={item.to}
-                        className="relative flex flex-col items-center justify-end h-full pb-2"
+                        className="relative flex flex-col items-center justify-end h-full pb-2 outline-none focus:outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent]"
                     >
                         {({ isActive }) => (
                             <>
@@ -430,7 +443,7 @@ export const AppLayout: React.FC = () => {
                                     className={cn(
                                         'flex items-center justify-center rounded-full transition-all duration-300',
                                         isActive
-                                            ? 'absolute -top-4 w-11 h-11 bg-indigo-600 text-white ring-[6px] ring-slate-100 dark:ring-navy-950'
+                                            ? 'absolute -top-4 w-11 h-11 bg-white dark:bg-navy-900 bg-gradient-to-r from-purple-50 via-white to-indigo-50 dark:from-navy-850 dark:via-navy-900 dark:to-indigo-950 ring-[6px] ring-slate-100 dark:ring-navy-950'
                                             : 'w-7 h-7 text-slate-500 dark:text-slate-400'
                                     )}
                                 >
@@ -438,7 +451,7 @@ export const AppLayout: React.FC = () => {
                                 </span>
                                 <span
                                     className={cn(
-                                        'mt-0.5 text-[10px] leading-none transition-all duration-200',
+                                        'mt-1.5 text-[10px] leading-none transition-all duration-200',
                                         isActive
                                             ? 'font-bold text-slate-900 dark:text-white'
                                             : 'font-medium text-slate-500 dark:text-slate-400'
@@ -451,6 +464,23 @@ export const AppLayout: React.FC = () => {
                     </NavLink>
                 ))}
             </nav>
+            )}
+
+            {/* Floating Smart Scanner button: animates above Plus FAB on Vault/IDs/Docs/Notes */}
+            {!isScanner && (
+            <button
+                type="button"
+                onClick={() => navigate('/scanner')}
+                aria-label="Open Smart Scanner"
+                title="Smart Scanner"
+                className={`fixed right-5 bottom-28 lg:bottom-8 z-30 w-11 h-11 bg-transparent flex items-center justify-center active:scale-95 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                    hasPlusFab ? '-translate-y-[52px]' : 'translate-y-0'
+                }`}
+            >
+                <img src={scannerFabLightIcon} alt="Smart Scanner" className="w-11 h-11 object-contain block dark:hidden" />
+                <img src={scannerFabIcon} alt="Smart Scanner" className="w-11 h-11 object-contain hidden dark:block" />
+            </button>
+            )}
 
             {/* Clipboard Toast */}
             {clipboardStatus && (

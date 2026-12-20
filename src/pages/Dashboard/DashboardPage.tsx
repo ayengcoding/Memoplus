@@ -1,26 +1,110 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowRight,
+  CheckCircle2,
   ChevronRight,
   CreditCard,
   FileKey2,
   FileText,
   KeyRound,
-  Plus,
+  Lock,
+  RefreshCw,
   ShieldCheck,
-  Star,
-  Wand2,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useVault } from '@/contexts/VaultContext';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
+import { resolveSocialIcon } from '@/utils/socialIcons';
+import vaultIcon from '@/assets/vault-icon.png';
+import idsIcon from '@/assets/ids-icon.png';
+import notesIcon from '@/assets/notes-icon.png';
+import documentsIcon from '@/assets/documents-icon.png';
+import docCatPdf from '@/assets/doc-cat-pdf.png';
+import docCatImage from '@/assets/doc-cat-image.png';
+import docCatOther from '@/assets/doc-cat-other.png';
 import { stripHtmlToText } from '@/utils/sanitize';
 import { CardWavePattern } from '@/components/common/CardWavePattern';
 
+import heroSlide1 from '@/assets/hero-slide-1.png';
+import heroSlide1Light from '@/assets/hero-slide-1-light.png';
+import heroSlide2 from '@/assets/hero-slide-2.png';
+import heroSlide2Light from '@/assets/hero-slide-2-light.png';
+import heroSlide3 from '@/assets/hero-slide-3.png';
+import heroSlide3Light from '@/assets/hero-slide-3-light.png';
+
+const HeroSlider: React.FC = () => {
+  const { theme } = useTheme();
+  const slides = [
+    { src: theme === 'dark' ? heroSlide1 : heroSlide1Light, alt: 'Your All-in-One Secure Vault' },
+    { src: theme === 'dark' ? heroSlide2 : heroSlide2Light, alt: 'Organize & Access Anywhere' },
+    { src: theme === 'dark' ? heroSlide3 : heroSlide3Light, alt: 'Secure, Private & Always with You' },
+  ];
+  const [index, setIndex] = useState(0);
+  const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIndex((i) => (i + 1) % slides.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
+
+  return (
+    <div className="my-2">
+      <div
+        className="relative -mx-4 sm:mx-0 w-[calc(100%+2rem)] sm:w-full h-48 sm:h-56 rounded-none sm:rounded-2xl overflow-hidden"
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartXRef.current === null) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (deltaX < -40) {
+            setIndex((i) => (i + 1) % slides.length);
+          } else if (deltaX > 40) {
+            setIndex((i) => (i - 1 + slides.length) % slides.length);
+          }
+        }}
+      >
+        <div
+          className="flex h-full transition-transform duration-500 ease-out"
+          style={{ transform: `translateX(-${index * 100}%)` }}
+        >
+          {slides.map((slide, idx) => (
+            <div key={idx} className="relative w-full h-full shrink-0">
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-center gap-1.5 mt-2">
+        {slides.map((_, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => setIndex(idx)}
+            aria-label={`Slide ${idx + 1}`}
+            className={`h-1.5 rounded-full transition-all ${
+              idx === index
+                ? 'w-5 bg-indigo-600 dark:bg-indigo-400'
+                : 'w-1.5 bg-slate-300 dark:bg-slate-600'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const DashboardPage: React.FC = () => {
-  const { profile } = useAuth();
+  useAuth();
   const { credentials, notes, documents, idCards } = useVault();
   const navigate = useNavigate();
 
@@ -36,15 +120,25 @@ export const DashboardPage: React.FC = () => {
     () => documents.filter((d) => !d.deletedAt),
     [documents]
   );
-
-  const favoritesCount = useMemo(
-    () =>
-      credentials.filter((c) => !c.deletedAt && c.favorite).length +
-      notes.filter((n) => !n.deletedAt && n.favorite).length +
-      documents.filter((d) => !d.deletedAt && d.favorite).length +
-      idCards.filter((i) => !i.deletedAt && i.favorite).length,
-    [credentials, notes, documents, idCards]
+  const activeIds = useMemo(
+    () => idCards.filter((i) => !i.deletedAt),
+    [idCards]
   );
+
+  const recentCounts = useMemo(() => {
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const isNew = (createdAt?: number | string) => {
+      if (!createdAt) return false;
+      const ts = typeof createdAt === 'number' ? createdAt : new Date(createdAt).getTime();
+      return Number.isFinite(ts) && ts >= cutoff;
+    };
+    return {
+      creds: activeCredentials.filter((c) => isNew(c.createdAt)).length,
+      ids: activeIds.filter((i) => isNew(i.createdAt)).length,
+      notes: activeNotes.filter((n) => isNew(n.createdAt)).length,
+      docs: activeDocs.filter((d) => isNew(d.createdAt)).length,
+    };
+  }, [activeCredentials, activeIds, activeNotes, activeDocs]);
 
   const healthStats = useMemo(() => {
     let weak = 0;
@@ -67,182 +161,334 @@ export const DashboardPage: React.FC = () => {
     const healthy = Math.max(0, total - weak);
     const scorePct = total === 0 ? 100 : Math.round(((healthy - reused * 0.5) / total) * 100);
     return {
+      strong: healthy,
       weak,
       reused,
       scorePct: Math.max(0, Math.min(100, scorePct)),
     };
   }, [activeCredentials]);
 
-  const recentCreds = activeCredentials.slice(0, 4);
   const recentNotes = activeNotes.slice(0, 4);
+
+  const formatRelativeDay = (val?: number | string) => {
+    if (!val) return '';
+    const ts = typeof val === 'number' ? val : new Date(val).getTime();
+    if (!Number.isFinite(ts)) return '';
+    const now = new Date();
+    const d = new Date(ts);
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diffDays = Math.round((todayStart - dayStart) / (24 * 60 * 60 * 1000));
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    return d.toLocaleDateString();
+  };
+
+  const recentlyAdded = useMemo(() => {
+    const items = [
+      ...activeCredentials.map((c) => ({
+        id: `cred-${c.id}`,
+        title: c.title,
+        badge: 'Password',
+        badgeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-300',
+        tileClass: 'from-purple-500 to-fuchsia-600 shadow-purple-500/25',
+        icon: KeyRound,
+        imgSrc: resolveSocialIcon(c.socialIcon, c.title, c.url),
+        to: '/vault',
+        ts: c.createdAt ?? c.updatedAt ?? 0,
+      })),
+      ...activeIds.map((i) => ({
+        id: `id-${i.id}`,
+        title: (i as { cardName?: string; fullName?: string; title?: string }).cardName || (i as { fullName?: string }).fullName || 'Digital ID',
+        badge: 'Digital ID',
+        badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-300',
+        tileClass: 'from-sky-500 to-blue-600 shadow-blue-500/25',
+        icon: CreditCard,
+        imgSrc: idsIcon,
+        to: '/ids',
+        ts: i.createdAt ?? i.updatedAt ?? 0,
+      })),
+      ...activeDocs.map((d) => ({
+        id: `doc-${d.id}`,
+        title: d.title || 'Secured Document',
+        badge: 'Secured Document',
+        badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+        tileClass: 'from-emerald-400 to-teal-600 shadow-emerald-500/25',
+        icon: FileKey2,
+        to: '/documents',
+        imgSrc: d.docType === 'pdf' ? docCatPdf : d.docType === 'image' ? docCatImage : docCatOther,
+        ts: d.createdAt ?? d.updatedAt ?? 0,
+      })),
+    ];
+    return items
+      .sort((a, b) => Number(b.ts) - Number(a.ts))
+      .slice(0, 4);
+  }, [activeCredentials, activeIds, activeDocs]);
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Welcome + Quick Actions Inlined on Desktop */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
-            <span>Hi there 👋</span>
-            <span className="block text-indigo-600 dark:text-indigo-400 mt-0.5">
-              {profile?.displayName ?? 'Vault Owner'}
-            </span>
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Everything is organized and right where you left it.
-          </p>
-        </div>
+      {/* Image Slider */}
+      <HeroSlider />
 
-        {/* Quick Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 xl:justify-end">
-          <Link
-            to="/vault?new=1"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all"
-          >
-            <Plus className="w-4 h-4" /> Add Credential
-          </Link>
-          <Link
-            to="/notes"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
-          >
-            <FileText className="w-4 h-4 text-violet-500" /> New Private Note
-          </Link>
-          <Link
-            to="/ids"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
-          >
-            <CreditCard className="w-4 h-4 text-emerald-500" /> Digital IDs
-          </Link>
-          <Link
-            to="/generator"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 text-xs font-semibold transition-all"
-          >
-            <Wand2 className="w-4 h-4 text-cyan-500" /> Generate Password
-          </Link>
-        </div>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/20 dark:via-rose-500/12 dark:to-fuchsia-500/22">
-          <CardWavePattern pattern="waves" />
-          <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Saved Passwords</span>
-            <span className="p-1.5 rounded-lg bg-pink-500/15 text-pink-600 dark:text-pink-400">
-              <KeyRound className="w-4 h-4" />
-            </span>
+      {/* Quick Overview */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Quick Overview</h2>
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Last sync: Just now</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
           </div>
-          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeCredentials.length}</p>
         </div>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-indigo-500/20 dark:from-violet-500/20 dark:via-purple-500/12 dark:to-indigo-500/22">
-          <CardWavePattern pattern="dots" />
-          <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Private Notes</span>
-            <span className="p-1.5 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400">
-              <FileText className="w-4 h-4" />
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/vault')}
+            className="text-left relative overflow-hidden p-3 rounded-2xl bg-white/60 dark:bg-navy-900/50 backdrop-blur-md bg-gradient-to-br from-pink-500/15 via-rose-500/10 to-fuchsia-500/20 dark:from-pink-500/20 dark:via-rose-500/12 dark:to-fuchsia-500/22 cursor-pointer active:scale-[0.98] transition-transform flex items-center gap-2.5"
+          >
+            <CardWavePattern pattern="waves" compact />
+            <span className="relative z-10 w-9 h-9 flex items-center justify-center shrink-0">
+              <img src={vaultIcon} alt="Password Vault" className="w-8 h-8 object-contain" />
             </span>
-          </div>
-          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeNotes.length}</p>
-        </div>
+            <div className="relative z-10 min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">Password Vault</p>
+              <div className="flex items-baseline justify-between gap-1 mt-0.5">
+                <p className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{activeCredentials.length}</p>
+                {recentCounts.creds > 0 && (
+                  <span className="text-[10px] font-semibold text-emerald-500 dark:text-emerald-400 whitespace-nowrap">
+                    ↗ +{recentCounts.creds} new
+                  </span>
+                )}
+              </div>
+            </div>
+          </button>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/20 dark:via-teal-500/12 dark:to-cyan-500/22">
-          <CardWavePattern pattern="rings" />
-          <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Secure Documents</span>
-            <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <FileKey2 className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={() => navigate('/ids')}
+            className="text-left relative overflow-hidden p-3 rounded-2xl bg-white/60 dark:bg-navy-900/50 backdrop-blur-md bg-gradient-to-br from-sky-500/15 via-cyan-500/10 to-teal-500/20 dark:from-sky-500/20 dark:via-cyan-500/12 dark:to-teal-500/22 cursor-pointer active:scale-[0.98] transition-transform flex items-center gap-2.5"
+          >
+            <CardWavePattern pattern="dots" compact />
+            <span className="relative z-10 w-9 h-9 flex items-center justify-center shrink-0">
+              <img src={idsIcon} alt="Digital IDs" className="w-8 h-8 object-contain" />
             </span>
-          </div>
-          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{activeDocs.length}</p>
-        </div>
+            <div className="relative z-10 min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">Digital IDs</p>
+              <div className="flex items-baseline justify-between gap-1 mt-0.5">
+                <p className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{activeIds.length}</p>
+                {recentCounts.ids > 0 && (
+                  <span className="text-[10px] font-semibold text-emerald-500 dark:text-emerald-400 whitespace-nowrap">
+                    ↗ +{recentCounts.ids} new
+                  </span>
+                )}
+              </div>
+            </div>
+          </button>
 
-        <div className="relative overflow-hidden p-5 rounded-2xl bg-white/60 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-rose-500/20 dark:from-amber-500/20 dark:via-orange-500/12 dark:to-rose-500/22">
-          <CardWavePattern pattern="bubbles" />
-          <div className="relative z-10 flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Favorites</span>
-            <span className="p-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              <Star className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={() => navigate('/notes')}
+            className="text-left relative overflow-hidden p-3 rounded-2xl bg-white/60 dark:bg-navy-900/50 backdrop-blur-md bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-yellow-500/20 dark:from-amber-500/20 dark:via-orange-500/12 dark:to-yellow-500/22 cursor-pointer active:scale-[0.98] transition-transform flex items-center gap-2.5"
+          >
+            <CardWavePattern pattern="rings" compact />
+            <span className="relative z-10 w-9 h-9 flex items-center justify-center shrink-0">
+              <img src={notesIcon} alt="Private Notes" className="w-8 h-8 object-contain" />
             </span>
-          </div>
-          <p className="relative z-10 text-2xl font-bold text-slate-900 dark:text-white">{favoritesCount}</p>
+            <div className="relative z-10 min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">Private Notes</p>
+              <div className="flex items-baseline justify-between gap-1 mt-0.5">
+                <p className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{activeNotes.length}</p>
+                {recentCounts.notes > 0 && (
+                  <span className="text-[10px] font-semibold text-emerald-500 dark:text-emerald-400 whitespace-nowrap">
+                    ↗ +{recentCounts.notes} new
+                  </span>
+                )}
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/documents')}
+            className="text-left relative overflow-hidden p-3 rounded-2xl bg-white/60 dark:bg-navy-900/50 backdrop-blur-md bg-gradient-to-br from-indigo-500/15 via-blue-500/10 to-violet-500/20 dark:from-indigo-500/20 dark:via-blue-500/12 dark:to-violet-500/22 cursor-pointer active:scale-[0.98] transition-transform flex items-center gap-2.5"
+          >
+            <CardWavePattern pattern="bubbles" compact />
+            <span className="relative z-10 w-9 h-9 flex items-center justify-center shrink-0">
+              <img src={documentsIcon} alt="Secured Docs" className="w-8 h-8 object-contain" />
+            </span>
+            <div className="relative z-10 min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-tight">Secured Docs</p>
+              <div className="flex items-baseline justify-between gap-1 mt-0.5">
+                <p className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{activeDocs.length}</p>
+                {recentCounts.docs > 0 ? (
+                  <span className="text-[10px] font-semibold text-emerald-500 dark:text-emerald-400 whitespace-nowrap">
+                    ↗ +{recentCounts.docs} new
+                  </span>
+                ) : (
+                  <Lock className="w-3.5 h-3.5 text-slate-400/80 shrink-0" />
+                )}
+              </div>
+            </div>
+          </button>
         </div>
       </div>
 
       {/* Password Health Overview */}
-      <div className="p-5 rounded-2xl bg-white dark:bg-navy-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${healthStats.scorePct >= 80
-                ? 'bg-emerald-500/10 text-emerald-500'
-                : 'bg-amber-500/10 text-amber-500'
+      <button
+        type="button"
+        onClick={() => navigate('/security')}
+        className="w-full text-left relative overflow-hidden p-4 rounded-2xl bg-white/55 dark:bg-navy-900/45 backdrop-blur-md bg-gradient-to-r from-purple-500/10 via-violet-500/10 to-indigo-500/15 dark:from-purple-900/30 dark:via-violet-900/20 dark:to-indigo-900/30 flex items-center gap-4 cursor-pointer active:scale-[0.99] transition-transform"
+      >
+        <CardWavePattern pattern="waves" />
+        {/* Circular Progress Ring */}
+        <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+          <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+            <circle
+              cx="32"
+              cy="32"
+              r="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="6"
+              className="text-slate-200 dark:text-slate-700/60"
+            />
+            <circle
+              cx="32"
+              cy="32"
+              r="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 26}
+              strokeDashoffset={2 * Math.PI * 26 * (1 - healthStats.scorePct / 100)}
+              className={
+                healthStats.scorePct >= 80
+                  ? 'text-emerald-400'
+                  : healthStats.scorePct >= 50
+                  ? 'text-amber-400'
+                  : 'text-rose-400'
+              }
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-sm font-bold text-slate-900 dark:text-white leading-none">
+              {healthStats.scorePct}%
+            </span>
+            <span
+              className={`text-[9px] font-semibold mt-0.5 ${
+                healthStats.scorePct >= 80
+                  ? 'text-emerald-500 dark:text-emerald-400'
+                  : healthStats.scorePct >= 50
+                  ? 'text-amber-500 dark:text-amber-400'
+                  : 'text-rose-500 dark:text-rose-400'
               }`}
-          >
-            {healthStats.scorePct >= 80 ? (
-              <ShieldCheck className="w-6 h-6" />
-            ) : (
-              <AlertTriangle className="w-6 h-6" />
-            )}
-          </div>
-          <div>
-            <h2 className="text-sm font-bold">
-              Password Health Score: {healthStats.scorePct}%
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {healthStats.weak} weak password(s) • {healthStats.reused} reused password(s)
-            </p>
+            >
+              {healthStats.scorePct >= 80 ? 'Strong' : healthStats.scorePct >= 50 ? 'Fair' : 'Weak'}
+            </span>
           </div>
         </div>
-        <Link
-          to="/security"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-        >
-          Open Security Center <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
 
-      {/* Recent Credentials & Recent Notes */}
+        {/* Details */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="w-5 h-5 rounded-md bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-3.5 h-3.5" />
+            </span>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+              Password Health Score
+            </h2>
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-300/80 mt-0.5 leading-snug">
+            {healthStats.scorePct >= 80
+              ? 'Your passwords are overall strong. Keep it up!'
+              : 'Some passwords need attention. Tap to review.'}
+          </p>
+          <div className="flex items-center gap-2.5 mt-2 text-[10px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 shrink-0">
+              <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+              {healthStats.strong} Strong
+            </span>
+            <span className="inline-flex items-center gap-1 shrink-0">
+              <AlertTriangle className="w-3 h-3 text-amber-500" />
+              {healthStats.weak} Weak
+            </span>
+            <span className="inline-flex items-center gap-1 shrink-0">
+              <RefreshCw className="w-3 h-3 text-slate-400" />
+              {healthStats.reused} Reused
+            </span>
+          </div>
+        </div>
+
+        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+      </button>
+
+      {/* Recently Added & Recently Edited Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="p-0 sm:p-5 rounded-2xl bg-transparent sm:bg-white dark:bg-transparent sm:dark:bg-navy-900">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold">Recent Credentials</h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Recently Added</h2>
             <Link
               to="/vault"
-              className="inline-flex items-center gap-0.5 text-xs font-medium text-indigo-500 hover:underline"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-pink-500 hover:underline"
             >
               View All <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          {recentCreds.length === 0 ? (
+          {recentlyAdded.length === 0 ? (
             <p className="text-xs text-slate-500 py-6 text-center">
-              No credentials saved yet. Add your first password to get started.
+              No items saved yet. Add a password, digital ID, or document to get started.
             </p>
           ) : (
             <div className="space-y-2.5">
-              {recentCreds.map((c) => (
-                <div
-                  key={c.id}
-                  onClick={() => navigate('/vault')}
-                  className="p-3 rounded-xl bg-white sm:bg-slate-100 dark:bg-navy-900 sm:dark:bg-navy-850 hover:bg-slate-50 sm:hover:bg-slate-100 dark:hover:bg-navy-800/70 cursor-pointer flex items-center justify-between transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold truncate">{c.title}</p>
-                    <p className="text-xs text-slate-500 truncate">{c.username || c.url}</p>
+              {recentlyAdded.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => navigate(item.to)}
+                    className="p-3 rounded-2xl bg-white/85 dark:bg-navy-900/75 backdrop-blur-md hover:bg-white dark:hover:bg-navy-850 cursor-pointer flex items-center gap-3 transition-colors"
+                  >
+                    {item.imgSrc ? (
+                      <img
+                        src={item.imgSrc}
+                        alt={item.title}
+                        className="w-10 h-10 rounded-xl object-cover bg-white/90 p-0.5 shadow-sm shrink-0"
+                      />
+                    ) : (
+                      <div
+                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.tileClass} shadow-md flex items-center justify-center text-white shrink-0`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1 border-l border-slate-200/70 dark:border-slate-700/50 pl-3">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                        {item.title}
+                      </p>
+                      <span
+                        className={`inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full ${item.badgeClass}`}
+                      >
+                        {item.badge}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-[11px] text-slate-400 shrink-0">
+                      <span>{formatRelativeDay(item.ts)}</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </div>
                   </div>
-                  <span className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-navy-800 text-slate-600 dark:text-slate-300">
-                    {c.category}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
 
         <div className="p-0 sm:p-5 rounded-2xl bg-transparent sm:bg-white dark:bg-transparent sm:dark:bg-navy-900">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold">Recently Edited Notes</h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Recently Edited Notes</h2>
             <Link
               to="/notes"
-              className="inline-flex items-center gap-0.5 text-xs font-medium text-indigo-500 hover:underline"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-pink-500 hover:underline"
             >
               View All <ChevronRight className="w-3.5 h-3.5" />
             </Link>
@@ -253,21 +499,33 @@ export const DashboardPage: React.FC = () => {
             </p>
           ) : (
             <div className="space-y-2.5">
-              {recentNotes.map((n) => (
+              {recentNotes.map((n, idx) => (
                 <div
                   key={n.id}
                   onClick={() => navigate('/notes')}
-                  className="p-3 rounded-xl bg-white sm:bg-slate-100 dark:bg-navy-900 sm:dark:bg-navy-850 hover:bg-slate-50 sm:hover:bg-slate-100 dark:hover:bg-navy-800/70 cursor-pointer transition-colors"
+                  className="p-3 rounded-2xl bg-white/85 dark:bg-navy-900/75 backdrop-blur-md hover:bg-white dark:hover:bg-navy-850 cursor-pointer flex items-center gap-3 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold truncate">{n.title || 'Untitled Note'}</p>
-                    <span className="text-[10px] text-slate-400">
-                      {new Date(n.updatedAt).toLocaleDateString()}
-                    </span>
+                  <div
+                    className={`w-10 h-10 rounded-xl bg-gradient-to-br ${
+                      idx % 2 === 0
+                        ? 'from-amber-400 to-orange-500 shadow-amber-500/25'
+                        : 'from-pink-400 to-rose-500 shadow-pink-500/25'
+                    } shadow-md flex items-center justify-center text-white shrink-0`}
+                  >
+                    <FileText className="w-5 h-5" />
                   </div>
-                  <p className="text-xs text-slate-500 truncate mt-0.5">
-                    {stripHtmlToText(n.content) || 'Empty note'}
-                  </p>
+                  <div className="min-w-0 flex-1 border-l border-slate-200/70 dark:border-slate-700/50 pl-3">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                      {n.title || 'Untitled Note'}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                      {stripHtmlToText(n.content) || 'Empty note'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 text-[11px] text-slate-400 shrink-0">
+                    <span>{formatRelativeDay(n.updatedAt)}</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </div>
                 </div>
               ))}
             </div>

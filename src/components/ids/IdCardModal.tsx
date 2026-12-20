@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, ImagePlus, Pipette, Shuffle, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff, ImagePlus, Pipette, Shuffle, Sparkles, X } from 'lucide-react';
 import { ID_TYPES, getIdTypeLabel, isPaymentCardType, CARD_PATTERNS, type CardPatternStyle, type IdCardData, type VaultIdCard } from '@/types';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { CardWavePattern } from '@/components/common/CardWavePattern';
 import { runLocalIdOcr } from '@/utils/idOcrParser';
 
@@ -231,10 +232,10 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  return (
  <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
  <div className="w-full max-w-5xl bg-white dark:bg-navy-900 rounded-none sm:rounded-2xl overflow-hidden animate-slide-up h-full max-h-screen sm:h-auto sm:max-h-[95vh] flex flex-col">
- <div className="px-6 py-4 flex items-center justify-between">
+ <div className="px-6 py-4 pt-14 sm:pt-4 flex items-center justify-between">
  <div className="flex items-center gap-2.5">
-            <button type="button" onClick={onClose} className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold shrink-0">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back
+            <button type="button" onClick={onClose} aria-label="Back" className="sm:hidden p-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 shrink-0">
+              <ChevronLeft className="w-5 h-5" />
             </button>
             <h2 className="text-base font-bold">
  {initial ? 'Edit Digital ID' : 'Add Digital ID'}
@@ -353,25 +354,43 @@ export const IdCardModal: React.FC<IdCardModalProps> = ({ initial, onClose, onSa
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
  {isCard ? 'Valid From (Optional)' : 'Issue Date'}
  </label>
+ {isCard ? (
  <input
- type={isCard ? 'text' : 'date'}
+ type="text"
  value={issueDate}
  onChange={(e) => setIssueDate(e.target.value)}
- placeholder={isCard ? 'MM/YY' : undefined}
+ placeholder="MM/YY"
  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
  />
+ ) : (
+ <DatePickerModal
+ value={issueDate}
+ onChange={setIssueDate}
+ label="Issue Date"
+ placeholder="Select date"
+ />
+ )}
  </div>
  <div>
  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
  Expiry Date
  </label>
+ {isCard ? (
  <input
- type={isCard ? 'text' : 'date'}
+ type="text"
  value={expiryDate}
  onChange={(e) => setExpiryDate(e.target.value)}
- placeholder={isCard ? 'MM/YY' : undefined}
+ placeholder="MM/YY"
  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-850 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
  />
+ ) : (
+ <DatePickerModal
+ value={expiryDate}
+ onChange={setExpiryDate}
+ label="Expiry Date"
+ placeholder="Select date"
+ />
+ )}
  </div>
  </div>
 

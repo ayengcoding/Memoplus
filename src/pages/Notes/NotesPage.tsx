@@ -6,6 +6,7 @@ import {
   Archive,
   ArrowLeft,
   Bold,
+  Calendar,
   Check,
   Copy,
   Edit3,
@@ -22,18 +23,22 @@ import {
   Minimize2,
   Palette,
   Pin,
-  Plus,
   Search,
-  Star,
   Strikethrough,
+  Tag,
   Trash2,
   Underline,
 } from 'lucide-react';
 import { useVault } from '@/contexts/VaultContext';
+import plusFabIcon from '@/assets/plus-fab.png';
+import plusFabLightIcon from '@/assets/plus-fab-light.png';
+import { useTheme } from '@/contexts/ThemeContext';
 import { DEFAULT_CATEGORIES, type VaultNote } from '@/types';
 import { sanitizeHtml, stripHtmlToText } from '@/utils/sanitize';
 import { cn } from '@/utils/cn';
 import { CustomSelect } from '@/components/common/CustomSelect';
+import notesHeaderBgLight from '@/assets/notes-header-bg-light.png';
+import notesHeaderBgDark from '@/assets/notes-header-bg-dark.png';
 
 const NOTE_COLORS = [
   {
@@ -92,6 +97,7 @@ function getNoteColor(id?: string) {
 }
 
 export const NotesPage: React.FC = () => {
+  const { theme } = useTheme();
   const { notes, categories, addNote, updateNote, trashNote, copyToClipboard } = useVault();
 
   const [search, setSearch] = useState('');
@@ -100,6 +106,8 @@ export const NotesPage: React.FC = () => {
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [isFullView, setIsFullView] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [swipedId, setSwipedId] = useState<string | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const [showColorMenu, setShowColorMenu] = useState(false);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
 
@@ -317,39 +325,41 @@ export const NotesPage: React.FC = () => {
   const wordCount = plainPreviewText ? plainPreviewText.split(/\s+/).filter(Boolean).length : 0;
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className={cn('space-y-4 pb-24', !(mobileShowDetail || isFullView) && 'animate-fade-in')}>
       <div
         className={cn(
-          'flex-col sm:flex-row sm:items-center justify-between gap-3',
-          mobileShowDetail ? 'hidden lg:flex' : 'flex'
+          'relative overflow-hidden -mx-4 sm:-mx-6 lg:-mx-8 rounded-none sm:rounded-2xl p-4 pb-8 sm:p-6 sm:pb-10 bg-cover bg-right bg-white/75 dark:bg-navy-900/80 backdrop-blur-md bg-gradient-to-r from-purple-500/5 via-transparent to-purple-500/10 dark:from-purple-950/60 dark:via-navy-900/75 dark:to-purple-900/40',
+          mobileShowDetail ? 'hidden lg:block' : 'block'
         )}
+        style={{ backgroundImage: `url(${theme === 'dark' ? notesHeaderBgDark : notesHeaderBgLight})` }}
       >
-        <div>
-          <h1 className="text-2xl font-bold">Private Notepad</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="relative z-10 max-w-[65%]">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            Private{' '}
+            <span className="bg-gradient-to-r from-purple-600 to-fuchsia-500 bg-clip-text text-transparent">
+              Notepad
+            </span>
+          </h1>
+          <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300 leading-snug">
             A quiet, personal space for your thoughts, notes, and lists.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowArchived((s) => !s)}
-            className={cn(
-              'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors',
-              showArchived
-                ? 'bg-indigo-600/15 text-indigo-500'
-                : 'bg-white dark:bg-navy-900 hover:bg-slate-200/70 dark:hover:bg-navy-800'
-            )}
-          >
-            {showArchived ? 'Viewing Archived' : 'View Archived'}
-          </button>
-          <button
-            onClick={handleNewNote}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
-          >
-            <Plus className="w-4 h-4" /> New Note
-          </button>
-        </div>
       </div>
+
+
+
+      {/* Floating New Note Button */}
+      {!mobileShowDetail && (
+        <button
+          type="button"
+          onClick={handleNewNote}
+          aria-label="New Note"
+          className="fixed right-5 bottom-28 lg:bottom-8 z-30 w-11 h-11 bg-transparent flex items-center justify-center active:scale-95 transition-transform"
+        >
+          <img src={plusFabLightIcon} alt="Add" className="w-11 h-11 object-contain block dark:hidden" />
+          <img src={plusFabIcon} alt="Add" className="w-11 h-11 object-contain hidden dark:block" />
+        </button>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[540px] lg:h-[calc(100vh-10rem)]">
         {/* Notes Sidebar */}
@@ -359,15 +369,29 @@ export const NotesPage: React.FC = () => {
             mobileShowDetail ? 'hidden lg:flex' : 'flex animate-fade-in'
           )}
         >
-          <div className="relative mb-3">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notes..."
-              className="w-full pl-9 pr-3 py-2.5 lg:py-2 rounded-xl bg-white lg:bg-slate-100 dark:bg-navy-900 lg:dark:bg-navy-850 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+          <div className="flex items-center gap-2 mb-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search notes..."
+                className="w-full pl-9 pr-3 py-2.5 lg:py-2 rounded-full bg-white/85 lg:bg-slate-100 dark:bg-white/10 lg:dark:bg-navy-850 backdrop-blur-md text-xs outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowArchived((s) => !s)}
+              className={cn(
+                'px-3.5 py-2.5 lg:py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors',
+                showArchived
+                  ? 'bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white shadow-md shadow-purple-500/25'
+                  : 'bg-white/85 dark:bg-white/10 backdrop-blur-md text-slate-600 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15'
+              )}
+            >
+              {showArchived ? 'Viewing Archived' : 'View Archived'}
+            </button>
           </div>
 
           <div className="flex-1 space-y-2 overflow-y-auto min-h-0">
@@ -378,40 +402,103 @@ export const NotesPage: React.FC = () => {
             ) : (
               filteredNotes.map((n) => {
                 const nTheme = getNoteColor(n.bgColor);
+                const isSwiped = swipedId === n.id;
                 return (
-                  <button
-                    key={n.id}
-                    onClick={() => handleSelectNote(n.id)}
-                    className={cn(
-                      'w-full text-left p-3.5 rounded-xl transition-all',
-                      nTheme.id === 'default'
-                        ? 'bg-white lg:bg-slate-100 dark:bg-navy-900 lg:dark:bg-navy-850'
-                        : nTheme.card,
-                      selectedId === n.id
-                        ? ''
-                        : 'lg:opacity-75 lg:hover:opacity-100'
+                  <div key={n.id} className="relative overflow-hidden rounded-xl">
+                    {/* Revealed Swipe Actions */}
+                    {isSwiped && (
+                    <div className="absolute inset-y-0 right-0 flex flex-col justify-center gap-1 pl-2 pr-1.5 py-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(n.id);
+                          setIsEditing(true);
+                          setMobileShowDetail(true);
+                          setSwipedId(null);
+                        }}
+                        className="flex-1 px-3 rounded-lg bg-indigo-600 text-white flex items-center justify-center gap-1.5 text-[11px] font-medium"
+                        aria-label="Edit note"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          trashNote(n.id);
+                          if (selectedId === n.id) {
+                            setSelectedId(null);
+                            setMobileShowDetail(false);
+                          }
+                          setSwipedId(null);
+                        }}
+                        className="flex-1 px-3 rounded-lg bg-rose-600 text-white flex items-center justify-center gap-1.5 text-[11px] font-medium"
+                        aria-label="Delete note"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    </div>
                     )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-sm font-semibold truncate">
-                        {selectedId === n.id && (
-                          <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
-                        )}
-                        <span className="truncate">{n.title || 'Untitled Note'}</span>
-                      </span>
-                      <div className="flex items-center gap-1 shrink-0">
-                        {n.pinned && <Pin className="w-3 h-3 text-indigo-500" />}
-                        {n.favorite && <Star className="w-3 h-3 fill-amber-400 text-amber-400" />}
+
+                    <button
+                      onClick={() => {
+                        if (isSwiped) {
+                          setSwipedId(null);
+                          return;
+                        }
+                        handleSelectNote(n.id);
+                      }}
+                      onTouchStart={(e) => {
+                        touchStartXRef.current = e.touches[0].clientX;
+                      }}
+                      onTouchEnd={(e) => {
+                        if (touchStartXRef.current === null) return;
+                        const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
+                        touchStartXRef.current = null;
+                        if (deltaX < -40) {
+                          setSwipedId(n.id);
+                        } else if (deltaX > 30 && isSwiped) {
+                          setSwipedId(null);
+                        }
+                      }}
+                      style={{ transform: `translateX(${isSwiped ? '-92px' : '0px'})` }}
+                      className={cn(
+                        'relative w-full text-left p-3.5 rounded-xl transition-transform duration-200 bg-white dark:bg-navy-900',
+                        nTheme.id === 'default'
+                          ? 'lg:bg-slate-100 lg:dark:bg-navy-850'
+                          : nTheme.card,
+                        selectedId === n.id
+                          ? ''
+                          : 'lg:opacity-75 lg:hover:opacity-100'
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-sm font-semibold truncate">
+                          {selectedId === n.id && (
+                            <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                          )}
+                          <span className="truncate">{n.title || 'Untitled Note'}</span>
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {n.pinned && <Pin className="w-3 h-3 text-indigo-500" />}
+                        </div>
                       </div>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-1">
-                      {stripHtmlToText(n.content) || 'Empty note'}
-                    </p>
-                    <div className="flex items-center justify-between mt-2 text-[10px] text-slate-400">
-                      <span>{n.category}</span>
-                      <span>{new Date(n.updatedAt).toLocaleDateString()}</span>
-                    </div>
-                  </button>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-1">
+                        {stripHtmlToText(n.content) || 'Empty note'}
+                      </p>
+                      <div className="flex items-center justify-between mt-2 text-[10px] text-slate-400">
+                        <span className="inline-flex items-center gap-1">
+                          <Tag className="w-3 h-3" />
+                          {n.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          {new Date(n.updatedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
                 );
               })
             )}
@@ -422,14 +509,19 @@ export const NotesPage: React.FC = () => {
         <div
           className={cn(
             'lg:col-span-8 flex-col min-h-0 transition-colors duration-200',
-            isFullView
-              ? 'fixed inset-0 !mt-0 z-50 flex rounded-none p-4 sm:p-8 overflow-y-auto'
-              : mobileShowDetail
-                ? 'fixed inset-0 !mt-0 z-40 flex animate-slide-up rounded-none p-4 sm:p-5 overflow-y-auto lg:static lg:z-auto lg:rounded-2xl'
-                : 'hidden lg:flex rounded-2xl p-5',
-            activeNote ? activeTheme.surface : 'bg-white dark:bg-navy-900'
+            isFullView && activeNote
+              ? 'fixed inset-0 !mt-0 z-[60] flex rounded-none p-4 pt-14 sm:p-8 overflow-y-auto bg-slate-100 dark:bg-navy-950'
+              : mobileShowDetail && activeNote
+                ? 'fixed inset-0 !mt-0 z-[60] flex animate-slide-up rounded-none p-4 pt-14 sm:p-5 overflow-y-auto bg-slate-100 dark:bg-navy-950 lg:static lg:z-auto lg:rounded-2xl lg:pt-5'
+                : cn('hidden lg:flex rounded-2xl p-5', activeNote ? activeTheme.surface : 'bg-white dark:bg-navy-900')
           )}
         >
+          {activeNote && (isFullView || mobileShowDetail) && (
+            <div
+              aria-hidden="true"
+              className={cn('fixed inset-0 pointer-events-none -z-10', activeTheme.surface)}
+            />
+          )}
           {activeNote ? (
             <>
               {/* Top Actions Bar */}
@@ -438,7 +530,14 @@ export const NotesPage: React.FC = () => {
                   <div className="flex items-center gap-2 lg:order-2">
                     <button
                       type="button"
-                      onClick={() => setMobileShowDetail(false)}
+                      onClick={() => {
+                        if (activeNote && (!activeNote.title || activeNote.title === 'Untitled Note') && !stripHtmlToText(activeNote.content)) {
+                          trashNote(activeNote.id);
+                          setSelectedId(null);
+                        }
+                        setMobileShowDetail(false);
+                        setIsFullView(false);
+                      }}
                       className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200/70 dark:bg-navy-800 text-slate-700 dark:text-slate-200 text-xs font-semibold"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" /> Back
@@ -497,7 +596,7 @@ export const NotesPage: React.FC = () => {
                       <Palette className="w-4 h-4" />
                     </button>
                     {showColorMenu && (
-                      <div className="absolute right-0 mt-1.5 p-2 rounded-xl bg-white dark:bg-navy-800 flex items-center gap-1.5 z-30 animate-fade-in">
+                      <div className="absolute right-0 mt-1.5 p-2.5 rounded-2xl bg-white dark:bg-navy-800 shadow-xl grid grid-cols-4 gap-2 w-max z-30 animate-fade-in">
                         {NOTE_COLORS.map((c) => (
                           <button
                             key={c.id}
@@ -538,18 +637,6 @@ export const NotesPage: React.FC = () => {
                     title="Pin Note"
                   >
                     <Pin className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateNote({ ...activeNote, favorite: !activeNote.favorite })}
-                    className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
-                    title="Favorite"
-                  >
-                    <Star
-                      className={`w-4 h-4 ${
-                        activeNote.favorite ? 'fill-amber-400 text-amber-400' : 'text-slate-400'
-                      }`}
-                    />
                   </button>
                   <button
                     type="button"

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, History, RefreshCw, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Copy, History, KeyRound, Lock, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
+import generatorHeaderBgLight from '@/assets/generator-header-bg-light.png';
+import generatorHeaderBgDark from '@/assets/generator-header-bg-dark.png';
 import { generateReadablePassword, generateSecurePassword, type PasswordGeneratorOptions } from '@/utils/passwordGenerator';
 import { evaluatePasswordStrength } from '@/utils/passwordStrength';
 import { useVault } from '@/contexts/VaultContext';
@@ -44,52 +46,57 @@ export const GeneratorPage: React.FC = () => {
     setHistory((h) => [next, ...h].slice(0, 8));
   };
 
-  const applyPreset = (preset: 'pin' | 'standard' | 'strong' | 'max') => {
-    const nextOpts: Record<typeof preset, PasswordGeneratorOptions> = {
-      pin: { length: 6, uppercase: false, lowercase: false, numbers: true, symbols: false, excludeAmbiguous: false },
-      standard: { length: 14, uppercase: true, lowercase: true, numbers: true, symbols: false, excludeAmbiguous: true },
-      strong: { length: 20, uppercase: true, lowercase: true, numbers: true, symbols: true, excludeAmbiguous: false },
-      max: { length: 32, uppercase: true, lowercase: true, numbers: true, symbols: true, excludeAmbiguous: false },
-    };
-    setOptions(nextOpts[preset]);
-  };
-
-  const estimateCrackTime = (bits: number) => {
-    if (bits < 35) return 'Seconds to minutes';
-    if (bits < 55) return 'Hours to days';
-    if (bits < 75) return 'Years';
-    if (bits < 100) return 'Centuries';
-    return 'Millions of years+';
-  };
-
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold">Password Generator</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Cryptographically secure random generation using <code>crypto.getRandomValues</code>
-        </p>
+    <div className="space-y-5 pb-24 animate-fade-in">
+      {/* Header Banner */}
+      <div className="relative overflow-hidden -mx-4 sm:-mx-6 lg:-mx-8 rounded-none sm:rounded-2xl p-4 pb-8 sm:p-6 sm:pb-10">
+        <div
+          className="absolute inset-0 pointer-events-none bg-cover bg-right bg-[image:var(--gen-bg-light)] dark:bg-[image:var(--gen-bg-dark)]"
+          style={{
+            '--gen-bg-light': `url(${generatorHeaderBgLight})`,
+            '--gen-bg-dark': `url(${generatorHeaderBgDark})`,
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 22%, black 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 22%, black 100%)',
+          } as React.CSSProperties}
+        />
+        <div className="relative z-10 max-w-[68%]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <KeyRound className="w-4 h-4" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+              Password Generator
+            </h1>
+          </div>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Generate strong, random passwords locally.
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Main Generator Card */}
-        <div className="lg:col-span-5 p-6 rounded-2xl bg-white dark:bg-navy-900 flex flex-col justify-between gap-5 h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Main Generator Section (no outer parent card) */}
+        <div className="lg:col-span-7 flex flex-col justify-between gap-3 h-full">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+            <Lock className="w-3.5 h-3.5 text-slate-500" />
+            <span>Generated Password</span>
+          </div>
           {/* Output Box */}
-          <div className="p-4 rounded-xl bg-slate-100 dark:bg-navy-850 flex items-center justify-between gap-3">
-            <span className="font-mono text-base sm:text-lg break-all select-all">{password}</span>
-            <div className="flex items-center gap-2 shrink-0">
+          <div className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 flex items-center justify-between gap-2.5">
+            <span className="font-mono text-sm sm:text-base break-all select-all">{password}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={regenerate}
-                className="p-2.5 rounded-xl bg-white dark:bg-navy-900 hover:bg-slate-200 dark:hover:bg-navy-800 transition-colors"
+                className="p-2 rounded-xl bg-white dark:bg-navy-900 hover:bg-slate-200 dark:hover:bg-navy-800 transition-colors"
                 title="Regenerate"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white text-xs font-semibold shadow-sm"
               >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
@@ -114,9 +121,9 @@ export const GeneratorPage: React.FC = () => {
 
           {/* Length Slider */}
           <div>
-            <div className="flex justify-between text-sm font-medium mb-2">
+            <div className="flex justify-between items-center text-sm font-medium mb-2">
               <span>Password Length</span>
-              <span className="font-mono text-indigo-500">{options.length}</span>
+              <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400">{options.length}</span>
             </div>
             <input
               type="range"
@@ -132,69 +139,36 @@ export const GeneratorPage: React.FC = () => {
           </div>
 
           {/* Character Toggles */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {[
               { key: 'uppercase', label: 'Uppercase (A-Z)' },
               { key: 'lowercase', label: 'Lowercase (a-z)' },
               { key: 'numbers', label: 'Numbers (0-9)' },
-              { key: 'symbols', label: 'Special Symbols (!@#$...)' },
-              { key: 'excludeAmbiguous', label: 'Exclude Ambiguous (0, O, l, 1)' },
+              { key: 'symbols', label: 'Symbols (!@#$)' },
             ].map((item) => (
-              <CustomSwitch
+              <div
                 key={item.key}
-                label={item.label}
-                checked={options[item.key as keyof PasswordGeneratorOptions] as boolean}
-                onChange={(checked) => setOptions((o) => ({ ...o, [item.key]: checked }))}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Presets Card */}
-        <div className="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-navy-900 flex flex-col justify-between gap-4 h-full">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-500" />
-              <h2 className="text-sm font-bold">Quick Presets</h2>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
-              {[
-                { id: 'pin', label: '6-Digit PIN', desc: 'Numbers only' },
-                { id: 'standard', label: '14-Char Clean', desc: 'No symbols' },
-                { id: 'strong', label: '20-Char Strong', desc: 'Recommended' },
-                { id: 'max', label: '32-Char Max', desc: 'Ultra secure' },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => applyPreset(p.id as 'pin' | 'standard' | 'strong' | 'max')}
-                  className="p-3 rounded-xl bg-slate-100 dark:bg-navy-850 hover:bg-indigo-600/10 text-left transition-colors"
-                >
-                  <p className="text-xs font-bold">{p.label}</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{p.desc}</p>
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={applyReadable}
-                className="col-span-2 lg:col-span-1 p-3 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 text-left transition-colors"
+                className="bg-white dark:bg-navy-900 rounded-xl px-2.5 py-1 shadow-sm"
               >
-                <p className="text-xs font-bold">Readable (M!cr0w@v3)</p>
-                <p className="text-[11px] opacity-80 mt-0.5">Memorable leetspeak</p>
-              </button>
-            </div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-100 dark:bg-navy-850 flex flex-col gap-1 text-xs">
-            <span className="text-slate-500 text-[11px]">Estimated Brute-Force Resistance</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">
-              {estimateCrackTime(strength.entropyBits)}
-            </span>
+                <CustomSwitch
+                  label={item.label}
+                  checked={options[item.key as keyof PasswordGeneratorOptions] as boolean}
+                  onChange={(checked) => setOptions((o) => ({ ...o, [item.key]: checked }))}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={applyReadable}
+              className="col-span-2 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white rounded-xl px-4 py-3 shadow-md shadow-purple-500/20 flex items-center justify-center text-xs font-bold transition-all active:scale-[0.99]"
+            >
+              Generate Readable Password
+            </button>
           </div>
         </div>
 
         {/* Recent History Card */}
-        <div className="lg:col-span-4 p-6 rounded-2xl bg-white dark:bg-navy-900 flex flex-col gap-3 h-full">
+        <div className="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-navy-900 flex flex-col gap-3 h-full">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-indigo-500" />
