@@ -443,8 +443,17 @@
       </div>
 
       <div class="sidebar-group">
+        <div class="sidebar-group-title">Features</div>
+        <a class="sidebar-link" href="#ids">Digital Cards &amp; IDs</a>
+        <a class="sidebar-link" href="#docs">Secured Docs</a>
+        <a class="sidebar-link" href="#scanner">Smart Scanner</a>
+        <a class="sidebar-link" href="#generator">Password Generator</a>
+      </div>
+
+      <div class="sidebar-group">
         <div class="sidebar-group-title">Security &amp; Privacy</div>
         <a class="sidebar-link" href="#autolock">Auto-Lock &amp; Recovery Key</a>
+        <a class="sidebar-link" href="#account">Biometrics &amp; Account</a>
         <a class="sidebar-link" href="#privacy">Offline &amp; Privacy</a>
       </div>
 
@@ -538,6 +547,70 @@
         </section>
       </div>
 
+      <div class="doc-page" data-page="ids">
+        <section class="hero-banner" id="ids">
+          <div class="eyebrow">Features</div>
+          <h1>Digital Cards &amp; IDs</h1>
+          <p class="lead">Store government IDs, licenses, and membership cards with encrypted front &amp; back photos.</p>
+        </section>
+        <section class="doc-section">
+          <h2>Key Capabilities</h2>
+          <ul class="info-list">
+            <li><strong>Front &amp; Back Capture:</strong> Attach encrypted front and back images for any ID or card.</li>
+            <li><strong>Masked Numbers &amp; Quick Copy:</strong> Keep ID numbers hidden by default with one-tap reveal and copy.</li>
+            <li><strong>Filter &amp; PDF Export:</strong> Filter by ID type from the search bar dropdown, and print or export IDs as PDFs.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="doc-page" data-page="docs">
+        <section class="hero-banner" id="docs">
+          <div class="eyebrow">Features</div>
+          <h1>Secured Docs</h1>
+          <p class="lead">Encrypt PDFs, images, text files, and DOCX documents locally before they are saved.</p>
+        </section>
+        <section class="doc-section">
+          <h2>In-App Viewer &amp; Organization</h2>
+          <ul class="info-list">
+            <li><strong>Category &amp; Type Filters:</strong> Filter by All Files, PDFs, Images, or Others, plus custom categories.</li>
+            <li><strong>Grid &amp; List Views:</strong> Switch between card grid and compact table list views.</li>
+            <li><strong>In-App Zoom, Print &amp; Download:</strong> View PDFs and images with zoom/pan controls, print, or save decrypted copies when needed.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="doc-page" data-page="scanner">
+        <section class="hero-banner" id="scanner">
+          <div class="eyebrow">Features</div>
+          <h1>Smart Scanner</h1>
+          <p class="lead">On-device document and ID scanning with edge detection, perspective crop, and local OCR.</p>
+        </section>
+        <section class="doc-section">
+          <h2>On-Device Scanning</h2>
+          <ul class="info-list">
+            <li><strong>Document &amp; 2-Sided ID Modes:</strong> Scan single/multi-page documents or front-and-back ID cards.</li>
+            <li><strong>Edges, Cropping &amp; OCR:</strong> Automatic edge detection, manual corner adjustment, and local text recognition run entirely on your device.</li>
+            <li><strong>Light Control:</strong> Toggle camera flash between <strong>Light Off</strong>, <strong>Light On</strong>, and <strong>Auto</strong>.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="doc-page" data-page="generator">
+        <section class="hero-banner" id="generator">
+          <div class="eyebrow">Features</div>
+          <h1>Password Generator</h1>
+          <p class="lead">Create strong random or readable passwords with customizable character sets and local history.</p>
+        </section>
+        <section class="doc-section">
+          <h2>Generator Options</h2>
+          <ul class="info-list">
+            <li><strong>Custom Length &amp; Character Sets:</strong> Toggle Uppercase, Lowercase, Numbers, and Symbols.</li>
+            <li><strong>Readable Passwords:</strong> Generate memorable, pronouncable-style strong passwords with one tap.</li>
+            <li><strong>Recent History:</strong> Quickly copy recently generated passwords during your session.</li>
+          </ul>
+        </section>
+      </div>
+
       <div class="doc-page" data-page="autolock">
         <section class="hero-banner" id="autolock">
           <div class="eyebrow">Security &amp; Privacy</div>
@@ -550,6 +623,22 @@
             <li><strong>Inactivity Auto-Lock:</strong> Automatically clears the decrypted DEK and records from memory after your configured timeout.</li>
             <li><strong>Clipboard Auto-Clear:</strong> Overwrites copied passwords or secrets after a configurable delay.</li>
             <li><strong>256-Bit Recovery Key:</strong> Generated once during vault setup. If you lose both your Master Password and Recovery Key, encrypted data cannot be recovered.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="doc-page" data-page="account">
+        <section class="hero-banner" id="account">
+          <div class="eyebrow">Security &amp; Privacy</div>
+          <h1>Biometrics &amp; Account</h1>
+          <p class="lead">Fast device biometric unlock, Google Sign-In, and password recovery.</p>
+        </section>
+        <section class="doc-section">
+          <h2>Authentication &amp; Unlock</h2>
+          <ul class="info-list">
+            <li><strong>Biometric Unlock:</strong> Enable fingerprint or face unlock in Settings to unlock your vault faster on supported devices.</li>
+            <li><strong>Google Sign-In &amp; Email/Password:</strong> Sign in with Google or email/password, with in-app password reset support.</li>
+            <li><strong>Legal &amp; Support:</strong> Access Privacy Policy, Terms of Use, Help &amp; Support, and Open-Source Licenses directly in Settings.</li>
           </ul>
         </section>
       </div>
@@ -611,7 +700,12 @@
         { id: 'intro', title: 'Introduction to Memo+', sub: 'Get started' },
         { id: 'encryption', title: 'Zero-Knowledge Encryption', sub: 'Get started' },
         { id: 'vault', title: 'Password Vault & Notes', sub: 'Get started' },
+        { id: 'ids', title: 'Digital Cards & IDs', sub: 'Features' },
+        { id: 'docs', title: 'Secured Docs', sub: 'Features' },
+        { id: 'scanner', title: 'Smart Scanner', sub: 'Features' },
+        { id: 'generator', title: 'Password Generator', sub: 'Features' },
         { id: 'autolock', title: 'Auto-Lock & Recovery Key', sub: 'Security & Privacy' },
+        { id: 'account', title: 'Biometrics & Account', sub: 'Security & Privacy' },
         { id: 'privacy', title: 'Offline & Privacy', sub: 'Security & Privacy' }
       ];
 
