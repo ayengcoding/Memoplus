@@ -538,11 +538,19 @@
           <p class="lead">Store credentials, private notes, and documents with end-to-end client-side encryption.</p>
         </section>
         <section class="doc-section">
-          <h2>What You Can Store</h2>
+          <h2>Password Vault</h2>
           <ul class="info-list">
-            <li><strong>Password Vault:</strong> Save logins, passwords, and custom fields encrypted with AES-256-GCM.</li>
-            <li><strong>Private Digital Notepad:</strong> Write rich private notes that stay encrypted at rest.</li>
-            <li><strong>Encrypted Documents:</strong> Upload and store files encrypted locally before leaving your device.</li>
+            <li><strong>200+ Service Icons:</strong> Automatically matches popular banks, government portals, social apps, and cloud services, or lets you pick a custom icon.</li>
+            <li><strong>Password Health &amp; Expiry:</strong> Tracks weak, reused, and expired passwords so you can rotate credentials before they become a risk.</li>
+            <li><strong>Search, Filter &amp; Sort:</strong> Search by title, username, URL, or tag; filter by category from the search bar dropdown; and sort by Recently Added or Alphabetical.</li>
+            <li><strong>One-Tap Reveal &amp; Copy:</strong> Passwords stay masked by default. Tap the eye icon to reveal or copy username/password with automatic clipboard clearing.</li>
+          </ul>
+        </section>
+        <section class="doc-section">
+          <h2>Private Notes</h2>
+          <ul class="info-list">
+            <li><strong>Encrypted Rich Notes:</strong> Store recovery codes, Wi-Fi details, personal checklists, and sensitive thoughts encrypted with AES-256-GCM.</li>
+            <li><strong>Pin, Archive &amp; Trash:</strong> Pin important notes to the top, archive older notes out of the main view, or restore deleted notes from Trash.</li>
           </ul>
         </section>
       </div>
@@ -556,9 +564,10 @@
         <section class="doc-section">
           <h2>Key Capabilities</h2>
           <ul class="info-list">
-            <li><strong>Front &amp; Back Capture:</strong> Attach encrypted front and back images for any ID or card.</li>
-            <li><strong>Masked Numbers &amp; Quick Copy:</strong> Keep ID numbers hidden by default with one-tap reveal and copy.</li>
-            <li><strong>Filter &amp; PDF Export:</strong> Filter by ID type from the search bar dropdown, and print or export IDs as PDFs.</li>
+            <li><strong>Front &amp; Back Capture:</strong> Attach encrypted front and back photos for National IDs, Driver's Licenses, Passports, TIN, SSS, PhilHealth, and membership cards.</li>
+            <li><strong>Masked Numbers &amp; Quick Copy:</strong> ID numbers remain hidden behind dots until you tap Reveal, with one-tap copy to clipboard.</li>
+            <li><strong>Custom Date Picker &amp; Details:</strong> Record issue dates, expiry dates, holder names, and issuing agencies cleanly.</li>
+            <li><strong>Filter Dropdown &amp; PDF Export:</strong> Filter cards by ID type directly from the search bar dropdown, and print or export any ID card as a formatted PDF.</li>
           </ul>
         </section>
       </div>
@@ -572,9 +581,10 @@
         <section class="doc-section">
           <h2>In-App Viewer &amp; Organization</h2>
           <ul class="info-list">
-            <li><strong>Category &amp; Type Filters:</strong> Filter by All Files, PDFs, Images, or Others, plus custom categories.</li>
-            <li><strong>Grid &amp; List Views:</strong> Switch between card grid and compact table list views.</li>
-            <li><strong>In-App Zoom, Print &amp; Download:</strong> View PDFs and images with zoom/pan controls, print, or save decrypted copies when needed.</li>
+            <li><strong>Supported Formats:</strong> Upload PDFs, images (JPG, PNG, WebP), plain text, and DOCX files—each encrypted locally with your DEK before storage.</li>
+            <li><strong>Quick Type &amp; Category Filters:</strong> Jump between All Files, PDFs, Images, and Others, or filter by custom categories like Education, Work, or Legal.</li>
+            <li><strong>Grid &amp; List Views:</strong> Switch between visual card grid view and compact table list view.</li>
+            <li><strong>In-App Zoom, Print &amp; Download:</strong> Inspect PDFs and images with pinch/button zoom and pan controls, print directly, or download a decrypted copy when needed.</li>
           </ul>
         </section>
       </div>
@@ -586,11 +596,12 @@
           <p class="lead">On-device document and ID scanning with edge detection, perspective crop, and local OCR.</p>
         </section>
         <section class="doc-section">
-          <h2>On-Device Scanning</h2>
+          <h2>On-Device Scanning Workflow</h2>
           <ul class="info-list">
-            <li><strong>Document &amp; 2-Sided ID Modes:</strong> Scan single/multi-page documents or front-and-back ID cards.</li>
-            <li><strong>Edges, Cropping &amp; OCR:</strong> Automatic edge detection, manual corner adjustment, and local text recognition run entirely on your device.</li>
-            <li><strong>Light Control:</strong> Toggle camera flash between <strong>Light Off</strong>, <strong>Light On</strong>, and <strong>Auto</strong>.</li>
+            <li><strong>Document &amp; 2-Sided ID Modes:</strong> Scan single or multi-page documents straight to Secured Docs, or scan front and back sides of an ID card into Digital Cards &amp; IDs.</li>
+            <li><strong>Edges, Cropping &amp; OCR:</strong> Automatic edge detection, manual 4-corner perspective adjustment, and local text recognition (OCR) run 100% on your device—no cloud upload required for scanning.</li>
+            <li><strong>Light Control:</strong> Toggle the camera flash between <strong>Light Off</strong>, <strong>Light On</strong>, and <strong>Auto</strong> (automatically activates in low light).</li>
+            <li><strong>Gallery Import:</strong> Pick existing photos from your device gallery to crop, enhance, and encrypt them into your vault.</li>
           </ul>
         </section>
       </div>
@@ -604,9 +615,10 @@
         <section class="doc-section">
           <h2>Generator Options</h2>
           <ul class="info-list">
-            <li><strong>Custom Length &amp; Character Sets:</strong> Toggle Uppercase, Lowercase, Numbers, and Symbols.</li>
-            <li><strong>Readable Passwords:</strong> Generate memorable, pronouncable-style strong passwords with one tap.</li>
-            <li><strong>Recent History:</strong> Quickly copy recently generated passwords during your session.</li>
+            <li><strong>Cryptographically Random:</strong> Uses <code>crypto.getRandomValues()</code> to generate unbiased, high-entropy passwords of your chosen length.</li>
+            <li><strong>Character Set Toggles:</strong> Independently enable or disable Uppercase, Lowercase, Numbers, and Symbols.</li>
+            <li><strong>Readable Passwords:</strong> Generate memorable, pronounceable-style strong passwords with one tap when you need something easier to type.</li>
+            <li><strong>Session History:</strong> Quickly view and copy recently generated passwords during your current session.</li>
           </ul>
         </section>
       </div>
@@ -636,9 +648,9 @@
         <section class="doc-section">
           <h2>Authentication &amp; Unlock</h2>
           <ul class="info-list">
-            <li><strong>Biometric Unlock:</strong> Enable fingerprint or face unlock in Settings to unlock your vault faster on supported devices.</li>
-            <li><strong>Google Sign-In &amp; Email/Password:</strong> Sign in with Google or email/password, with in-app password reset support.</li>
-            <li><strong>Legal &amp; Support:</strong> Access Privacy Policy, Terms of Use, Help &amp; Support, and Open-Source Licenses directly in Settings.</li>
+            <li><strong>Biometric Unlock:</strong> Enable fingerprint or face unlock in Settings to unlock your vault faster on supported Android devices without re-typing your Master Password every time.</li>
+            <li><strong>Google Sign-In &amp; Email/Password:</strong> Sign in with Google or email/password. First-time Google users are prompted to set a password, and Forgot Password sends a reset link to your email.</li>
+            <li><strong>Legal &amp; Support in Settings:</strong> View Memo+'s Privacy Policy, Terms of Use, Help &amp; Support, and Open-Source Licenses directly inside the app.</li>
           </ul>
         </section>
       </div>
